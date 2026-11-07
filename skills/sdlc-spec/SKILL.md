@@ -1,0 +1,306 @@
+---
+name: sdlc-spec
+description: Use when an approved ticket exists and you need a written implementation spec before any planning or code. Describes the implementation in general terms - the approach, architecture, and key decisions - through collaborative one-question-at-a-time refinement, proposing 2-3 approaches with a recommendation. Writes the spec to sdlc/spec/YYYY-MM-DD-<topic>-design.md. Triggers on "spec this out", "write the spec", "design the implementation", or right after a ticket is approved.
+---
+
+# sdlc-spec
+
+Turn an approved ticket into a fully formed **implementation spec** through
+collaborative dialogue.
+
+The ticket owns the *what* and *why* (problem, users, acceptance criteria).
+The spec owns the *how, in general terms*: which approach, the architecture,
+the key decisions, and how the pieces fit. It is the design a planner can
+decompose into a step-by-step plan without going back to the human.
+
+Start by understanding the current project context, then ask questions one at
+a time to refine the approach. Once you understand what you're building,
+present the design and get user approval.
+
+**Write for a reader with the repo checked out.** The spec's readers - the
+review gate, `sdlc-plan`, the implementer - can open any file at any revision,
+so the spec carries the decisions and the *why*, not a tour of code that
+already exists. Two rules follow:
+
+- **Point at existing code; do not reproduce it.** Cite it as
+  `<repo>@<commit-sha> <full/path/from/repo/root>:<line>` - for example
+  `myapp@bacd881 src/service/extract.py:112-134`. The sha pins what you
+  actually read, so the reader lands on the same bytes even after the branch
+  moves.
+- **State each fact exactly once.** Every requirement, constraint, and
+  rationale gets one home - an `FR-NNN`, an `SC-NNN`, or a named section - and
+  every later mention is a pointer to that home. One home means one place to
+  correct when it changes.
+- **The rule reaches back to the ticket.** The ticket already states the
+  problem, who has it, and the acceptance criteria. `## Why / Context` says
+  what the spec *adds* to that - the framing the design needs - and cites the
+  ticket for the rest; it is not a second telling. Re-tell the problem only
+  when a run has no ticket and the spec is its first written home.
+
+<HARD-GATE>
+Do NOT write any code, scaffold anything, or take any implementation action
+until you have presented a design and the user has approved it. This applies to
+EVERY project regardless of perceived simplicity.
+</HARD-GATE>
+
+## Anti-Pattern: "This Is Too Simple To Need A Design"
+
+Every project goes through this process. A todo list, a single-function
+utility, a config change - all of them. "Simple" projects are where unexamined
+assumptions cause the most wasted work. The design can be short (a few
+sentences for a truly simple change), but you MUST present it and get approval.
+
+## Checklist
+
+1. **Explore project context** - check files, docs, recent commits; read the
+   ticket
+2. **Scope check** - if the ticket spans multiple PRs, propose the
+   reviewable-unit decomposition and confirm the split before going deeper
+3. **Ask clarifying questions** - batched when related, single for the
+   decision-changing ones, on the approach and its constraints
+4. **Propose 2-3 approaches** - with trade-offs and your recommendation
+5. **Present design** - in sections scaled to their complexity, get user
+   approval after each section
+6. **Write the spec** - save to `sdlc/spec/YYYY-MM-DD-<topic>-design.md` using
+   the Spec Document Template below
+7. **Spec self-review** - the inline check below
+8. **User reviews the written spec** - ask before proceeding
+9. **Hand off to `sdlc-plan`** - the ONLY next step
+
+Two steps loop rather than advance: step 5 repeats until the user approves the
+design, and step 8 sends you back to step 6 on requested changes.
+
+**The terminal state is invoking `sdlc-plan`.** Do not invoke any other
+implementation skill.
+
+## The Process
+
+**First-turn budget:** the first response is small. One scoping question (or
+one short statement of understanding if nothing is open), at most one
+alternative if the ticket leaves an approach choice open, under ~15 lines.
+No full design, no analysis dump - stop and wait for the answer. Expand only
+as the conversation earns it. If the ticket is underspecified ("spec this:
+<one line>"), the first response is a single scoping question: "What
+constraint drives the approach here?" - and nothing else.
+
+**Understanding the approach:**
+
+- Check out the current project state first (files, docs, recent commits)
+- Before asking detailed questions, assess scope (see Reviewable-Unit Check
+  below): if the ticket describes multiple independent subsystems, flag it
+  immediately. Don't spend questions refining details of a change that needs
+  decomposing first.
+- For appropriately-scoped work, question the approach:
+  - **Batch related questions** - up to 3 related questions per message when
+    they serve the same checkpoint (e.g. all constraints on the same decision).
+    Mark independent questions ("can be answered in any order") and dependent
+    ones ("question 2 builds on 1").
+  - **Keep deep-dive questions single** - a question that changes what gets
+    built is asked alone, and you wait for the answer before the next.
+  - Prefer multiple-choice when the options can be named; open-ended when the
+    answer is territory the user has to describe.
+  - Focus on: the approach and why, constraints, success criteria, what's in
+    and out of scope.
+- **Evidence over asking.** If the repo can answer a question, read the code
+  first and say what it shows instead of asking the user. When the code
+  contradicts the ticket, surface the gap: "The code does X, but the ticket
+  says Y - which governs?" When no evidence exists for a decision the spec
+  needs, flag it as an evidence gap and carry it into Open Questions.
+- **Pivot detection.** If the answers reveal the ticket's problem statement
+  doesn't match what the user actually needs, say it: "Your answers suggest
+  the real problem is X, not Y - should we redirect?" Wait for explicit
+  confirmation before re-framing, and record both framings in Open Questions.
+
+**Exploring approaches:**
+
+- Propose 2-3 different approaches with trade-offs, or one when there
+  genuinely is only one sensible way (say so and why the others don't fit)
+- Present them conversationally with your recommendation and reasoning
+- Lead with your recommended option and explain why
+- Ask which dimension is non-negotiable (performance, maintainability, time)
+  when the trade-off is the decision, rather than picking for the user
+
+**Reviewable-unit check** (when the scope spans multiple PRs):
+
+Before writing the spec, check whether the ticket's scope can ship as one
+PR-sized reviewable unit: merges independently, leaves the system working
+after merge, and fits within one review's attention. If it spans multiple PRs
+- multiple independent subsystems, or a change too large for one review -
+propose the decomposition: the independent pieces, their dependency order, and
+what each piece's acceptance criteria are. Confirm the split with the user,
+then spec the first unit; each unit gets its own spec -> plan -> implementation
+cycle and its own PR. Do not force a multi-PR scope into one spec, and do not
+decompose a change that fits one review.
+
+**Presenting the design:**
+
+- Once you understand what you're building, present the design
+- Scale each section to its complexity: a few sentences if straightforward,
+  up to 200-300 words if nuanced
+- Ask after each section whether it looks right so far
+- Cover: architecture, components, data flow, error handling, testing strategy
+
+**Design for isolation:**
+
+- One purpose per unit, behind an interface, testable on its own. For each:
+  what does it do, how is it used, what does it depend on? If a consumer has
+  to read the internals, the boundary is wrong.
+
+**Working in existing codebases:**
+
+- Read the current structure first and follow its patterns. Fix what the work
+  actually touches; propose no unrelated refactoring.
+
+## The Written Spec
+
+Write the validated design to `sdlc/spec/YYYY-MM-DD-<topic>-design.md` using
+the **Spec Document Template** below. (User preferences for spec location
+override this default.)
+
+**Commit ownership:** the artifact is the caller's to commit. Write the file;
+do not run `git commit`.
+
+### Spec Document Template
+
+````markdown
+# Feature Specification: [Feature Name]
+
+**Status:** draft
+**Created:** YYYY-MM-DD
+**Ticket:** <path to the sdlc/ticket/ file that grounds this run>
+
+## Why / Context *(mandatory)*
+
+The problem, who has it, and why now, as the spec adds to the ticket. 1-2
+paragraphs. No solution yet.
+
+## Approach *(mandatory)*
+
+The approach chosen and why: the two or three ways considered, what each
+traded off, which was picked, and why. This is the decision the whole spec
+rests on.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - [title] (Priority: P1)
+
+As a [role], I want [capability], so that [benefit].
+
+**Independent test:** [how this story is verified on its own]
+
+**Acceptance scenarios:**
+- **Given** [initial state], **When** [action], **Then** [expected outcome]
+
+### Edge Cases
+
+- [boundary / error / concurrency case] -> [expected handling]
+
+## Architecture *(mandatory)*
+
+Components, how they fit, and data flow. Point at existing code with
+`<repo>@<sha> <path>:<line>`; do not reproduce it.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001:** System MUST [specific, testable capability]. (source: PR-001)
+- **FR-002:** System MUST [...]. (source: PR-003)
+
+### Key Entities *(include if the feature involves data)*
+
+- **[Entity]:** [what it represents, key attributes, relationships]
+
+## Non-Goals *(mandatory)*
+
+Explicit out-of-scope items - what this change deliberately does NOT do.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001:** [measurable, technology-agnostic outcome]. (source: AC-001)
+- **SC-002:** [...]. (source: invocation)   <!-- a run with no ticket -->
+
+## Assumptions
+
+Bounds and dependencies taken as given.
+
+## Open Questions
+
+Unresolved `[NEEDS CLARIFICATION]` items pulled up here, or "none."
+````
+
+**Requirement format.** Given/When/Then acceptance scenarios are the default.
+For a pure system-behavior requirement with no user-facing flow, use EARS:
+`WHEN [trigger], THE SYSTEM SHALL [response]`. Every FR must be testable; every
+user story must be independently verifiable.
+
+**Stable ids.** `FR-NNN` and `SC-NNN` are immutable once assigned - downstream
+artifacts (the plan) reference them by id for traceability. Never renumber;
+append new ids.
+
+**Source tags.** Every `FR-NNN` and `SC-NNN` ends with a `(source: ...)` tag:
+
+- Ticket: `(source: PR-NNN)` for an FR or `(source: AC-NNN)` for an SC.
+- No ticket: `(source: invocation)` for a requirement the invoking human asked
+  for.
+
+An unsupported FR/SC is scope creep: cut it; do not invent a tag to make it
+pass.
+
+**WHAT / WHY only.** State behavior, constraints, and the chosen approach - not
+step-by-step implementation (that belongs in `sdlc-plan`). Source
+paths/citations and technology constraints actually mandated by the ticket are
+allowed. They do not permit unrelated library choices, function designs, code,
+or runbooks.
+
+## Spec Self-Review
+
+After writing the spec, look at it with fresh eyes:
+
+1. **Placeholder scan:** Any "TBD", "TODO", or vague requirement? Fix it. Any
+   unresolved question stays as an explicit `[NEEDS CLARIFICATION: ...]`
+   marker, surfaced in Open Questions - never a silent guess.
+2. **Template completeness:** Are all mandatory sections present (Why/Context,
+   Approach, User Scenarios & Testing, Architecture, Requirements, Non-Goals,
+   Success Criteria)? Does every FR have an `FR-NNN` id and every success
+   criterion an `SC-NNN` id?
+3. **Internal consistency:** Do any sections contradict each other? Do the
+   requirements cover every user story's acceptance scenarios?
+4. **WHAT-not-HOW check:** Any unmandated function names, procedural detail, or
+   code leaked in? Move it to the plan. Source citations and ticket-mandated
+   constraints are allowed.
+5. **Scope check:** Is this focused enough for a single implementation plan, or
+   does it need decomposition?
+6. **Ambiguity check:** Could any requirement be read two ways? Pick one and
+   make it explicit.
+7. **Scope challenge (`sdlc-senior-engineer`):** For each requirement, ask
+   whether it needs to exist at all (YAGNI); cut or justify speculative ones.
+   Flag any new dependency `sdlc-senior-engineer`'s ladder would reject (reuse
+   an existing helper, the stdlib, or an already-installed dependency before
+   adding one). This removes scope only; it never removes a mandatory section.
+8. **Check every source tag.** Every `FR-NNN` and `SC-NNN` must carry a
+   `(source: ...)` tag in an accepted form. Check every cited ticket
+   `PR-NNN`/`AC-NNN` exists. Every ticket `PR-NNN` should reach some `FR` and
+   every `AC-NNN` some `SC` - an uncited id is a dropped requirement.
+
+Fix any issues inline. No need to re-review - just fix and move on.
+
+## User Review Gate
+
+After the self-review passes, ask the user to review the written spec:
+
+> "Spec written to `<path>`. Please review it before we write the
+> implementation plan."
+
+Wait for the response. On requested changes, make them and re-run the
+self-review. Only proceed once the user approves.
+
+## Handoff
+
+Invoke `sdlc-plan` to create the detailed implementation plan. Do not invoke
+any other skill.
+
+---
+_Adapted from [superpowers](https://github.com/obra/superpowers) by Jesse Vincent (MIT License)._

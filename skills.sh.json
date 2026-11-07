@@ -1,0 +1,31 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Pipeline phases",
+      "description": "The SDLC phases: brainstorm, design, refine, build (spec/plan/implement), verify, deploy, observe.",
+      "skills": [
+        "sdlc-brainstorm",
+        "sdlc-design",
+        "sdlc-refine",
+        "sdlc-spec",
+        "sdlc-plan",
+        "sdlc-implement",
+        "sdlc-verify",
+        "sdlc-deploy",
+        "sdlc-observe"
+      ]
+    },
+    {
+      "title": "Supporting skills",
+      "description": "Skills the phases use: TDD discipline, worktrees, the ponytail engine, and the adversarial review panel.",
+      "skills": [
+        "sdlc-tdd",
+        "sdlc-worktree",
+        "sdlc-senior-engineer",
+        "sdlc-review"
+      ]
+    }
+  ]
+}
