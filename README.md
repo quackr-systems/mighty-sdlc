@@ -34,12 +34,20 @@ The skills CLI manages skills only; the slash commands (`/brainstorm`,
 skills/<skill-name>/SKILL.md   # one directory per skill, nothing else required
 commands/<phase>.md            # one slash command per SDLC phase (brainstorm, design, refine, build, verify, deploy, observe)
 install.sh                     # installs the commands + skills into your harness(es)
-sdlc/                          # per-target-repo artifact home, one subfolder per phase (intent/, prd/, ticket/, spec/, plan/, observation/)
+sdlc/                          # per-target-repo artifact home, one subfolder per phase (intent/, prd/, ticket/, spec/, plan/, verify/, observation/)
 skills.sh.json                 # optional: grouping metadata for skills.sh
 package.json                   # metadata; declare `skills` here for npm-packaged skill packs
 skills-lock.json               # created by the CLI when skills are installed from this repo
 ```
 
-The commands form the pipeline. Each dispatches to its phase skill and ends by committing the phase's artifact, which is what triggers the next phase: `brainstorm` → `sdlc/intent/`, `design` → `sdlc/prd/`, `refine` → `sdlc/ticket/` (the PRD's fan-out point), `build` → spec + plan + diff (one ticket at a time), `verify` → verdict, `deploy` → merged PR, `observe` → findings (a confirmed problem becomes a new intent, closing the loop).
+The commands form the pipeline. Each dispatches to its phase skill and ends by committing the phase's artifact, which triggers the next phase:
+
+- **`/brainstorm`** → `sdlc/intent/` - the idea, grounded and written down
+- **`/design`** → `sdlc/prd/` - the product layer: what and why
+- **`/refine`** → `sdlc/ticket/` - the PRD broken into grounded tickets (the fan-out point)
+- **`/build`** → `sdlc/spec/` + `sdlc/plan/` + diff - one ticket at a time
+- **`/verify`** → `sdlc/verify/` - the verdict: ready to merge or not
+- **`/deploy`** → merged PR - shipped to the base branch
+- **`/observe`** → `sdlc/observation/` - findings; a confirmed problem becomes a new intent via `/brainstorm`, closing the loop
 
 Discovery is automatic: any `skills/<name>/SKILL.md` (or up to two category levels deep) is a skill. `metadata.internal: true` in the frontmatter hides a skill from normal discovery.
