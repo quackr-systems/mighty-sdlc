@@ -48,7 +48,7 @@ ends its responsibility.
 Eight sections, exact, in this order:
 
 1. Vision
-2. Target User / jobs-to-be-done
+2. Target User / jobs-to-be-done - each journey carries a `UJ-NNN` id
 3. Features - each feature carries its product-level requirement lines
 4. Non-Goals
 5. MVP Scope
@@ -64,6 +64,8 @@ Eight sections, exact, in this order:
   validates - so every metric names at least one product requirement it checks.
 - Every inline `[ASSUMPTION: ...]` marker in the body surfaces in the
   Assumptions Index.
+- Every user journey under Target User / jobs-to-be-done carries a `UJ-NNN`
+  id, numbered from `UJ-001`.
 
 ## Ids (PD / PM / UJ)
 
@@ -109,6 +111,8 @@ After writing the PRD, check the id chain holds before handing off:
    unresolved point is an explicit `[ASSUMPTION: ...]` or an Open Question.
 6. **Non-Goals present.** Out-of-scope items are named, so `/refine` and
    `sdlc-spec` know what NOT to pull in.
+7. **Journeys identified.** Every user journey carries a `UJ-NNN` id, and each
+   id is unique.
 
 Fix any issues inline. No need to re-review - just fix and move on.
 

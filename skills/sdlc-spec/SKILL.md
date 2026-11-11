@@ -1,6 +1,6 @@
 ---
 name: sdlc-spec
-description: Use when an approved ticket exists and you need a written implementation spec before any planning or code. Describes the implementation in general terms - the approach, architecture, and key decisions - through collaborative one-question-at-a-time refinement, proposing 2-3 approaches with a recommendation. Writes the spec to sdlc/spec/YYYY-MM-DD-<topic>-design.md. Triggers on "spec this out", "write the spec", "design the implementation", or right after a ticket is approved.
+description: Use when an approved ticket exists and you need a written implementation spec before any planning or code. Describes the implementation in general terms - the approach, architecture, and key decisions - through collaborative one-question-at-a-time refinement, proposing 2-3 approaches with a recommendation. Writes the spec to sdlc/spec/YYYY-MM-DD-<slug>.md. Triggers on "spec this out", "write the spec", "design the implementation", or right after a ticket is approved.
 metadata:
   credits:
     project: superpowers
@@ -67,7 +67,7 @@ sentences for a truly simple change), but you MUST present it and get approval.
 4. **Propose 2-3 approaches** - with trade-offs and your recommendation
 5. **Present design** - in sections scaled to their complexity, get user
    approval after each section
-6. **Write the spec** - save to `sdlc/spec/YYYY-MM-DD-<topic>-design.md` using
+6. **Write the spec** - save to `sdlc/spec/YYYY-MM-DD-<slug>.md` using
    the Spec Document Template below
 7. **Spec self-review** - the inline check below
 8. **User reviews the written spec** - ask before proceeding
@@ -159,7 +159,7 @@ decompose a change that fits one review.
 
 ## The Written Spec
 
-Write the validated design to `sdlc/spec/YYYY-MM-DD-<topic>-design.md` using
+Write the validated design to `sdlc/spec/YYYY-MM-DD-<slug>.md` using
 the **Spec Document Template** below. (User preferences for spec location
 override this default.)
 

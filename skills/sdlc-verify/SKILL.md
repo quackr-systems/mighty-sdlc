@@ -128,7 +128,7 @@ approval — the human reviews and approves.
 
 ## Results artifact
 
-Write `sdlc/verify/YYYY-MM-DD-<slug>-verify.md`:
+Write `sdlc/verify/YYYY-MM-DD-<slug>.md`:
 
 - Preamble: target branch/PR, the channel inventory, the kind→channel binding
   table, and the drift-check result.

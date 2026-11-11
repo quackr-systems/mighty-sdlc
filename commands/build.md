@@ -6,7 +6,7 @@ The ticket to build, if any: $ARGUMENTS
 
 One ticket, one branch, one PR. Run these in order:
 
-1. `sdlc-spec` - write the implementation spec (`sdlc/spec/YYYY-MM-DD-<slug>-design.md`)
+1. `sdlc-spec` - write the implementation spec (`sdlc/spec/YYYY-MM-DD-<slug>.md`)
    from the ticket. Then run `sdlc-review` on the spec (loop mode, drive to
    APPROVED). Human approval.
 2. `sdlc-plan` - write the step-by-step TDD plan (`sdlc/plan/YYYY-MM-DD-<slug>.md`)
