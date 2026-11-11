@@ -10,8 +10,6 @@ metadata:
     url: https://github.com/obra/superpowers
 ---
 
-# sdlc-worktree
-
 ## Overview
 
 Build work happens in an isolated workspace, never directly on the user's

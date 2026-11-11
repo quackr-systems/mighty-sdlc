@@ -11,8 +11,6 @@ metadata:
     url: https://github.com/obra/superpowers
 ---
 
-# sdlc-implement
-
 ## Overview
 
 Execute a plan task-by-task with a fresh implementer per task, a task review
@@ -31,7 +29,7 @@ quality) + broad final review = high quality, fast iteration
 - **Full mode:** delegated implementer/reviewer/fixer units, each dispatched
   with an explicit model choice
 - **Standard mode:** delegated units, model routing inherits harness defaults
-- **Fallback mode:** no delegation available; run implement -> review -> fix ->
+- **Fallback mode:** no delegation available; run implement, review, fix, then
   re-review in the main session
 
 Never skip gates because a higher mode is unavailable. Degrade mode, not
@@ -63,7 +61,7 @@ Per task, in order:
    NEEDS_CONTEXT
 4. When it reports DONE (with commit SHAs and a test summary), record the SHAs
    in the ledger
-5. Dispatch a task reviewer over exactly the task's commits (base -> last SHA,
+5. Dispatch a task reviewer over exactly the task's commits (base to last SHA,
    never `HEAD~1`, which silently drops multi-commit tasks)
 6. If the reviewer returns Critical/Important findings: judge each (see
    Constructing Reviewer Prompts), dispatch a fix unit, re-run the covering

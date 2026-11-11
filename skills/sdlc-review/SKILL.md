@@ -19,8 +19,6 @@ metadata:
     url: https://github.com/obra/superpowers
 ---
 
-# sdlc-review
-
 ## Overview
 
 Adversarial review by panel. Given one or more files, decide whether this is a
@@ -32,18 +30,18 @@ The panel is configured at runtime: the skill selects which lenses apply to the
 target type and intensity, the agent probes which models are dispatchable and
 suggests one per lens, and **the human confirms or changes the model for each
 lens before anything dispatches** (optionally saving the choice to
-`~/.sdlc-config.json`). A review is a human-present gate — there is no
+`~/.sdlc-config.json`). A review is a human-present gate - there is no
 unattended path, and no hardcoded model tables.
 
 ## Targets
 
 | Target | What it reviews | Consumer (downstream) |
 |--------|----------------|----------------------|
-| **spec** | One spec file (the `sdlc-spec` output) | `sdlc-plan` — will decompose it into tasks |
-| **plan** | One plan file (the `sdlc-plan` output), optionally + its spec | `sdlc-implement` — will execute it task by task |
-| **ticket** | One ticket file (the `sdlc-refine` output) | `sdlc-spec` — will spec it |
-| **implementation** | A landing diff reviewed against its criteria home (spec or plan) | The merge gate — accepts the diff into the target branch |
-| **diff** | A landing diff with no criteria home | The merge gate — accepts the diff into the target branch |
+| **spec** | One spec file (the `sdlc-spec` output) | `sdlc-plan` - will decompose it into tasks |
+| **plan** | One plan file (the `sdlc-plan` output), optionally + its spec | `sdlc-implement` - will execute it task by task |
+| **ticket** | One ticket file (the `sdlc-refine` output) | `sdlc-spec` - will spec it |
+| **implementation** | A landing diff reviewed against its criteria home (spec or plan) | The merge gate - accepts the diff into the target branch |
+| **diff** | A landing diff with no criteria home | The merge gate - accepts the diff into the target branch |
 
 The **diff** target is an implementation review with no criteria home: a diff
 with no spec or plan to check against. It uses the same code lenses but
@@ -64,7 +62,7 @@ For implementation/diff targets, two files: the landing diff (file 1) and its
 criteria home (file 2, the spec or plan). A single file with no criteria home is
 the **diff** target.
 
-## Step 0 — Resolve the run mode
+## Step 0 - Resolve the run mode
 
 Default is **one pass**: run Steps 1-3 once, relay the report and verdict, stop.
 
@@ -76,7 +74,7 @@ If loop mode is selected, read `references/loop.md` and follow it. It drives
 Steps 1-3 once per round and owns disposition, the Prior Round Disposition
 Ledger, and exit conditions.
 
-## Step 1 — Resolve the target type
+## Step 1 - Resolve the target type
 
 In priority order:
 
@@ -92,7 +90,7 @@ In priority order:
    `/plans/` → plan; `/tickets/` → ticket; otherwise → implementation
    (treated as a lone diff, no criteria home).
 
-## Step 2 — Validate input (fail closed)
+## Step 2 - Validate input (fail closed)
 
 - Every file path must exist and be readable; otherwise STOP, naming the
   offending path.
@@ -100,15 +98,15 @@ In priority order:
 - An implementation cue with no criteria home → STOP: implementation requires
   both the diff and its criteria home.
 
-## Step 3 — Run the panel
+## Step 3 - Run the panel
 
 Read `references/dispatch.md` and follow it. It:
 
 1. Reads `~/.sdlc-config.json` (if present) to pre-fill the suggested panel.
 2. Probes which models you can dispatch as subagents right now.
 3. Selects lenses from the intensity mapping below.
-4. Presents the panel to the human — each lens with a suggested model and the
-   alternatives — and **waits for the answer** (use as-is / name changes /
+4. Presents the panel to the human - each lens with a suggested model and the
+   alternatives - and **waits for the answer** (use as-is / name changes /
    save to config). The human always answers; the review does not run without
    it.
 5. Dispatches each lens as a background subagent (or an external command, if
@@ -121,11 +119,11 @@ verdict. Then stop; the disposition loop is loop mode's job.
 ## Lens catalog
 
 Each lens is a reviewer perspective with a checklist (the floor, not the ceiling).
-Not every lens applies to every target type — the intensity mapping selects.
+Not every lens applies to every target type - the intensity mapping selects.
 
 ### Document lenses (spec, plan)
 
-**`coverage`** — Does the document cover everything it claims to, and nothing
+**`coverage`** - Does the document cover everything it claims to, and nothing
 it doesn't?
 - Every requirement, metric, and constraint is present and accounted for.
 - No requirement is silently dropped or split without a note.
@@ -133,22 +131,22 @@ it doesn't?
 - Every cited id (PD-NNN, PR-NNN, AC-NNN, FR-NNN, SC-NNN) resolves to a real
   definition in the document or its cited upstream artifact.
 
-**`consistency`** — Are there internal contradictions, ambiguous phrases, or
+**`consistency`** - Are there internal contradictions, ambiguous phrases, or
 conflicts between sections?
 - No two sections state incompatible requirements about the same capability.
 - Every cross-reference (id, section name) resolves to a real target.
-- Terminology is used consistently — the same concept is not called two
+- Terminology is used consistently - the same concept is not called two
   different names.
 - Ordering and dependencies are acyclic and explicitly stated where they exist.
 
-**`underspecification`** — Is anything too vague to implement from?
+**`underspecification`** - Is anything too vague to implement from?
 - A competent reader can act on every statement without guessing.
 - No "TBD", "TODO", "etc.", "similar to", or "as appropriate" without a
   concrete value.
 - Every conditional ("if X, then Y") names the condition and the consequence.
 - Every constraint is stated, not implied.
 
-**`operability`** — Can this be diagnosed and operated in production?
+**`operability`** - Can this be diagnosed and operated in production?
 - Failure modes are named and have a stated response.
 - Metrics and observability points are defined where the document implies
   runtime behavior.
@@ -156,7 +154,7 @@ conflicts between sections?
 
 ### Ticket lens
 
-**`grounding`** — Are all ids well-formed, uniquely numbered, stably assigned,
+**`grounding`** - Are all ids well-formed, uniquely numbered, stably assigned,
 and properly linked?
 - Every `PR-NNN`, `AC-NNN`, `UAT-NNN` follows the `NNN` format, starts at 001,
   and is unique within the ticket.
@@ -169,25 +167,25 @@ and properly linked?
 
 ### Code lenses (implementation, diff)
 
-**`correctness`** — Does the code do what the spec/plan promised?
+**`correctness`** - Does the code do what the spec/plan promised?
 - Build a traceability matrix at review time: each FR/SC in the criteria home
   mapped against the landing diff's code and tests.
 - A traced criterion with zero landing code AND zero tests is **Critical**,
   category `Traceability-gap`, marker `[Gap]`, regardless of how clean the
   other dimensions are.
 - Behavior matches the plan: same status codes, same data shape, same error
-  conditions — not a plausible-looking but different implementation.
+  conditions - not a plausible-looking but different implementation.
 - Undocumented divergence: the diff takes a different approach than the plan
   specified, without a note saying why.
 
-**`security`** — Does the code introduce or fail to close a security or
+**`security`** - Does the code introduce or fail to close a security or
 data-integrity gap?
 - New external input is validated before use.
 - AuthN/authZ checks on touched paths are preserved, not bypassed.
 - No hardcoded secrets, no logging of sensitive values.
 - State writes handle partial failure without leaving inconsistent state.
 
-**`test-coverage`** — Does the test suite actually exercise every criterion?
+**`test-coverage`** - Does the test suite actually exercise every criterion?
 - Each traced criterion has at least one test that would fail if its behavior
   regressed.
 - Assertions are specific (status code, return value, side effect), not vacuous.
@@ -195,7 +193,7 @@ data-integrity gap?
   just the happy path.
 - No test-only stubs (`assertTrue(true)` without touching the criterion).
 
-**`quality`** — Is the code clean, appropriately scoped, and free of
+**`quality`** - Is the code clean, appropriately scoped, and free of
 over-engineering?
 - No dead or unreachable code.
 - Scope discipline: the diff stays within the plan's stated task boundaries.
@@ -205,7 +203,7 @@ over-engineering?
 - Comments explain *why*, not *what*. No project-state narration, decision
   defenses, or historic archaeology in comments.
 
-**`observability`** — Can an operator tell what happened when this code runs?
+**`observability`** - Can an operator tell what happened when this code runs?
 - Failures are surfaced (logs, metrics, error responses) where a human or
   alert can see them.
 - Notable state changes are logged.

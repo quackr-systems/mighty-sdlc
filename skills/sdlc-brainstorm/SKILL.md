@@ -11,8 +11,6 @@ metadata:
     url: https://github.com/obra/superpowers
 ---
 
-# sdlc-brainstorm
-
 ## Overview
 
 sdlc-brainstorm turns an unformed idea into a durable intent artifact at

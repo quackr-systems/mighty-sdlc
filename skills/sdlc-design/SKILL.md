@@ -3,8 +3,6 @@ name: sdlc-design
 description: Turn an accepted intent into a committed PRD. Use when the user runs "/design" or asks to write a PRD, product requirements, or success metrics for an accepted intent. Product layer only - WHAT and WHY, not how to build it.
 ---
 
-# sdlc-design
-
 ## Overview
 
 Produces exactly one output: one PRD per invocation at

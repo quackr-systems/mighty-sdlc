@@ -10,8 +10,6 @@ metadata:
     url: https://github.com/obra/superpowers
 ---
 
-# sdlc-tdd
-
 ## Overview
 
 Write the test first. Watch it fail. Write minimal code to pass.
