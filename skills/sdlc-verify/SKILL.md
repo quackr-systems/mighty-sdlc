@@ -12,6 +12,8 @@ description: >
 
 # sdlc-verify
 
+## Overview
+
 Decide whether a built change is ready to merge, and produce the verdict
 `/deploy` requires. It reads three independent signals and combines them into
 one gate verdict:

@@ -13,6 +13,8 @@ description: >
 
 # sdlc-observe
 
+## Overview
+
 The loop-closer. After a change ships, pull the post-deploy signals, see what
 the change is actually doing in the wild, and report whether it matches the
 intent and acceptance criteria that were built and verified against. A

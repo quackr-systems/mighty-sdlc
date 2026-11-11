@@ -11,6 +11,8 @@ description: >
 
 # sdlc-deploy
 
+## Overview
+
 Ship a change that `/verify` has cleared. It is the ship action at the end of
 the pipeline: drive a verified branch to a mergeable done state, merge it on
 human approval, confirm the pipeline picked it up, and report the deployed

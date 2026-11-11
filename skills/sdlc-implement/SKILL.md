@@ -1,6 +1,7 @@
 ---
 name: sdlc-implement
 description: Use to execute an approved implementation plan task-by-task with a fresh implementer unit per task and a two-stage review gate, tracking progress in a durable on-disk ledger so an interrupted run can resume or hand off. Triggers on "execute the plan", "implement the plan", "run the plan", "drive this plan to completion".
+argument-hint: "[full|standard|fallback]"
 metadata:
   credits:
     project: superpowers
@@ -11,6 +12,8 @@ metadata:
 ---
 
 # sdlc-implement
+
+## Overview
 
 Execute a plan task-by-task with a fresh implementer per task, a task review
 (spec compliance + code quality) after each, and a broad whole-branch review at
