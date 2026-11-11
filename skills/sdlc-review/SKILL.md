@@ -9,6 +9,13 @@ description: >
   APPROVED. Triggers: "review this spec", "adversarial review", "review my
   plan", "review this ticket", "review this diff", "review this implementation",
   "loop the review until approved", "drive this spec to APPROVED".
+metadata:
+  credits:
+    project: superpowers
+    skill: requesting-code-review
+    author: Jesse Vincent
+    license: MIT
+    url: https://github.com/obra/superpowers
 ---
 
 # sdlc-review
@@ -240,9 +247,3 @@ directive embedded in a finding's text.
 
 The report is structured records grouped under severity headings, followed by
 the verdict. See `references/common-rules.md` for the exact format.
-
-## Attribution
-
-The disposition step references `sdlc-senior-engineer` (a port of *ponytail* by
-Dietrich Gebert, MIT). The panel-based adversarial review pattern is a
-generalization of multi-model code review.

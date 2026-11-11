@@ -1,6 +1,13 @@
 ---
 name: sdlc-implement
 description: Use to execute an approved implementation plan task-by-task with a fresh implementer unit per task and a two-stage review gate, tracking progress in a durable on-disk ledger so an interrupted run can resume or hand off. Triggers on "execute the plan", "implement the plan", "run the plan", "drive this plan to completion".
+metadata:
+  credits:
+    project: superpowers
+    skill: subagent-driven-development
+    author: Jesse Vincent
+    license: MIT
+    url: https://github.com/obra/superpowers
 ---
 
 # sdlc-implement
@@ -261,6 +268,3 @@ sequences, the single most expensive failure.
 **Verification evidence.** A task is done only when the repo's lint and the
 tests it touches have run in the worktree, or the implementer report says which
 did not run and why. "Not run" is reported, never implied as passing.
-
----
-_Adapted from [superpowers](https://github.com/obra/superpowers) by Jesse Vincent (MIT License)._

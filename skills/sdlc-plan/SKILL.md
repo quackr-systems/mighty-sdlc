@@ -1,6 +1,13 @@
 ---
 name: sdlc-plan
 description: Use when an approved spec exists and you need a step-by-step implementation plan before writing code. Decomposes the spec into bite-sized TDD tasks with exact file paths, interfaces, and commands, written for an implementer who has never seen the codebase. Writes the plan to sdlc/plan/YYYY-MM-DD-<feature>.md. Triggers on "write the plan", "plan this out", or right after a spec is approved.
+metadata:
+  credits:
+    project: superpowers
+    skill: writing-plans
+    author: Jesse Vincent
+    license: MIT
+    url: https://github.com/obra/superpowers
 ---
 
 # sdlc-plan
@@ -256,6 +263,3 @@ do not run `git commit`.
 - **REQUIRED SUB-SKILL:** Use `sdlc-implement`
 - Fresh implementer unit per task + two-stage review, with a durable on-disk
   progress ledger for resume/handoff
-
----
-_Adapted from [superpowers](https://github.com/obra/superpowers) by Jesse Vincent (MIT License)._
