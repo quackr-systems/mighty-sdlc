@@ -162,8 +162,8 @@ implementer and re-review.
   its task, the interfaces it touches, and the global constraints. Nothing
   else.
 - Dispatch fix units for Critical and Important findings. Before dispatching,
-  judge each finding using `sdlc-senior-engineer`'s **Judging incoming
-  feedback (disposition)** section: honor root-cause safety/correctness defects,
+  judge each finding using the disposition rules in `sdlc-senior-engineer`'s
+  `references/disposition.md`: honor root-cause safety/correctness defects,
   decline pure gold-plating, record every decline with a one-line rationale.
 - A finding that conflicts with what the plan's text requires is the human's
   decision: present the finding and the plan text, ask which governs. Do not

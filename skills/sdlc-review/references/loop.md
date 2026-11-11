@@ -61,9 +61,10 @@ Repeat until an exit condition (below) fires:
      path.
 
    **REQUIRED SUB-SKILL:** Use `sdlc-senior-engineer` and apply its disposition
-   logic to each finding. Honor the never-simplify set at the root cause
-   (default to honored when unsure), then classify the rest as a real defect
-   (fix at the root cause) or gold-plating (decline with a one-line rationale).
+   rules (`references/disposition.md`) to each finding. Honor the never-simplify
+   set at the root cause (default to honored when unsure), then classify the
+   rest as a real defect (fix at the root cause) or gold-plating (decline with a
+   one-line rationale).
    Record every decline.
 
    Present the issue-by-issue dispositions to the human before/with the edits,

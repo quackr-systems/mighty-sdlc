@@ -137,7 +137,7 @@ Rules:
   `status: rejected` and the file persists - never delete an intent file;
   a rejected idea is recorded thinking, not a mistake.
 
-## The grounding floor
+## The intent floor
 
 A reusable AND predicate, applied to a candidate intent (draft or
 committed), that must pass before hand-off:
@@ -147,8 +147,8 @@ committed), that must pass before hand-off:
 > with an Independent test is present AND every `[NEEDS CLARIFICATION:]`
 > marker is either answered or carried into Open questions with an owner.
 
-An intent that fails the grounding floor is not handed forward to
-`/design`. Name the predicate "grounding floor" wherever it is referenced
+An intent that fails the intent floor is not handed forward to
+`/design`. Name the predicate "intent floor" wherever it is referenced
 so the brainstorm and design call sites stay in sync. On fail, run the
 collection conversation scoped to the missing part(s) only, then
 re-check.
@@ -164,5 +164,5 @@ can answer.
 
 Close the session by naming the artifact path and the boundary: the idea
 is captured, design starts at `/design` against this file. A
-`draft` intent with a passing grounding floor is the trigger for the
+`draft` intent with a passing intent floor is the trigger for the
 design phase; `rejected` is terminal.

@@ -160,7 +160,7 @@ and properly linked?
 - Every `UAT-NNN` traces to an `AC-NNN` that exists in section 4.
 - Every `PR-NNN` that derives from a PRD requirement cites its originating
   `PD-NNN`.
-- At least one AC and one UAT case exist (grounding floor).
+- At least one AC and one UAT case exist (ticket floor).
 - Observation kinds are declared for each UAT case.
 
 ### Code lenses (implementation, diff)
@@ -229,7 +229,7 @@ mechanical.
 ## Restraint lens (applied during synthesis)
 
 Before the report is emitted, every finding is triaged through
-`sdlc-senior-engineer`'s disposition logic:
+`sdlc-senior-engineer`'s disposition rules (`references/disposition.md`):
 
 - Honor anything in its never-simplify set (trust-boundary validation, error
   handling that prevents data loss, security, accessibility, anything the

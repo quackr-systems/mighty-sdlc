@@ -69,7 +69,7 @@ Optional; omit if empty.
 ids, never renumber. Downstream artifacts cite them, so renumbering breaks
 links already written.
 
-## Grounding floor (per ticket)
+## The ticket floor
 
 A reusable AND predicate, applied to each candidate ticket. A ticket is
 invalid until ALL three hold:
