@@ -1,13 +1,9 @@
 ---
 name: sdlc-verify
 description: >
-  Verify a built change is ready to merge: run the repo's test suite, run
-  sdlc-review on the diff against its criteria home, and execute the ticket's
-  UAT case suite, then report one verdict. Entry: an approved implementation
-  (sdlc-implement done, branch built). Read-only - it never fixes a FAIL, never
-  edits a UAT case, never re-runs on its own judgment, and never commits; a
-  non-green verdict halts the ship gate for human disposition. Triggers: "verify
-  this branch", "is this change ready to merge", "run verify", "/verify".
+  Use when a built branch needs a merge verdict. Runs the test suite, reviews
+  the diff, and executes the ticket's UAT cases, then reports one verdict.
+  Triggers: "verify this branch", "is this ready to merge".
 ---
 
 ## Overview

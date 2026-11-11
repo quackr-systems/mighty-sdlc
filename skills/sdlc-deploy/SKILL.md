@@ -1,12 +1,10 @@
 ---
 name: sdlc-deploy
 description: >
-  Ship a verified change: gate on a passing sdlc-verify verdict, drive the
-  branch to mergeable (PR present, required CI checks green), merge on human
-  approval, confirm the post-merge pipeline picked it up, and report the
-  deployed state with teardown. It never merges without an explicit human go,
-  and it never forges a green board. Triggers: "deploy this", "ship this
-  change", "merge it and deploy", "promote to the base branch", "/deploy".
+  Use when a change passes verify and needs shipping. Drives the branch to
+  mergeable, merges on human approval, confirms the pipeline, and reports the
+  deployed state. Triggers: "deploy this", "ship this change",
+  "merge it and deploy".
 ---
 
 ## Overview

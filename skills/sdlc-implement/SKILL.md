@@ -1,6 +1,10 @@
 ---
 name: sdlc-implement
-description: Use to execute an approved implementation plan task-by-task with a fresh implementer unit per task and a two-stage review gate, tracking progress in a durable on-disk ledger so an interrupted run can resume or hand off. Triggers on "execute the plan", "implement the plan", "run the plan", "drive this plan to completion".
+description: >
+  Use when an approved plan needs execution. Runs it task-by-task with a
+  fresh implementer per task and a two-stage review gate, tracked in an
+  on-disk ledger.
+  Triggers: "execute the plan", "implement the plan", "run the plan".
 argument-hint: "[full|standard|fallback]"
 metadata:
   credits:

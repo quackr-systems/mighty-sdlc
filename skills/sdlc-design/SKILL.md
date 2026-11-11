@@ -1,6 +1,9 @@
 ---
 name: sdlc-design
-description: Turn an accepted intent into a committed PRD. Use when the user runs "/design" or asks to write a PRD, product requirements, or success metrics for an accepted intent. Product layer only - WHAT and WHY, not how to build it.
+description: >
+  Use when an accepted intent needs a PRD. Produces one PRD at the product
+  layer: what to build and why, with measurable success metrics.
+  Triggers: "write a PRD", "product requirements", "success metrics".
 ---
 
 ## Overview

@@ -1,6 +1,9 @@
 ---
 name: sdlc-plan
-description: Use when an approved spec exists and you need a step-by-step implementation plan before writing code. Decomposes the spec into bite-sized TDD tasks with exact file paths, interfaces, and commands, written for an implementer who has never seen the codebase. Writes the plan to sdlc/plan/YYYY-MM-DD-<slug>.md. Triggers on "write the plan", "plan this out", or right after a spec is approved.
+description: >
+  Use when an approved spec needs a step-by-step plan. Decomposes it into
+  bite-sized TDD tasks with exact paths, interfaces, and commands.
+  Triggers: "write the plan", "plan this out", "break it into tasks".
 metadata:
   credits:
     project: superpowers

@@ -1,6 +1,9 @@
 ---
 name: sdlc-worktree
-description: Ensure an isolated worktree and branch exist before build-phase work starts. Use at the start of implementing any ticket - one ticket, one branch, one worktree, one PR. Triggers on "set up a worktree", "isolate this branch", or the start of a build run.
+description: >
+  Use when starting build work. Ensures one ticket, one branch, one worktree,
+  one PR, with a clean test baseline.
+  Triggers: "set up a worktree", "isolate this branch", "start the build".
 metadata:
   credits:
     project: superpowers
