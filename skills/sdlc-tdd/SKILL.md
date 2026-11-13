@@ -1,6 +1,9 @@
 ---
 name: sdlc-tdd
-description: Test-first implementation discipline for the build phase. Use when writing or changing code that can be tested, once what to build is settled in a ticket. Enforces red-green-refactor - a failing test first, minimal code to pass, then refactor. Triggers on "implement", "write the tests", "red-green-refactor", or any test-first coding task.
+description: >
+  Use when writing or changing testable code after the ticket settles what to
+  build. Enforces red-green-refactor: failing test first, minimal code, then
+  refactor. Triggers: "write the tests", "red-green-refactor", "TDD".
 metadata:
   credits:
     project: superpowers

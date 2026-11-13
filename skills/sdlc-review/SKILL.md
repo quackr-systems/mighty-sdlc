@@ -1,14 +1,11 @@
 ---
 name: sdlc-review
 description: >
-  Run an adversarial review of a design spec, implementation plan, ticket, or
-  implementation diff before a human approval or execution handoff, or on manual
-  request. A panel of reviewer subagents, each looking through one lens, finds
-  problems before downstream work proceeds. One pass is the default; an explicit
-  iterate cue selects loop mode, which addresses findings and re-reviews until
-  APPROVED. Triggers: "review this spec", "adversarial review", "review my
-  plan", "review this ticket", "review this diff", "review this implementation",
-  "loop the review until approved", "drive this spec to APPROVED".
+  Use when a change needs adversarial review before approval or handoff. Runs
+  a panel of reviewer subagents, one lens each, and returns findings with a
+  verdict. Triggers: "adversarial review", "review this spec",
+  "review this diff", "review my plan", "review this ticket",
+  "review this implementation".
 argument-hint: "[low|medium|high]"
 metadata:
   credits:

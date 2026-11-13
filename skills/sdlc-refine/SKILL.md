@@ -1,6 +1,9 @@
 ---
 name: sdlc-refine
-description: Break an approved PRD into one or more grounded tickets that together fulfill it. Use when the user runs "/refine" or asks to split a PRD into tickets / work items with acceptance criteria and UAT cases. This is the decomposition/refinement step - not implementation planning.
+description: >
+  Use when an approved PRD needs decomposition. Breaks it into grounded
+  tickets with acceptance criteria and UAT cases, one per branch.
+  Triggers: "split the PRD", "write tickets", "work items".
 ---
 
 ## Overview

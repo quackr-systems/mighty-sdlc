@@ -1,14 +1,11 @@
 ---
 name: sdlc-observe
 description: >
-  Watch a deployed change: pull post-deploy signals the user points to,
-  categorize them, correlate them against the change's intent and acceptance
-  criteria, and report findings. A confirmed problem becomes a new intent via
-  /brainstorm, closing the pipeline loop. Human-present and manual - it is
-  invoked, never auto-triggered. It never hard-codes data sources; the user
-  names them each time (or pre-configures them in ~/.sdlc-config.json).
-  Triggers: "observe this release", "how is the deploy doing", "check the
-  deployed change", "what do the signals look like after the deploy", "/observe".
+  Use when a change ships. Pulls the post-deploy signals the user names,
+  correlates them against the intent and acceptance criteria, and reports
+  findings. Triggers: "observe this release", "how is the deploy doing",
+  "check the deployed change", "what do the signals look like after the
+  deploy".
 ---
 
 ## Overview

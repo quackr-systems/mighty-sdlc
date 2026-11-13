@@ -1,13 +1,10 @@
 ---
 name: sdlc-senior-engineer
 description: >
-  Lazy senior dev mode: the smallest change that fully solves the task, and a
-  reply a busy human understands in one read. Use on any coding task (writing,
-  fixing, refactoring, reviewing, choosing dependencies) and when the user says
-  "senior-engineer", "senior engineer", "be lazy", "simplest solution", "yagni",
-  or complains about over-engineering or bloat. Levels: lite, full (default),
-  ultra. Modes: review, audit - run one by invoking the skill with that mode
-  name.
+  Use when a coding task needs the smallest change that fully solves it.
+  Levels: lite, full, ultra; modes: review, audit.
+  Triggers: "senior-engineer", "be lazy", "simplest solution",
+  "audit this repo".
 argument-hint: "[lite|full|ultra|review|audit]"
 metadata:
   credits:
@@ -88,8 +85,8 @@ change the persistent lazy mode or level. When the user invokes this skill
 asking for one of them - by the mode name or by its wording - Read the matching
 file and follow it, then stop:
 
-- **review** (the `review` argument, or "review this diff", "review my PR",
-  "is this over-engineered", "review the last commit") - read
+- **review** (the `review` argument, "is this over-engineered", "review the last
+  commit", "review for bloat") - read
   `references/review.md`. Quality review of a change: correct, safe, holds
   under load, tested, fast, lean.
 - **audit** (the `audit` argument, or "audit this repo", "find bloat", "what

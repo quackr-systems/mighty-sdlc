@@ -1,6 +1,9 @@
 ---
 name: sdlc-spec
-description: Use when an approved ticket exists and you need a written implementation spec before any planning or code. Describes the implementation in general terms - the approach, architecture, and key decisions - through collaborative one-question-at-a-time refinement, proposing 2-3 approaches with a recommendation. Writes the spec to sdlc/spec/YYYY-MM-DD-<slug>.md. Triggers on "spec this out", "write the spec", "design the implementation", or right after a ticket is approved.
+description: >
+  Use when an approved ticket needs an implementation spec. Captures the
+  approach, architecture, and key decisions as a design a planner can use.
+  Triggers: "spec this out", "write the spec", "design the implementation".
 metadata:
   credits:
     project: superpowers
