@@ -10,8 +10,6 @@ metadata:
     url: https://github.com/obra/superpowers
 ---
 
-# sdlc-spec
-
 ## Overview
 
 Turn an approved ticket into a fully formed **implementation spec** through
@@ -134,7 +132,7 @@ after merge, and fits within one review's attention. If it spans multiple PRs
 - multiple independent subsystems, or a change too large for one review -
 propose the decomposition: the independent pieces, their dependency order, and
 what each piece's acceptance criteria are. Confirm the split with the user,
-then spec the first unit; each unit gets its own spec -> plan -> implementation
+then spec the first unit; each unit gets its own spec, plan, implementation
 cycle and its own PR. Do not force a multi-PR scope into one spec, and do not
 decompose a change that fits one review.
 
@@ -199,7 +197,7 @@ As a [role], I want [capability], so that [benefit].
 
 ### Edge Cases
 
-- [boundary / error / concurrency case] -> [expected handling]
+- [boundary / error / concurrency case] leads to [expected handling]
 
 ## Architecture *(mandatory)*
 

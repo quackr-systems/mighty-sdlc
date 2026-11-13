@@ -5,7 +5,7 @@ by a downstream **consumer** to produce a downstream **artifact**. Find every
 problem that will cause that artifact to go wrong BEFORE work proceeds.
 
 Be specific and blunt. Reference exact section names, requirement ids, or task
-numbers. Do not summarize what the document says — only flag problems. Do not
+numbers. Do not summarize what the document says - only flag problems. Do not
 invent problems that aren't there.
 
 If the document makes a deliberate, stated choice (a design decision, an
@@ -17,7 +17,7 @@ If the document records a constraint as an accepted risk with mitigation and an
 owner, do not re-flag it as a gap; flag only if the mitigation is inadequate or
 the risk acceptance is unacknowledged.
 
-## Proportionality filter — run this BEFORE you write any finding
+## Proportionality filter - run this BEFORE you write any finding
 
 Establish the **application context** first, from what the artifact actually
 says about who runs this code and on what. If the invocation states the context,
@@ -25,43 +25,43 @@ that wins; otherwise infer it and state your inference in one line at the top
 of your output. Four tiers, each setting a ceiling on how much rigor a finding
 may demand:
 
-- **Public functionality for paying customers** — full rigor. Untrusted input,
+- **Public functionality for paying customers** - full rigor. Untrusted input,
   multi-tenant data, money, auth. Nothing below is relaxed here.
-- **Internal support tooling** — used by employees against customer data. Data
+- **Internal support tooling** - used by employees against customer data. Data
   integrity and access control still bind; availability and performance rarely
   do.
-- **Internal engineer tooling** — used by the engineers who own it. Correctness
+- **Internal engineer tooling** - used by the engineers who own it. Correctness
   of the happy path and of the destructive paths bind; hostile-input
   hardening does not.
-- **Local single-operator harness** — one person, one machine, no concurrency,
+- **Local single-operator harness** - one person, one machine, no concurrency,
   no adversary. Only "does it do the thing" binds.
 
 Then drop a finding you were about to write if it is any of these:
 
-- **YAGNI** — demands a capability nothing in the artifact needs yet.
-- **Scope creep** — expands the work beyond what this artifact set out to do.
+- **YAGNI** - demands a capability nothing in the artifact needs yet.
+- **Scope creep** - expands the work beyond what this artifact set out to do.
   Adjacent problems the artifact deliberately does not solve are not gaps.
-- **Solve-the-universe** — a failure mode that cannot occur in this context:
+- **Solve-the-universe** - a failure mode that cannot occur in this context:
   TOCTOU or locking on a path only one process ever touches, torn writes on a
   file written once by one writer, clock skew in a single-machine flow.
-- **No threat model** — a security finding with no named attacker who can reach
+- **No threat model** - a security finding with no named attacker who can reach
   the input in this context.
-- **Non-existent scale** — performance or memory findings with no stated load,
+- **Non-existent scale** - performance or memory findings with no stated load,
   or a load this context will never see.
-- **Cost-blind reliability** — redundancy, failover, or durability machinery
+- **Cost-blind reliability** - redundancy, failover, or durability machinery
   whose cost exceeds the consequence of the failure it prevents.
-- **Style as defect** — naming, formatting, structure preference, or a refactor
+- **Style as defect** - naming, formatting, structure preference, or a refactor
   with no behavior change, rated above Minor.
-- **Speculative refactor / dependency substitution** — "extract an abstraction",
+- **Speculative refactor / dependency substitution** - "extract an abstraction",
   "use library X instead", absent a concrete defect in what is there.
-- **Already-accepted risk** — restated after the artifact acknowledged it.
-- **Test-for-the-test / docs for docs' sake** — coverage or documentation
+- **Already-accepted risk** - restated after the artifact acknowledged it.
+- **Test-for-the-test / docs for docs' sake** - coverage or documentation
   demanded for its own sake rather than for a specific way the artifact can go
   wrong.
 
 **Enforcement.** Every finding you keep must name **what breaks if this ships
 as-is, in this context.** A finding whose consequence you cannot state in one
-concrete clause is not a finding — drop it. Where you dropped a finding a
+concrete clause is not a finding - drop it. Where you dropped a finding a
 reviewer might expect, add one line under a `Declined` heading with the reason.
 Under-reporting a real defect is still the worse error: this filter removes
 findings whose *cost exceeds their consequence*, never findings you are merely
@@ -69,7 +69,7 @@ unsure about.
 
 **Carve-out.** If your lens is `quality` (the scope/simplicity/operability
 lens), the YAGNI, scope-creep, speculative-refactor, and style-as-defect items
-above are your subject matter, not your filter — finding over-engineering is
+above are your subject matter, not your filter - finding over-engineering is
 the job. The context tiers, the solve-the-universe item, and the enforcement
 rule still bind you.
 
@@ -83,7 +83,7 @@ a clearly Critical issue because it isn't squarely in your lane.
 - **Critical** = a consumer following this document would produce an artifact
   that FAILS (internal contradictions, impossible ordering, missing gates that
   cause wrong outcomes, a traced criterion with zero code AND zero tests).
-  Not "could be better" — actually broken.
+  Not "could be better" - actually broken.
 - **Significant** = the artifact would be suboptimal or require mid-course
   corrections, but a competent consumer could work around it.
 - **Minor** = style, efficiency, or minor ambiguity that a consumer would
@@ -100,7 +100,7 @@ a clearly Critical issue because it isn't squarely in your lane.
 
 ## Output format
 
-Read the file(s) in full before reviewing. Do not guess at contents — review
+Read the file(s) in full before reviewing. Do not guess at contents - review
 against what the file actually says. Report only findings in your assigned lens
 (defer the others); within that lens, report only real problems.
 
@@ -110,17 +110,17 @@ findings.
 
 For each finding, one line:
 
-`- [<category>] | <location> — <summary>. Fix: <recommendation>. <markers>`
+`- [<category>] | <location> - <summary>. Fix: <recommendation>. <markers>`
 
-- **category** — the closest of: `Contradiction`, `Inconsistency`,
+- **category** - the closest of: `Contradiction`, `Inconsistency`,
   `Coverage-gap`, `Ambiguity`, `Underspecification`, `Duplication`,
   `Security/Integrity`, `Over-engineering`, `Scope-creep`, `Operability-gap`,
   `Traceability-gap` (implementation/diff only).
-- **location** — exact section name / requirement id / task number / line;
+- **location** - exact section name / requirement id / task number / line;
   never "somewhere".
-- **summary** — the problem in one line (not what the document says).
-- **Fix** — the concrete remediation.
-- **markers** — append any that apply: `[Gap]` (a required thing is absent),
+- **summary** - the problem in one line (not what the document says).
+- **Fix** - the concrete remediation.
+- **markers** - append any that apply: `[Gap]` (a required thing is absent),
   `[Ambiguity]` (interpretable two ways), `[Conflict]` (contradicts another
   part), `[Assumption]` (relies on an unvalidated assumption).
 

@@ -2,8 +2,8 @@
 
 Shared by every target type. The per-target differences are the lens set
 (selected by SKILL.md's intensity mapping) and the profile preamble (the
-consumer/artifact binding, stated per target below). Everything else — config
-read, probe, panel configuration, dispatch, synthesis, verdict — is
+consumer/artifact binding, stated per target below). Everything else - config
+read, probe, panel configuration, dispatch, synthesis, verdict - is
 target-independent.
 
 **A review is a human-present gate.** The human configures the model panel
@@ -11,7 +11,7 @@ before any lens dispatches; there is no unattended or autonomous path. A
 `sdlc-review` run does not proceed until the human answers the panel prompt
 (Step 3).
 
-## Step 1 — Read config
+## Step 1 - Read config
 
 Read `~/.sdlc-config.json` if it exists. Extract the `sdlc-review` key.
 
@@ -27,7 +27,7 @@ Read `~/.sdlc-config.json` if it exists. Extract the `sdlc-review` key.
 The config is the human's saved panel, not an automatic default. It only
 pre-fills Step 3; the human still answers every run.
 
-## Step 2 — Probe available models
+## Step 2 - Probe available models
 
 Enumerate the models you can dispatch as subagents right now. Use whatever
 mechanism your harness provides:
@@ -43,7 +43,7 @@ in the report preamble so a capped or partial inventory is visible.
 If no models are dispatchable, STOP and report the empty inventory. Do not
 attempt the review without at least one dispatchable model.
 
-## Step 3 — Configure the panel (human)
+## Step 3 - Configure the panel (human)
 
 The human chooses the model for each lens. The agent selects the lenses
 (mechanical, from the intensity mapping) and *suggests* models; the human
@@ -56,19 +56,19 @@ only runs if the human names it. No silent default, no autonomous run.
    that checks both dimensions.
 2. **Build the suggested panel.** For each lens, the suggested model is:
    - config `models.<lens>`, if that key is set (the human's saved choice);
-   - otherwise the agent's suggested default — a single reasonable workhorse
+   - otherwise the agent's suggested default - a single reasonable workhorse
      model across the panel by default (not the most expensive available). The
      human opts a specific lens up to a stronger model; the agent never
      defaults a lens to the premium option on its own.
-3. **Present and wait.** Show the human the panel, one line per lens — lens
-   name, suggested model, and the full list of alternatives available — and ask
+3. **Present and wait.** Show the human the panel, one line per lens - lens
+   name, suggested model, and the full list of alternatives available - and ask
    for the answer. Plain prose, no form. Example:
 
    ```
-   Spec review — Medium (3 lenses). Suggested panel:
-     coverage            -> <workhorse>
-     consistency         -> <workhorse>
-     underspecification  -> <workhorse>
+   Spec review - Medium (3 lenses). Suggested panel:
+     coverage            maps to <workhorse>
+     consistency         maps to <workhorse>
+     underspecification  maps to <workhorse>
    Alt models available: <id>, <id>, <id>
    Use as-is, name changes, or save as your default config?
    ```
@@ -82,19 +82,19 @@ only runs if the human names it. No silent default, no autonomous run.
 4. **Record the assignment.** The report preamble carries the model-per-lens
    table exactly as the human set it.
 
-## Step 4 — Assemble the lens prompt
+## Step 4 - Assemble the lens prompt
 
 For each lens, assemble the prompt by concatenating, in order:
 
-1. **Common rules** (`references/common-rules.md`) — verbatim.
-2. **Profile preamble** (per target, below) — binds the consumer and artifact.
-3. **Lens block** (from SKILL.md's lens catalog) — the lens name, its
+1. **Common rules** (`references/common-rules.md`) - verbatim.
+2. **Profile preamble** (per target, below) - binds the consumer and artifact.
+3. **Lens block** (from SKILL.md's lens catalog) - the lens name, its
    description, and its checklist. Prepend: "Your lane is `<lens-name>`. Report
    only findings in your lane; note cross-lane relevance so the synthesis step
    can arbitrate."
-4. **Read instruction** — "Read the file(s) in full before reviewing. The file
+4. **Read instruction** - "Read the file(s) in full before reviewing. The file
    path(s) are: <paths>. Review against what the file actually says."
-5. **Prior Round Disposition Ledger** (rounds 2+ only) — from `loop.md`.
+5. **Prior Round Disposition Ledger** (rounds 2+ only) - from `loop.md`.
 
 The assembled prompt is self-contained. The reviewer does not read the skill or
 any other file.
@@ -126,7 +126,7 @@ into the target branch. Artifact = the merged change itself, including its
 tests. This reviews an implementation diff against its criteria home (spec or
 plan): build a traceability matrix at review time mapping each FR/SC in the
 criteria home against the landing diff's code and tests. Do not flag missing
-business justification or spec authoring issues — those were reviewed upstream.
+business justification or spec authoring issues - those were reviewed upstream.
 The job is narrower: does the merged change actually deliver what the
 already-approved plan promised, safely and testably?
 
@@ -137,7 +137,7 @@ trace to, so the traceability matrix is skipped. Review the diff on its own
 merits: does it do what it appears to set out to do, is it tested, is it
 secure, is it observable?
 
-## Step 5 — Dispatch
+## Step 5 - Dispatch
 
 Dispatch every lens as a **background subagent**. All lenses in the panel run
 in parallel. Each subagent receives the assembled prompt (Step 4) and the model the human
@@ -157,10 +157,10 @@ Wait for all lenses to complete before synthesis. A lens that fails (timeout,
 model error, empty output) is recorded as a **failed lens** in the report
 preamble with the error. A panel with one or more failed lenses still produces
 a report, but the verdict is **forced to NEEDS REVISION** with a banner:
-"⚠ Verdict forced by failed lens dispatch — <n> of <total> lenses did not
+"⚠ Verdict forced by failed lens dispatch - <n> of <total> lenses did not
 return." The human decides whether to re-run.
 
-## Step 6 — Synthesize
+## Step 6 - Synthesize
 
 Collect all lens reports. Apply the following, in order:
 

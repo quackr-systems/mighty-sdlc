@@ -1,4 +1,4 @@
-# Loop mode — drive one document to APPROVED
+# Loop mode - drive one document to APPROVED
 
 Read this only when the invocation carried an explicit iterate cue (see SKILL.md
 Step 0). Without that cue the skill runs one pass and stops; do not start a loop
@@ -22,7 +22,7 @@ type cue. What "disposition" means between rounds depends on the target type:
 - **spec / plan / ticket:** the reviewed document is edited **in place**
   between rounds. For a plan + its spec, only the plan (file 1) is edited; the
   spec (file 2) is approved context and is not modified here.
-- **implementation / diff:** there is no document to edit — the diff's code is.
+- **implementation / diff:** there is no document to edit - the diff's code is.
   A disposition means **fixing the code (or declining the finding with
   reason), re-committing, and regenerating the diff** so the next round reviews
   the new state. The criteria home is never edited here.
@@ -46,11 +46,11 @@ Repeat until an exit condition (below) fires:
    - **Forced NEEDS REVISION from a failed lens dispatch** (the "⚠ Verdict
      forced by failed lens dispatch" banner) is NOT a content round: do not
      edit the document for it. Re-run once to try for a clean dispatch; if it
-     forces again, escalate to the human — looping won't fix an infrastructure
+     forces again, escalate to the human - looping won't fix an infrastructure
      failure.
 
 3. **Disposition every Critical and Significant issue** (Minor is optional).
-   For each finding, explicitly choose ONE — never silently drop or silently
+   For each finding, explicitly choose ONE - never silently drop or silently
    accept:
    - **Agree** → edit the document (or fix the code) to address it, applying
      the **reduce-first** ordering: the first remedy is removing text, deleting
@@ -82,7 +82,7 @@ Repeat until an exit condition (below) fires:
    append this round's dispositions to the cumulative ledger, then loop back to
    step 1 for a re-review.
 
-   The re-review is the **full panel** — every lens re-reviews every round, at
+   The re-review is the **full panel** - every lens re-reviews every round, at
    the round-1 target type and intensity. Verdicts never carry across rounds:
    a disposition edit can regress a closure another lens approved, so no
    approved verdict survives an edit that lens did not re-read.
@@ -100,7 +100,7 @@ the reviewed artifact:
 
 1. **Disposition the round's other findings normally** so they are not lost to
    the pause.
-2. **Pause the loop rather than exit** — the no-edit stop condition does not
+2. **Pause the loop rather than exit** - the no-edit stop condition does not
    fire; the loop is suspended mid-round, not concluded.
 3. **Amend the upstream artifact**, carrying only clauses traceable to an
    already-approved decision or explicit chain text; each clause's source is
@@ -123,9 +123,9 @@ finding escalates to the human instead of repeating the cycle.
 ### Prior Round Disposition Ledger (Rounds 1..N-1)
 
 The following findings were evaluated and dispositioned in prior rounds:
-- [Round 1 / correctness / Significant] Missing timeout on API call ->
+- [Round 1 / correctness / Significant] Missing timeout on API call -
   ADDRESSED: added 5s timeout in client.py:42
-- [Round 1 / quality / Minor] Speculative retry loop -> DECLINED: YAGNI,
+- [Round 1 / quality / Minor] Speculative retry loop - DECLINED: YAGNI,
   transport is reliable local IPC
 ```
 
@@ -137,9 +137,9 @@ Reviewer rules: see `common-rules.md` "Prior Round Disposition Ledger"
 While the ledger provides reviewers visibility into settled decisions,
 reviewers in round 2+ remain independent evaluators. Before re-fixing anything:
 
-- Cross-check against the ledger — confirm what was addressed and what was
+- Cross-check against the ledger - confirm what was addressed and what was
   declined-with-reasoning in earlier rounds.
-- If a re-raised issue was genuinely addressed, do not blindly re-edit —
+- If a re-raised issue was genuinely addressed, do not blindly re-edit -
   confirm the current document text already covers it and note the re-raise.
 - If a re-raised issue was deliberately declined, restate the rebuttal rather
   than flip-flopping.
@@ -148,7 +148,7 @@ reviewers in round 2+ remain independent evaluators. Before re-fixing anything:
 
 - **APPROVED** (or a forced-failure escalation) → stop.
 - **Convergence:** zero Critical and zero undispositioned Significant findings
-  ends the loop APPROVED, at whatever round count that took — and only when
+  ends the loop APPROVED, at whatever round count that took - and only when
   every lens returned APPROVED on the same artifact state (same round, same
   bytes). A gate converges on all lenses approving, never on a subset.
 - **Explicit human override** at any point → stop.
@@ -162,8 +162,8 @@ fixed, what was declined-with-reasoning, and any issues left for the human.
 
 ## What loop mode does NOT do
 
-- It does not change how a single pass runs — target-type resolution, panel
+- It does not change how a single pass runs - target-type resolution, panel
   dispatch, and the verdict rule are SKILL.md's and dispatch.md's, unchanged.
-- It does not perform the human approval or the execution handoff — those
+- It does not perform the human approval or the execution handoff - those
   remain the human's responsibility. Loop mode just gets the document to a
   defensible APPROVED (or a documented stop) first.

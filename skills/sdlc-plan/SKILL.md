@@ -10,8 +10,6 @@ metadata:
     url: https://github.com/obra/superpowers
 ---
 
-# sdlc-plan
-
 ## Overview
 
 Decompose an approved spec into bite-sized TDD tasks. DRY. YAGNI. TDD.
