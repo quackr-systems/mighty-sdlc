@@ -1,6 +1,6 @@
 ---
 name: sdlc-spec
-description: Use when an approved ticket exists and you need a written implementation spec before any planning or code. Describes the implementation in general terms - the approach, architecture, and key decisions - through collaborative one-question-at-a-time refinement, proposing 2-3 approaches with a recommendation. Writes the spec to sdlc/spec/YYYY-MM-DD-<topic>-design.md. Triggers on "spec this out", "write the spec", "design the implementation", or right after a ticket is approved.
+description: Use when an approved ticket exists and you need a written implementation spec before any planning or code. Describes the implementation in general terms - the approach, architecture, and key decisions - through collaborative one-question-at-a-time refinement, proposing 2-3 approaches with a recommendation. Writes the spec to sdlc/spec/YYYY-MM-DD-<slug>.md. Triggers on "spec this out", "write the spec", "design the implementation", or right after a ticket is approved.
 metadata:
   credits:
     project: superpowers
@@ -11,6 +11,8 @@ metadata:
 ---
 
 # sdlc-spec
+
+## Overview
 
 Turn an approved ticket into a fully formed **implementation spec** through
 collaborative dialogue.
@@ -44,11 +46,9 @@ already exists. Two rules follow:
   ticket for the rest; it is not a second telling. Re-tell the problem only
   when a run has no ticket and the spec is its first written home.
 
-<HARD-GATE>
-Do NOT write any code, scaffold anything, or take any implementation action
+**Do NOT write any code, scaffold anything, or take any implementation action
 until you have presented a design and the user has approved it. This applies to
-EVERY project regardless of perceived simplicity.
-</HARD-GATE>
+EVERY project regardless of perceived simplicity.**
 
 ## Anti-Pattern: "This Is Too Simple To Need A Design"
 
@@ -61,14 +61,13 @@ sentences for a truly simple change), but you MUST present it and get approval.
 
 1. **Explore project context** - check files, docs, recent commits; read the
    ticket
-2. **Scope check** - if the ticket spans multiple PRs, propose the
-   reviewable-unit decomposition and confirm the split before going deeper
+2. **Scope check** - see Reviewable-unit check below
 3. **Ask clarifying questions** - batched when related, single for the
    decision-changing ones, on the approach and its constraints
 4. **Propose 2-3 approaches** - with trade-offs and your recommendation
 5. **Present design** - in sections scaled to their complexity, get user
    approval after each section
-6. **Write the spec** - save to `sdlc/spec/YYYY-MM-DD-<topic>-design.md` using
+6. **Write the spec** - save to `sdlc/spec/YYYY-MM-DD-<slug>.md` using
    the Spec Document Template below
 7. **Spec self-review** - the inline check below
 8. **User reviews the written spec** - ask before proceeding
@@ -160,7 +159,7 @@ decompose a change that fits one review.
 
 ## The Written Spec
 
-Write the validated design to `sdlc/spec/YYYY-MM-DD-<topic>-design.md` using
+Write the validated design to `sdlc/spec/YYYY-MM-DD-<slug>.md` using
 the **Spec Document Template** below. (User preferences for spec location
 override this default.)
 

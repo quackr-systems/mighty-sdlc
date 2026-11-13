@@ -1,6 +1,6 @@
 ---
 name: sdlc-plan
-description: Use when an approved spec exists and you need a step-by-step implementation plan before writing code. Decomposes the spec into bite-sized TDD tasks with exact file paths, interfaces, and commands, written for an implementer who has never seen the codebase. Writes the plan to sdlc/plan/YYYY-MM-DD-<feature>.md. Triggers on "write the plan", "plan this out", or right after a spec is approved.
+description: Use when an approved spec exists and you need a step-by-step implementation plan before writing code. Decomposes the spec into bite-sized TDD tasks with exact file paths, interfaces, and commands, written for an implementer who has never seen the codebase. Writes the plan to sdlc/plan/YYYY-MM-DD-<slug>.md. Triggers on "write the plan", "plan this out", or right after a spec is approved.
 metadata:
   credits:
     project: superpowers
@@ -24,15 +24,11 @@ what the neighboring tasks expose, the exact command and its expected output -
 and nothing it can read for itself. Describing code that is already in the repo,
 or restating the spec, adds length without adding a decision.
 
-**Point at existing code; do not reproduce it.** Cite it as
-`<repo>@<commit-sha> <full/path/from/repo/root>:<line>` - for example
-`myapp@bacd881 src/service/extract.py:112-134`. The sha pins what you actually
-read. Name the symbol alongside the citation when the line may drift.
-
-**State each fact exactly once.** Every requirement, constraint, interface, and
-rationale gets one home in the plan, and every later mention is a pointer to
-that home (`see Task 3's Interfaces block`, `FR-004`). One home means one place
-to correct when it changes.
+**Citation and one-home discipline.** Follow `sdlc-spec`'s rules: point at
+existing code instead of reproducing it, and state each fact once with later
+mentions as pointers. Plan-specific delta: name the symbol alongside the
+citation when the line may drift, and give each fact a home such as
+`see Task 3's Interfaces block` or `FR-004`.
 
 **That rule reaches across the run's artifacts, not just within this one.** The
 ticket owns the problem, the spec owns the requirements and the *why*; a plan
@@ -47,7 +43,7 @@ repeated code and restated rationale, never from more decisions.
 **Announce at start:** "I'm using the sdlc-plan skill to create the
 implementation plan."
 
-**Save plans to:** `sdlc/plan/YYYY-MM-DD-<feature-name>.md`
+**Save plans to:** `sdlc/plan/YYYY-MM-DD-<slug>.md`
 - (User preferences for plan location override this default.)
 
 ## Scope Check

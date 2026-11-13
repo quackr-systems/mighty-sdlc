@@ -1,6 +1,7 @@
 ---
 name: sdlc-implement
 description: Use to execute an approved implementation plan task-by-task with a fresh implementer unit per task and a two-stage review gate, tracking progress in a durable on-disk ledger so an interrupted run can resume or hand off. Triggers on "execute the plan", "implement the plan", "run the plan", "drive this plan to completion".
+argument-hint: "[full|standard|fallback]"
 metadata:
   credits:
     project: superpowers
@@ -11,6 +12,8 @@ metadata:
 ---
 
 # sdlc-implement
+
+## Overview
 
 Execute a plan task-by-task with a fresh implementer per task, a task review
 (spec compliance + code quality) after each, and a broad whole-branch review at
@@ -162,8 +165,8 @@ implementer and re-review.
   its task, the interfaces it touches, and the global constraints. Nothing
   else.
 - Dispatch fix units for Critical and Important findings. Before dispatching,
-  judge each finding using `sdlc-senior-engineer`'s **Judging incoming
-  feedback (disposition)** section: honor root-cause safety/correctness defects,
+  judge each finding using the disposition rules in `sdlc-senior-engineer`'s
+  `references/disposition.md`: honor root-cause safety/correctness defects,
   decline pure gold-plating, record every decline with a one-line rationale.
 - A finding that conflicts with what the plan's text requires is the human's
   decision: present the finding and the plan text, ask which governs. Do not

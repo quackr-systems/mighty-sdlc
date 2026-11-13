@@ -38,7 +38,8 @@ are required with real content; section 7 is optional and may be omitted.
 - Optional: `Depends-on: <sibling slug>` for an upstream ticket it depends on.
 
 ## 2. Problem / context
-Plain-language problem and why it matters, synthesized not copied.
+Plain-language problem and why it matters, synthesized not copied. Cite the
+PRD `UJ-NNN` journeys this ticket serves.
 
 ## 3. Product requirements
 One per line, each a `PR-NNN` id from `PR-001`. If a line derives from a PRD
@@ -69,7 +70,7 @@ Optional; omit if empty.
 ids, never renumber. Downstream artifacts cite them, so renumbering breaks
 links already written.
 
-## Grounding floor (per ticket)
+## The ticket floor
 
 A reusable AND predicate, applied to each candidate ticket. A ticket is
 invalid until ALL three hold:

@@ -9,6 +9,7 @@ description: >
   APPROVED. Triggers: "review this spec", "adversarial review", "review my
   plan", "review this ticket", "review this diff", "review this implementation",
   "loop the review until approved", "drive this spec to APPROVED".
+argument-hint: "[low|medium|high]"
 metadata:
   credits:
     project: superpowers
@@ -19,6 +20,8 @@ metadata:
 ---
 
 # sdlc-review
+
+## Overview
 
 Adversarial review by panel. Given one or more files, decide whether this is a
 **spec**, **plan**, **ticket**, or **implementation/diff** review, then run the
@@ -40,6 +43,7 @@ unattended path, and no hardcoded model tables.
 | **plan** | One plan file (the `sdlc-plan` output), optionally + its spec | `sdlc-implement` — will execute it task by task |
 | **ticket** | One ticket file (the `sdlc-refine` output) | `sdlc-spec` — will spec it |
 | **implementation** | A landing diff reviewed against its criteria home (spec or plan) | The merge gate — accepts the diff into the target branch |
+| **diff** | A landing diff with no criteria home | The merge gate — accepts the diff into the target branch |
 
 The **diff** target is an implementation review with no criteria home: a diff
 with no spec or plan to check against. It uses the same code lenses but
@@ -160,7 +164,7 @@ and properly linked?
 - Every `UAT-NNN` traces to an `AC-NNN` that exists in section 4.
 - Every `PR-NNN` that derives from a PRD requirement cites its originating
   `PD-NNN`.
-- At least one AC and one UAT case exist (grounding floor).
+- At least one AC and one UAT case exist (ticket floor).
 - Observation kinds are declared for each UAT case.
 
 ### Code lenses (implementation, diff)
@@ -229,7 +233,7 @@ mechanical.
 ## Restraint lens (applied during synthesis)
 
 Before the report is emitted, every finding is triaged through
-`sdlc-senior-engineer`'s disposition logic:
+`sdlc-senior-engineer`'s disposition rules (`references/disposition.md`):
 
 - Honor anything in its never-simplify set (trust-boundary validation, error
   handling that prevents data loss, security, accessibility, anything the

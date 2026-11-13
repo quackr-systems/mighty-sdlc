@@ -12,6 +12,8 @@ description: >
 
 # sdlc-verify
 
+## Overview
+
 Decide whether a built change is ready to merge, and produce the verdict
 `/deploy` requires. It reads three independent signals and combines them into
 one gate verdict:
@@ -126,7 +128,7 @@ approval — the human reviews and approves.
 
 ## Results artifact
 
-Write `sdlc/verify/YYYY-MM-DD-<slug>-verify.md`:
+Write `sdlc/verify/YYYY-MM-DD-<slug>.md`:
 
 - Preamble: target branch/PR, the channel inventory, the kind→channel binding
   table, and the drift-check result.

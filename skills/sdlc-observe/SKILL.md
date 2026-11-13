@@ -13,6 +13,8 @@ description: >
 
 # sdlc-observe
 
+## Overview
+
 The loop-closer. After a change ships, pull the post-deploy signals, see what
 the change is actually doing in the wild, and report whether it matches the
 intent and acceptance criteria that were built and verified against. A
@@ -143,7 +145,7 @@ Group findings by severity of implication for the user:
 
 ## Report
 
-Write `sdlc/observation/YYYY-MM-DD-<slug>-observe.md`:
+Write `sdlc/observation/YYYY-MM-DD-<slug>.md`:
 
 - **Preamble:** the deployed change (release / merged PR / head SHA), the
   observation window, the sources pulled (and which were unavailable), and the

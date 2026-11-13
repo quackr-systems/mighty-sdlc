@@ -170,10 +170,10 @@ Collect all lens reports. Apply the following, in order:
    an addition, the other demands removal), apply the arbiter protocol from
    `common-rules.md`: simplicity and minimalism govern by default; security
    and Critical findings are never arbitrated away.
-3. **Restraint lens.** Apply `sdlc-senior-engineer`'s disposition logic to every
-   surviving finding: honor the never-simplify set, classify the rest as real
-   defect (keep) or gold-plating (decline with reason). Critical findings are
-   never declinable.
+3. **Restraint lens.** Apply `sdlc-senior-engineer`'s disposition rules to every
+   surviving finding (see that skill's `references/disposition.md`): honor the
+   never-simplify set, classify the rest as real defect (keep) or gold-plating
+   (decline with reason). Critical findings are never declinable.
 4. **Assign severity.** Re-check each finding's severity against the
    calibration in `common-rules.md`. A finding that spans lenses is rated by
    its highest-severity contributor.
