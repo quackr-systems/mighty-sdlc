@@ -1,6 +1,13 @@
 ---
 name: sdlc-worktree
 description: Ensure an isolated worktree and branch exist before build-phase work starts. Use at the start of implementing any ticket - one ticket, one branch, one worktree, one PR. Triggers on "set up a worktree", "isolate this branch", or the start of a build run.
+metadata:
+  credits:
+    project: superpowers
+    skill: using-git-worktrees
+    author: Jesse Vincent
+    license: MIT
+    url: https://github.com/obra/superpowers
 ---
 
 # sdlc-worktree
@@ -100,5 +107,3 @@ Cleanup is not this skill's job - the PR phase owns merge and worktree
 removal. If a run is abandoned, say so in the run report so the branch and
 worktree are left as an explicit, findable state (named, branch, path), not
 silently.
----
-_Adapted from [superpowers](https://github.com/obra/superpowers) by Jesse Vincent (MIT License)._

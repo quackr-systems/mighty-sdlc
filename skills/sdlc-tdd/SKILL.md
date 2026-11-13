@@ -1,6 +1,13 @@
 ---
 name: sdlc-tdd
 description: Test-first implementation discipline for the build phase. Use when writing or changing code that can be tested, once what to build is settled in a ticket. Enforces red-green-refactor - a failing test first, minimal code to pass, then refactor. Triggers on "implement", "write the tests", "red-green-refactor", or any test-first coding task.
+metadata:
+  credits:
+    project: superpowers
+    skill: test-driven-development
+    author: Jesse Vincent
+    license: MIT
+    url: https://github.com/obra/superpowers
 ---
 
 # sdlc-tdd
@@ -107,5 +114,3 @@ Before handing the diff to `/verify`:
 
 Can't check all boxes? You skipped TDD. Delete the untested code and start
 over from the failing test.
----
-_Adapted from [superpowers](https://github.com/obra/superpowers) by Jesse Vincent (MIT License)._

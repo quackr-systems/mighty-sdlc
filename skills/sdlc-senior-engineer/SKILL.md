@@ -9,6 +9,13 @@ description: >
   ultra. Modes: review, audit - run one by invoking the skill with that mode
   name.
 argument-hint: "[lite|full|ultra|review|audit]"
+metadata:
+  credits:
+    project: ponytail
+    skill: ponytail
+    author: Dietrich Gebert
+    license: MIT
+    url: https://github.com/DietrichGebert/ponytail
 ---
 
 # sdlc-senior-engineer
@@ -89,6 +96,3 @@ file and follow it, then stop:
 An explicit mode argument wins over a natural-language cue if the two
 disagree. Levels (`lite|full|ultra`) set the persistent mode; modes never
 touch it.
-
----
-_Adapted from [ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert (MIT License)._

@@ -1,6 +1,13 @@
 ---
 name: sdlc-spec
 description: Use when an approved ticket exists and you need a written implementation spec before any planning or code. Describes the implementation in general terms - the approach, architecture, and key decisions - through collaborative one-question-at-a-time refinement, proposing 2-3 approaches with a recommendation. Writes the spec to sdlc/spec/YYYY-MM-DD-<topic>-design.md. Triggers on "spec this out", "write the spec", "design the implementation", or right after a ticket is approved.
+metadata:
+  credits:
+    project: superpowers
+    skill: brainstorming
+    author: Jesse Vincent
+    license: MIT
+    url: https://github.com/obra/superpowers
 ---
 
 # sdlc-spec
@@ -301,6 +308,3 @@ self-review. Only proceed once the user approves.
 
 Invoke `sdlc-plan` to create the detailed implementation plan. Do not invoke
 any other skill.
-
----
-_Adapted from [superpowers](https://github.com/obra/superpowers) by Jesse Vincent (MIT License)._

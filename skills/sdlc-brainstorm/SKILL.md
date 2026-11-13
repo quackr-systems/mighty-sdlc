@@ -1,6 +1,13 @@
 ---
 name: sdlc-brainstorm
 description: Use when an idea, problem, or observation has no intent yet - explore, harden, and capture it as a committed intent.md the design phase can act on. Triggers on "/brainstorm", "brainstorm", "I have an idea", "explore this", "write down this idea".
+metadata:
+  credits:
+    project: superpowers
+    skill: brainstorming
+    author: Jesse Vincent
+    license: MIT
+    url: https://github.com/obra/superpowers
 ---
 
 # sdlc-brainstorm
