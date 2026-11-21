@@ -14,7 +14,7 @@ make update
 make install INSTALL_ARGS="--target pi --dry-run"
 ```
 
-Run `make test` to test `ash`, `bash`, `dash`, and `zsh` in one Alpine container. This requires Docker and network access to install the test packages; it does not install anything into the host. The scripts can also be run directly without Make or Docker: `./install.sh` and `sh tests/test-artifacts.sh`.
+Run `make test` to test `ash`, `bash`, `dash`, and `zsh` in one Alpine container. This requires Docker and network access to install the test packages; it does not install anything into the host. GitHub Actions runs the same tests on pull requests and pushes to `main` when the test, installer, Makefile, copied command or skill files, or test workflow changes. The scripts can also be run directly without Make or Docker: `./install.sh` and `sh tests/test-artifacts.sh`.
 
 **`npx skills`** - discovery + updates via the `skills` CLI (`skills.sh`):
 
