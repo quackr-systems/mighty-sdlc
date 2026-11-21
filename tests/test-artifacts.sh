@@ -22,6 +22,34 @@ expect() {
     count=$((count + 1))
 }
 
+home=$tmp/home\ with\ spaces
+mkdir -p "$home"
+expect 1 env HOME="$home" "$shell" "$root/install.sh"
+expect 2 env HOME="$home" "$shell" "$root/install.sh" --target
+expect 2 env HOME="$home" "$shell" "$root/install.sh" --target unknown
+expect 0 env HOME="$home" "$shell" "$root/install.sh" --target pi --dry-run
+if [ -e "$home/.pi" ]; then printf '%s\n' 'FAIL: dry-run created installation files' >&2; exit 1; fi
+expect 0 env HOME="$home" "$shell" "$root/install.sh" --target pi
+test -f "$home/.pi/agent/prompts/brainstorm.md"
+test -f "$home/.pi/agent/skills/sdlc-artifacts/validate.sh"
+expect 0 env HOME="$home" "$shell" "$root/install.sh" --target claude --target opencode
+test -f "$home/.claude/commands/brainstorm.md"
+test -f "$home/.config/opencode/commands/brainstorm.md"
+test -f "$home/.claude/skills/sdlc-artifacts/approval.sh"
+test -f "$home/.config/opencode/skills/sdlc-artifacts/approval.sh"
+expect 0 env HOME="$home" "$shell" "$root/install.sh" --dry-run
+grep -F '==> claude' "$tmp/output" >/dev/null
+grep -F '==> opencode' "$tmp/output" >/dev/null
+grep -F '==> pi' "$tmp/output" >/dev/null
+if command -v make >/dev/null 2>&1; then
+    expect 0 env HOME="$home" make -s -C "$root" install 'INSTALL_ARGS=--target pi'
+    printf '%s\n' 'old installed content' > "$home/.pi/agent/skills/sdlc-artifacts/SKILL.md"
+    expect 0 env HOME="$home" make -s -C "$root" update 'INSTALL_ARGS=--target pi'
+    cmp "$root/skills/sdlc-artifacts/SKILL.md" "$home/.pi/agent/skills/sdlc-artifacts/SKILL.md"
+else
+    printf '%s\n' 'SKIP: make unavailable; Make target checks not run'
+fi
+
 mkdir -p "$tmp/sdlc/intent" "$tmp/sdlc/ticket" "$tmp/sdlc/plan"
 intent=$tmp/sdlc/intent/2026-01-02-example.md
 cat >"$intent" <<'EOF'

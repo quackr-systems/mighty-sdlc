@@ -6,12 +6,15 @@ Agent skills for an AI-native SDLC. Each skill is a directory under [`skills/`](
 
 Two ways, depending on what you want.
 
-**`install.sh`** - the self-contained path. Copies the phase commands and skills into the harness(es) you use. It detects which of Claude Code, OpenCode, and Pi are present and installs into each (use `--target` to narrow, `--dry-run` to preview):
+**Make** provides separate install and update targets. Both copy the current checkout's commands and skills into the detected harnesses; update does not pull from Git. Pass installer options through `INSTALL_ARGS`:
 
 ```bash
-./install.sh                            # into every harness found
-./install.sh --target pi --dry-run      # preview for one harness
+make install
+make update
+make install INSTALL_ARGS="--target pi --dry-run"
 ```
+
+Run `make test` to test `ash`, `bash`, `dash`, and `zsh` in one Alpine container. This requires Docker and network access to install the test packages; it does not install anything into the host. The scripts can also be run directly without Make or Docker: `./install.sh` and `sh tests/test-artifacts.sh`.
 
 **`npx skills`** - discovery + updates via the `skills` CLI (`skills.sh`):
 
@@ -48,6 +51,6 @@ The commands form the pipeline; they are the orchestrators that explicitly seque
 
 For repo-local discovery, `.claude/skills`, `.opencode/skills`, and `.pi/skills` are symlinks to the canonical `skills/` directory. Keep changes in `skills/`; do not duplicate them into the harness directories.
 
-`sdlc-artifacts` contains the shared artifact contract and optional validation tools. Copy it alongside any phase skills that use it. To check a document, run `sh "<sdlc-artifacts skill directory>/validate.sh" <type> <path>`. Run the tools' tests with `sh tests/test-artifacts.sh` from this repository. Validation needs a POSIX shell and `awk`; decision receipts also need Git.
+`sdlc-artifacts` contains the shared artifact contract and optional validation tools. Copy it alongside any phase skills that use it. To check a document, run `sh "<sdlc-artifacts skill directory>/validate.sh" <type> <path>`. Validation needs a POSIX shell and `awk`; decision receipts also need Git.
 
 Discovery is automatic: any `skills/<name>/SKILL.md` (or up to two category levels deep) is a skill. `metadata.internal: true` in the frontmatter hides a skill from normal discovery.
