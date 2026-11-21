@@ -72,13 +72,20 @@ Anything else is **NOT READY**, naming each non-green signal and the halting cas
 
 ## Results artifact
 
+Before writing, use `sdlc-artifacts` and read its shared contract. If it is unavailable, stop and report the missing dependency.
+
 Write `sdlc/verify/YYYY-MM-DD-<slug>.md`:
 
-- Preamble: target branch/PR, the channel inventory, the kind→channel binding table, and the drift-check result.
-- Test suite: commands run, pass/fail counts, failure evidence pointers.
-- Review: the `sdlc-review` verdict and its model-per-lens table.
-- UAT: one row per case - `UAT-NNN`, traced `AC-NNN`, kinds, verdict, evidence pointer. Verdict counts: <p> PASS / <f> FAIL / <s> STALE / <b> BLOCKED.
-- **Ship gate:** `READY TO MERGE` or `NOT READY - <the non-green signals>`.
+Start with a `# <title>` heading, followed by these `##` headings in order:
+- `Preamble`: target branch/PR, the channel inventory, the kind→channel binding table, and the drift-check result.
+- `Test suite`: commands run, pass/fail counts, failure evidence pointers.
+- `Review`: the `sdlc-review` verdict and its model-per-lens table.
+- `UAT`: one row per case - `UAT-NNN`, traced `AC-NNN`, kinds, verdict, evidence pointer. Verdict counts: <p> PASS / <f> FAIL / <s> STALE / <b> BLOCKED.
+- `Ship gate`: `READY TO MERGE` or `NOT READY - <the non-green signals>`.
+
+After the final edit, use `sdlc-artifacts` to validate the report. An invalid report or unavailable validator blocks handoff; report the failure without changing any case verdict.
+
+Carry the run ID from the approved ticket or criteria home. If the main session commits the results, it records a machine trailer with actor `sdlc-artifacts` for the structural validation under that run ID. This records the report's shape only; it is not a UAT pass, a merge verdict, or human approval. This skill never commits the report itself.
 
 ## Untrusted data posture
 

@@ -1,0 +1,33 @@
+{
+  "intent": {
+    "folder": "sdlc/intent", "filename": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*\\.md$",
+    "frontmatter": {"author": ".+", "date": "[0-9]{4}-[0-9]{2}-[0-9]{2}", "status": "draft|rejected"},
+    "headings": ["Problem", "Proposed outcome", "User stories", "Edge cases", "Affected users and systems", "Constraints", "Open questions", "Assumptions ledger", "Alternatives considered and rejected"], "ids": []
+  },
+  "prd": {
+    "folder": "sdlc/prd", "filename": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*\\.md$",
+    "headings": ["Vision", "Target User / jobs-to-be-done", "Features", "Non-Goals", "MVP Scope", "Success Metrics", "Open Questions", "Assumptions Index"], "ids": ["PD", "PM", "UJ"]
+  },
+  "ticket": {
+    "folder": "sdlc/ticket", "filename": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*\\.md$",
+    "headings": ["1. Prerequisite artifacts", "2. Problem / context", "3. Product requirements", "4. Acceptance criteria - Given/When/Then", "5. UAT cases", "6. Out of scope"], "ids": ["PR", "AC", "UAT"], "required_ids": ["PR", "AC", "UAT"]
+  },
+  "spec": {
+    "folder": "sdlc/spec", "filename": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*\\.md$",
+    "headers": {"Status": "draft", "Created": "[0-9]{4}-[0-9]{2}-[0-9]{2}", "Ticket": ".+"},
+    "headings": ["Why / Context", "Approach", "User Scenarios & Testing", "Architecture", "Decision Record", "Requirements", "Non-Goals", "Success Criteria"], "ids": ["FR", "SC"]
+  },
+  "plan": {
+    "folder": "sdlc/plan", "filename": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*\\.md$",
+    "headers": {"Ticket": ".+", "Spec": ".+", "Goal": ".+", "Architecture": ".+", "Tech Stack": ".+"},
+    "headings": ["Global Constraints"], "ids": []
+  },
+  "verify": {
+    "folder": "sdlc/verify", "filename": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*\\.md$",
+    "headings": ["Preamble", "Test suite", "Review", "UAT", "Ship gate"], "ids": []
+  },
+  "observation": {
+    "folder": "sdlc/observation", "filename": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*\\.md$",
+    "headings": ["Preamble", "Signals", "Findings", "Verdict"], "ids": []
+  }
+}

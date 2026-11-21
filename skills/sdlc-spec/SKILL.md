@@ -35,7 +35,7 @@ Every project goes through this process. A todo list, a single-function utility,
 
 ## Checklist
 
-1. **Verify entry gate** - the named ticket must be committed, clean against `HEAD`, and committed through the main session's human-approval boundary; stop rather than spec from a draft or rejected input. Approval is evidenced by that commit, not by the current conversation alone. Then check files, docs, recent commits, and read the ticket
+1. **Verify entry gate** - use `sdlc-artifacts` to check the named ticket's human decision trailer and discover its run ID. Stop rather than spec from a dirty, unapproved, or rejected input. Then check files, docs, recent commits, and read the ticket
 2. **Scope check** - see Reviewable-unit check below
 3. **Ask clarifying questions** - batched when related, single for the decision-changing ones, on the approach and its constraints
 4. **Propose 2-3 approaches** - with trade-offs and your recommendation
@@ -119,6 +119,8 @@ If the agent cannot decide whether a choice is consequential, gather more contex
 
 ## The Written Spec
 
+Before writing, use `sdlc-artifacts` and read its shared contract. If it is unavailable, stop and report the missing dependency.
+
 Write the validated design to `sdlc/spec/YYYY-MM-DD-<slug>.md` using the **Spec Document Template** below. (User preferences for spec location override this default.)
 
 **Commit ownership:** the main session owns all git staging and commits. The spec-writing skill and any delegated worker may write the file, but they must not stage or commit it. Before committing, the main session gathers any required human approval and confirms the exact artifact bytes being approved.
@@ -132,18 +134,18 @@ Write the validated design to `sdlc/spec/YYYY-MM-DD-<slug>.md` using the **Spec 
 **Created:** YYYY-MM-DD
 **Ticket:** <path to the sdlc/ticket/ file that grounds this run>
 
-## Why / Context *(mandatory)*
+## Why / Context
 
 The problem, who has it, and why now, as the spec adds to the ticket. 1-2
 paragraphs. No solution yet.
 
-## Approach *(mandatory)*
+## Approach
 
 The approach chosen and why: the two or three ways considered, what each
 traded off, which was picked, and why. This is the decision the whole spec
 rests on.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing
 
 ### User Story 1 - [title] (Priority: P1)
 
@@ -158,12 +160,12 @@ As a [role], I want [capability], so that [benefit].
 
 - [boundary / error / concurrency case] leads to [expected handling]
 
-## Architecture *(mandatory)*
+## Architecture
 
 Components, how they fit, and data flow. Point at existing code with
 `<repo>@<sha> <path>:<line>`; do not reproduce it.
 
-## Decision Record *(mandatory)*
+## Decision Record
 
 For every consequential choice, record the decision name, options considered,
 selected option, authority/source, main trade-off, reversibility, and human
@@ -177,7 +179,7 @@ items; existing repository patterns and ticket constraints govern."
   - Human ruling: [approved option, rejected, delegated, or deferred with owner
     and explicit human acceptance of the uncertainty]
 
-## Requirements *(mandatory)*
+## Requirements
 
 ### Functional Requirements
 
@@ -188,11 +190,11 @@ items; existing repository patterns and ticket constraints govern."
 
 - **[Entity]:** [what it represents, key attributes, relationships]
 
-## Non-Goals *(mandatory)*
+## Non-Goals
 
 Explicit out-of-scope items - what this change deliberately does NOT do.
 
-## Success Criteria *(mandatory)*
+## Success Criteria
 
 ### Measurable Outcomes
 
@@ -238,6 +240,8 @@ Fix any issues inline. No need to re-review - just fix and move on.
 
 ## User Review Gate
 
+After the final edit and self-review, use `sdlc-artifacts` to validate the spec before asking for review. On a human-requested change, rerun self-review and validation before asking again. An invalid document or unavailable validator blocks handoff.
+
 After the self-review passes, verify every consequential choice has a settled Decision Record ruling and no load-bearing Open Question remains. A rejected choice, or a deferred choice without explicit human acceptance, blocks handoff. Then ask the user to review the written spec:
 
 > "Spec written to `<path>`. Please review it before we write the implementation plan."
@@ -246,4 +250,4 @@ Wait for the response. On a requested change, first decide whether it changes a 
 
 ## Handoff
 
-Report the spec path. The main session runs `sdlc-review`, gathers human approval, stages, and commits the exact spec bytes. This skill invokes no next skill. A separate command or explicitly invoked orchestrator may sequence `sdlc-plan` after that committed approval.
+Report the spec path. The main session runs `sdlc-review`, gathers human approval, stages, and commits the exact spec bytes with separate machine and human decision trailers as defined by `sdlc-artifacts`. This skill invokes no next skill. A separate command or explicitly invoked orchestrator may sequence `sdlc-plan` after that committed approval.

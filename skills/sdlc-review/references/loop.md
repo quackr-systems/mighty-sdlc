@@ -93,7 +93,7 @@ When a finding's root cause is an upstream chain artifact (a ticket, spec, or pl
 2. **Pause the loop rather than exit** - the no-progress stop condition does not fire; the loop is suspended mid-round, not concluded.
 3. **Amend the upstream artifact**, carrying only clauses traceable to an already-approved decision or explicit chain text; each clause's source is named in the amendment's ledger entry. An amendment to an artifact whose approval belongs to the human routes through that human's gate.
 4. **Re-run the upstream artifact's own gate to APPROVED.** The re-gate runs that gate's normal review shape (a ticket re-runs single-lens; a spec, plan, or implementation re-runs its full panel).
-5. **The main session commits the approved amendment separately** when the workflow tracks artifacts in git. Delegated units never commit it.
+5. **The main session commits the approved amendment separately** when the workflow tracks artifacts in git, recording the new machine and human decision trailers through `sdlc-artifacts` as required by the upstream gate. Delegated units never commit it.
 6. **Resume the downstream loop by re-dispatching the paused round** (same round number), that round's disposition ledger recording the amendment and its re-approval.
 
 After two back-edge cycles in one downstream loop, a further upstream-tracing finding escalates to the human instead of repeating the cycle.

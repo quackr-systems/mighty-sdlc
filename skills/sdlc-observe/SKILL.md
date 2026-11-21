@@ -91,12 +91,19 @@ Group findings by severity of implication for the user:
 
 ## Report
 
+Before writing, use `sdlc-artifacts` and read its shared contract. If it is unavailable, stop and report the missing dependency.
+
 Write `sdlc/observation/YYYY-MM-DD-<slug>.md`:
 
-- **Preamble:** the deployed change (release / merged PR / head SHA), the observation window, the sources pulled (and which were unavailable), and the intent + ACs being correlated against.
-- **Signals:** per kind - what was observed, with evidence pointers. Note any SKIPPED kinds (and why - source unavailable).
-- **Findings:** each finding with its intent/AC correlation, evidence, and confidence; grouped Confirmed / Watch / Healthy.
-- **Verdict:** `HEALTHY` (no findings) or `N findings - M confirmed, K watch`. The verdict is a report, not a gate; nothing halts on it.
+Start with a `# <title>` heading, followed by these `##` headings in order:
+- `Preamble`: the deployed change (release / merged PR / head SHA), the observation window, the sources pulled (and which were unavailable), and the intent + ACs being correlated against.
+- `Signals`: per kind - what was observed, with evidence pointers. Note any SKIPPED kinds (and why - source unavailable).
+- `Findings`: each finding with its intent/AC correlation, evidence, and confidence; grouped Confirmed / Watch / Healthy.
+- `Verdict`: `HEALTHY` (no findings) or `N findings - M confirmed, K watch`. The verdict is a report, not a gate; nothing halts on it.
+
+After the final edit, use `sdlc-artifacts` to validate the report. An invalid report or unavailable validator blocks handoff; report the failure without changing the observation verdict.
+
+Carry the run ID from the deployed change's approved chain. If the main session commits the observation report, it records a machine trailer with actor `sdlc-artifacts` for the structural validation under that run ID. This records the report's shape only; it is not a claim that the deployment is healthy or a human approval. This skill never commits the report itself.
 
 ## Loop-closer
 

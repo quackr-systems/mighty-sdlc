@@ -37,7 +37,7 @@ Never skip gates because a higher mode is unavailable. Degrade mode, not quality
 
 ## Entry Gate / When to Use
 
-Before execution, verify the named plan and its referenced spec exist in the committed revision, have no uncommitted modifications against `HEAD`, and have a main-session commit made through the human-approval boundary after `sdlc-review`. That commit is the durable cross-session approval record. Stop on a missing, dirty, stale, or unapproved artifact. Report what is missing; this skill does not invoke `sdlc-plan` or `sdlc-spec` to repair its own input. Use execution only for an approved plan whose tasks are mostly independent.
+Before execution, use `sdlc-artifacts` to check both human and machine decision trailers for the named plan and its referenced spec; the machine checks require `--actor sdlc-review`. All four checks must match the same run ID and exact committed bytes. Stop on a missing, dirty, stale, or unapproved artifact. Report what is missing; this skill does not invoke `sdlc-plan` or `sdlc-spec` to repair its own input. Use execution only for an approved plan whose tasks are mostly independent.
 
 ## The Process
 
