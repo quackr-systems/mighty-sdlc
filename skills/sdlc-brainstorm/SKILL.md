@@ -39,7 +39,7 @@ Structures an already-formed idea into the intent artifact. Ask only the clarifi
 
 ## The intent artifact
 
-Before writing, use `sdlc-artifacts` and read its shared contract. If it is unavailable, stop and report the missing dependency.
+When available, consult `sdlc-artifacts` for the shared contract. The intent template and intent floor below remain usable without the tool.
 
 The artifact lives at `sdlc/intent/YYYY-MM-DD-<slug>.md` in the target repo - never the skills-corpus repo. When the session has no repo context, ask which repo is the target before writing anything. Create `sdlc/intent/` if it is absent.
 
@@ -111,6 +111,6 @@ First turn terse: the scoping question plus at most one alternative. After that,
 
 ## Hand-off
 
-After the final edit, use `sdlc-artifacts` to validate this intent. A validation failure or unavailable validator blocks handoff; report it without staging or committing.
+After the final edit, validate the intent with `sdlc-artifacts` when available. Report mismatches or an unavailable validator; do not claim a check ran when it did not.
 
-Close the session by naming the artifact path and the boundary. The main session gathers human approval and commits the exact intent bytes with a human decision trailer as defined by `sdlc-artifacts`. A committed intent with a passing intent floor and human approval is the trigger for `/design`; `rejected` is terminal. Keep `draft` as the artifact's creation state; do not invent a new artifact status.
+Close the session by naming the artifact path and the boundary. The main session gathers human approval and commits the exact intent bytes. It may add a decision receipt as defined by `sdlc-artifacts`. A committed intent with a passing intent floor and human approval is the trigger for `/design`; `rejected` is terminal. Keep `draft` as the artifact's creation state; do not invent a new artifact status.

@@ -36,7 +36,7 @@ package.json                   # metadata; declare `skills` here for npm-package
 skills-lock.json               # created by the CLI when skills are installed from this repo
 ```
 
-The commands form the pipeline; they are the orchestrators that explicitly sequence phases. Each phase skill is independently invokeable and ends at its own output. A skill never invokes the next phase automatically. The main session owns all git operations: it gathers any human approval, stages the exact approved artifact bytes, and commits them with the decision trailers defined by `sdlc-artifacts`. Delegated phase skills, reviewers, and workers may read or write files, but never stage or commit. A committed, approved artifact triggers the next phase:
+The commands form the pipeline; they are the orchestrators that explicitly sequence phases. Each phase skill is independently invokeable and ends at its own output. A skill never invokes the next phase automatically. The main session owns all git operations: it gathers any human approval, stages the exact approved artifact bytes, and commits them. Decision trailers from `sdlc-artifacts` may be included as receipts; they are not access control. Delegated phase skills, reviewers, and workers may read or write files, but never stage or commit. A committed, approved artifact triggers the next phase:
 
 - **`/brainstorm`** → `sdlc/intent/` - the idea, grounded and written down
 - **`/design`** → `sdlc/prd/` - the product layer: what and why
@@ -48,6 +48,6 @@ The commands form the pipeline; they are the orchestrators that explicitly seque
 
 For repo-local discovery, `.claude/skills`, `.opencode/skills`, and `.pi/skills` are symlinks to the canonical `skills/` directory. Keep changes in `skills/`; do not duplicate them into the harness directories.
 
-`sdlc-artifacts` owns the shared artifact contract and validator. Install it alongside any phase skill that writes an artifact. After editing an artifact, run `python3 "<sdlc-artifacts skill directory>/validate.py" <type> <path>`; a failed or unavailable validator blocks handoff. Run the validator checks with `python3 -m unittest discover -s tests -v` from this repository.
+`sdlc-artifacts` contains the shared artifact contract and optional validation tools. Copy it alongside any phase skills that use it. To check a document, run `sh "<sdlc-artifacts skill directory>/validate.sh" <type> <path>`. Run the tools' tests with `sh tests/test-artifacts.sh` from this repository. Validation needs a POSIX shell and `awk`; decision receipts also need Git.
 
 Discovery is automatic: any `skills/<name>/SKILL.md` (or up to two category levels deep) is a skill. `metadata.internal: true` in the frontmatter hides a skill from normal discovery.

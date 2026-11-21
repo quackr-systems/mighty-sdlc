@@ -1,0 +1,69 @@
+# type|rule|name|value
+*|filename|^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-[a-z0-9]+(-[a-z0-9]+)*[.]md$
+intent|folder|sdlc/intent
+intent|frontmatter|author|text
+intent|frontmatter|date|date
+intent|frontmatter|status|draft,rejected
+intent|heading|Problem
+intent|heading|Proposed outcome
+intent|heading|User stories
+intent|heading|Edge cases
+intent|heading|Affected users and systems
+intent|heading|Constraints
+intent|heading|Open questions
+intent|heading|Assumptions ledger
+intent|heading|Alternatives considered and rejected
+prd|folder|sdlc/prd
+prd|heading|Vision
+prd|heading|Target User / jobs-to-be-done
+prd|heading|Features
+prd|heading|Non-Goals
+prd|heading|MVP Scope
+prd|heading|Success Metrics
+prd|heading|Open Questions
+prd|heading|Assumptions Index
+prd|id|PD
+prd|id|PM
+prd|id|UJ
+ticket|folder|sdlc/ticket
+ticket|heading|1. Prerequisite artifacts
+ticket|heading|2. Problem / context
+ticket|heading|3. Product requirements
+ticket|heading|4. Acceptance criteria - Given/When/Then
+ticket|heading|5. UAT cases
+ticket|heading|6. Out of scope
+ticket|id|PR|required
+ticket|id|AC|required
+ticket|id|UAT|required
+spec|folder|sdlc/spec
+spec|header|Status|draft
+spec|header|Created|date
+spec|header|Ticket|text
+spec|heading|Why / Context
+spec|heading|Approach
+spec|heading|User Scenarios & Testing
+spec|heading|Architecture
+spec|heading|Decision Record
+spec|heading|Requirements
+spec|heading|Non-Goals
+spec|heading|Success Criteria
+spec|id|FR
+spec|id|SC
+plan|folder|sdlc/plan
+plan|header|Ticket|text
+plan|header|Spec|text
+plan|header|Goal|text
+plan|header|Architecture|text
+plan|header|Tech Stack|text
+plan|heading|Global Constraints
+verify|folder|sdlc/verify
+verify|heading|Preamble
+verify|heading|Test suite
+verify|heading|Review
+verify|heading|UAT
+verify|heading|Ship gate
+observation|folder|sdlc/observation
+observation|heading|Preamble
+observation|heading|Signals
+observation|heading|Findings
+observation|heading|Verdict

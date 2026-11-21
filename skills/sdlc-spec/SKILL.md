@@ -35,7 +35,7 @@ Every project goes through this process. A todo list, a single-function utility,
 
 ## Checklist
 
-1. **Verify entry gate** - use `sdlc-artifacts` to check the named ticket's human decision trailer and discover its run ID. Stop rather than spec from a dirty, unapproved, or rejected input. Then check files, docs, recent commits, and read the ticket
+1. **Verify entry gate** - the named ticket must be committed, clean against `HEAD`, and committed through the main session's human-approval boundary; stop rather than spec from a draft or rejected input. A receipt can document the decision but is not required for entry. Then check files, docs, recent commits, and read the ticket
 2. **Scope check** - see Reviewable-unit check below
 3. **Ask clarifying questions** - batched when related, single for the decision-changing ones, on the approach and its constraints
 4. **Propose 2-3 approaches** - with trade-offs and your recommendation
@@ -119,7 +119,7 @@ If the agent cannot decide whether a choice is consequential, gather more contex
 
 ## The Written Spec
 
-Before writing, use `sdlc-artifacts` and read its shared contract. If it is unavailable, stop and report the missing dependency.
+When available, consult `sdlc-artifacts` for the shared contract. The spec template and self-review below remain usable without the tool.
 
 Write the validated design to `sdlc/spec/YYYY-MM-DD-<slug>.md` using the **Spec Document Template** below. (User preferences for spec location override this default.)
 
@@ -240,7 +240,7 @@ Fix any issues inline. No need to re-review - just fix and move on.
 
 ## User Review Gate
 
-After the final edit and self-review, use `sdlc-artifacts` to validate the spec before asking for review. On a human-requested change, rerun self-review and validation before asking again. An invalid document or unavailable validator blocks handoff.
+After the final edit and self-review, validate the spec with `sdlc-artifacts` when available. On a human-requested change, rerun self-review and any available validation before asking again. Report mismatches or an unavailable validator; do not claim a check ran when it did not.
 
 After the self-review passes, verify every consequential choice has a settled Decision Record ruling and no load-bearing Open Question remains. A rejected choice, or a deferred choice without explicit human acceptance, blocks handoff. Then ask the user to review the written spec:
 
@@ -250,4 +250,4 @@ Wait for the response. On a requested change, first decide whether it changes a 
 
 ## Handoff
 
-Report the spec path. The main session runs `sdlc-review`, gathers human approval, stages, and commits the exact spec bytes with separate machine and human decision trailers as defined by `sdlc-artifacts`. This skill invokes no next skill. A separate command or explicitly invoked orchestrator may sequence `sdlc-plan` after that committed approval.
+Report the spec path. The main session runs `sdlc-review`, gathers human approval, stages, and commits the exact spec bytes. It may add machine and human decision receipts as defined by `sdlc-artifacts`. This skill invokes no next skill. A separate command or explicitly invoked orchestrator may sequence `sdlc-plan` after that committed approval.

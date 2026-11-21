@@ -25,14 +25,14 @@ The reader is `sdlc-implement`: an agent working one task at a time, **with the 
 
 **A plan longer than the code it produces is a defect.** Length comes from repeated code and restated rationale, never from more decisions.
 
-**Entry Gate (run before reading or planning any task).** Use `sdlc-artifacts` to check the named spec's human decision trailer and machine decision trailer with `--actor sdlc-review` against the same run ID and exact committed bytes. Do not accept a working-tree-only or edited-after-approval spec. Verify it has no load-bearing Open Question and every Decision Record item is approved, delegated by the human, or a deferred uncertainty the human explicitly accepted with an owner and consequence. Stop on any rejected or unresolved item.
+**Entry Gate (run before reading or planning any task).** Verify the named spec exists in the committed revision, has no uncommitted modifications against `HEAD`, and was committed through the main session's human-approval boundary after `sdlc-review`. A receipt can document the decision but is not required for entry. Do not accept a working-tree-only or edited-after-approval spec. Verify it has no load-bearing Open Question and every Decision Record item is approved, delegated by the human, or a deferred uncertainty the human explicitly accepted with an owner and consequence. Stop on any rejected or unresolved item.
 
 **Announce at start:** "I'm using the sdlc-plan skill only after verifying the spec is reviewed, human-approved, and committed."
 
 **Save plans to:** `sdlc/plan/YYYY-MM-DD-<slug>.md`
 - (User preferences for plan location override this default.)
 
-Before writing, use `sdlc-artifacts` and read its shared contract. If it is unavailable, stop and report the missing dependency.
+When available, consult `sdlc-artifacts` for the shared contract. The plan template and self-review below remain usable without the tool.
 
 ## Scope Check
 
@@ -65,7 +65,7 @@ A task is the smallest unit that carries its own test cycle and is worth a fresh
 
 ## Plan Document Header
 
-**Every plan MUST start with this header:**
+**Every plan MUST start with this header.** The surrounding fence marks an example; write its contents as Markdown, not inside a fence.
 
 ```markdown
 # [Feature Name] Implementation Plan
@@ -192,8 +192,8 @@ If you find issues, fix them inline. No need to re-review - just fix and move on
 
 ## Execution Handoff
 
-After the final edit and self-review, use `sdlc-artifacts` to validate the plan. A validation failure or unavailable validator blocks handoff; report it without staging or committing.
+After the final edit and self-review, validate the plan with `sdlc-artifacts` when available. Report mismatches or an unavailable validator; do not claim a check ran when it did not.
 
-Report the plan path. The main session runs `sdlc-review`, gathers human approval, stages, and commits the exact plan bytes with separate machine and human decision trailers as defined by `sdlc-artifacts`. This skill invokes no next skill. A separate command or explicitly invoked orchestrator may start `sdlc-implement` after that committed approval.
+Report the plan path. The main session runs `sdlc-review`, gathers human approval, stages, and commits the exact plan bytes. It may add machine and human decision receipts as defined by `sdlc-artifacts`. This skill invokes no next skill. A separate command or explicitly invoked orchestrator may start `sdlc-implement` after that committed approval.
 
 **Commit ownership:** the main session owns all git staging and commits. This skill and any delegated worker may write the plan, but must not stage or commit it.

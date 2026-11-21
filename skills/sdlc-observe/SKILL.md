@@ -91,7 +91,7 @@ Group findings by severity of implication for the user:
 
 ## Report
 
-Before writing, use `sdlc-artifacts` and read its shared contract. If it is unavailable, stop and report the missing dependency.
+When available, consult `sdlc-artifacts` for the shared contract. The report format below remains usable without the tool.
 
 Write `sdlc/observation/YYYY-MM-DD-<slug>.md`:
 
@@ -101,9 +101,9 @@ Start with a `# <title>` heading, followed by these `##` headings in order:
 - `Findings`: each finding with its intent/AC correlation, evidence, and confidence; grouped Confirmed / Watch / Healthy.
 - `Verdict`: `HEALTHY` (no findings) or `N findings - M confirmed, K watch`. The verdict is a report, not a gate; nothing halts on it.
 
-After the final edit, use `sdlc-artifacts` to validate the report. An invalid report or unavailable validator blocks handoff; report the failure without changing the observation verdict.
+After the final edit, validate the report with `sdlc-artifacts` when available. Report mismatches or an unavailable validator without changing the observation verdict; do not claim a check ran when it did not.
 
-Carry the run ID from the deployed change's approved chain. If the main session commits the observation report, it records a machine trailer with actor `sdlc-artifacts` for the structural validation under that run ID. This records the report's shape only; it is not a claim that the deployment is healthy or a human approval. This skill never commits the report itself.
+If the main session records a receipt for the structural validation, carry the run ID from the deployed change's chain and use actor `sdlc-artifacts`. This records the report's shape only; it is not a claim that the deployment is healthy or a human approval. This skill never commits the report itself.
 
 ## Loop-closer
 
