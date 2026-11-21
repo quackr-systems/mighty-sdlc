@@ -17,12 +17,9 @@ metadata:
 
 Write the test first. Watch it fail. Write minimal code to pass.
 
-**Core principle:** If you didn't watch the test fail, you don't know if it
-tests the right thing.
+**Core principle:** If you didn't watch the test fail, you don't know if it tests the right thing.
 
-This skill is the implementation discipline of the build phase. The ticket's
-acceptance criteria (`AC-NNN`) define what must be proven; the tests are how
-they get proven before `/verify` ever runs.
+This skill is the implementation discipline of the build phase. The ticket's acceptance criteria (`AC-NNN`) define what must be proven; the tests are how they get proven before `/verify` ever runs.
 
 ## The Iron Law
 
@@ -49,8 +46,7 @@ Requirements:
 - One behavior per test
 - Clear name that describes the behavior
 - Real code (no mocks unless unavoidable)
-- Trace it to a ticket criterion: the test name or a comment names the
-  `AC-NNN` it covers, so coverage is auditable at review time
+- Trace it to a ticket criterion: the test name or a comment names the `AC-NNN` it covers, so coverage is auditable at review time
 
 ### Verify RED - Watch it fail (mandatory)
 
@@ -59,13 +55,11 @@ Run the test and confirm:
 - The failure is the expected one (missing feature, not a typo)
 - The failure message matches what you'd say in one sentence
 
-Test passes? You're testing existing behavior - fix the test.
-Test errors? Fix the error, re-run until it fails for the right reason.
+Test passes? You're testing existing behavior - fix the test. Test errors? Fix the error, re-run until it fails for the right reason.
 
 ### GREEN - Minimal code
 
-Write the simplest code that passes. Don't add features, refactor other code,
-or "improve" beyond the test.
+Write the simplest code that passes. Don't add features, refactor other code, or "improve" beyond the test.
 
 ### Verify GREEN - Watch it pass (mandatory)
 
@@ -74,22 +68,17 @@ Run the new test and the surrounding suite. Confirm:
 - Other tests still pass
 - Output is pristine (no new warnings or errors)
 
-Test fails? Fix the code, not the test (unless the test itself is wrong).
-Other tests fail? Fix them now.
+Test fails? Fix the code, not the test (unless the test itself is wrong). Other tests fail? Fix them now.
 
 ### REFACTOR - Clean up, still green
 
-Only after green: remove duplication, improve names, extract helpers. Keep
-the suite green. Don't add behavior here.
+Only after green: remove duplication, improve names, extract helpers. Keep the suite green. Don't add behavior here.
 
 Then take the next acceptance criterion and repeat.
 
 ## Ticket coverage
 
-Before declaring the build complete, every `AC-NNN` in the ticket's section 4
-has at least one named test, and every test traces to an `AC-NNN` or is an
-explicitly justified extra (edge case, regression guard). A criterion with no
-test is not built - say so in the run report instead of fudging it.
+Before declaring the build complete, every `AC-NNN` in the ticket's section 4 has at least one named test, and every test traces to an `AC-NNN` or is an explicitly justified extra (edge case, regression guard). A criterion with no test is not built - say so in the run report instead of fudging it.
 
 ## Rationalizations (all rejected, every time)
 
@@ -113,5 +102,4 @@ Before handing the diff to `/verify`:
 - [ ] Full suite passes, output pristine
 - [ ] Every ticket `AC-NNN` has at least one test; traceability visible in test names
 
-Can't check all boxes? You skipped TDD. Delete the untested code and start
-over from the failing test.
+Can't check all boxes? You skipped TDD. Delete the untested code and start over from the failing test.
