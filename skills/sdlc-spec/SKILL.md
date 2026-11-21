@@ -15,215 +15,113 @@ metadata:
 
 ## Overview
 
-Turn an approved ticket into a fully formed **implementation spec** through
-collaborative dialogue.
+Turn an approved ticket into a fully formed **implementation spec** through collaborative dialogue.
 
-The ticket owns the *what* and *why* (problem, users, acceptance criteria).
-The spec owns the *how, in general terms*: which approach, the architecture,
-the key decisions, and how the pieces fit. It is the design a planner can
-decompose into a step-by-step plan without going back to the human.
+The ticket owns the *what* and *why* (problem, users, acceptance criteria). The spec owns the *how, in general terms*: which approach, the architecture, the key decisions, and how the pieces fit. It is the design a planner can decompose into a step-by-step plan without going back to the human.
 
-Start by understanding the current project context, then ask questions one at
-a time to refine the approach. Once you understand what you're building,
-present the design and get user approval.
+Start by understanding the current project context, then ask questions one at a time to refine the approach. Once you understand what you're building, present the design and get user approval.
 
-**Write for a reader with the repo checked out.** The spec's readers - the
-review gate, `sdlc-plan`, the implementer - can open any file at any revision,
-so the spec carries the decisions and the *why*, not a tour of code that
-already exists. Two rules follow:
+**Write for a reader with the repo checked out.** The spec's readers - the review gate, `sdlc-plan`, the implementer - can open any file at any revision, so the spec carries the decisions and the *why*, not a tour of code that already exists. Two rules follow:
 
-- **Point at existing code; do not reproduce it.** Cite it as
-  `<repo>@<commit-sha> <full/path/from/repo/root>:<line>` - for example
-  `myapp@bacd881 src/service/extract.py:112-134`. The sha pins what you
-  actually read, so the reader lands on the same bytes even after the branch
-  moves.
-- **State each fact exactly once.** Every requirement, constraint, and
-  rationale gets one home - an `FR-NNN`, an `SC-NNN`, or a named section - and
-  every later mention is a pointer to that home. One home means one place to
-  correct when it changes.
-- **The rule reaches back to the ticket.** The ticket already states the
-  problem, who has it, and the acceptance criteria. `## Why / Context` says
-  what the spec *adds* to that - the framing the design needs - and cites the
-  ticket for the rest; it is not a second telling. Re-tell the problem only
-  when a run has no ticket and the spec is its first written home.
+- **Point at existing code; do not reproduce it.** Cite it as `<repo>@<commit-sha> <full/path/from/repo/root>:<line>` - for example `myapp@bacd881 src/service/extract.py:112-134`. The sha pins what you actually read, so the reader lands on the same bytes even after the branch moves.
+- **State each fact exactly once.** Every requirement, constraint, and rationale gets one home - an `FR-NNN`, an `SC-NNN`, or a named section - and every later mention is a pointer to that home. One home means one place to correct when it changes.
+- **The rule reaches back to the ticket.** The ticket already states the problem, who has it, and the acceptance criteria. `## Why / Context` says what the spec *adds* to that - the framing the design needs - and cites the ticket for the rest; it is not a second telling. Re-tell the problem only when a run has no ticket and the spec is its first written home.
 
-**Do NOT write any code, scaffold anything, or take any implementation action
-until you have presented a design and the user has approved it. This applies to
-EVERY project regardless of perceived simplicity.**
+**Do NOT write any code, scaffold anything, or take any implementation action until you have presented a design and the user has approved it. This applies to EVERY project regardless of perceived simplicity.**
 
 ## Anti-Pattern: "This Is Too Simple To Need A Design"
 
-Every project goes through this process. A todo list, a single-function
-utility, a config change - all of them. "Simple" projects are where unexamined
-assumptions cause the most wasted work. The design can be short (a few
-sentences for a truly simple change), but you MUST present it and get approval.
+Every project goes through this process. A todo list, a single-function utility, a config change - all of them. "Simple" projects are where unexamined assumptions cause the most wasted work. The design can be short (a few sentences for a truly simple change), but you MUST present it and get approval.
 
 ## Checklist
 
-1. **Verify entry gate** - the named ticket must be committed, clean against
-   `HEAD`, and committed through the main session's human-approval boundary;
-   stop rather than spec from a draft or rejected input. Approval is evidenced by
-   that commit, not by the current conversation alone. Then check files,
-   docs, recent commits, and read the ticket
+1. **Verify entry gate** - the named ticket must be committed, clean against `HEAD`, and committed through the main session's human-approval boundary; stop rather than spec from a draft or rejected input. Approval is evidenced by that commit, not by the current conversation alone. Then check files, docs, recent commits, and read the ticket
 2. **Scope check** - see Reviewable-unit check below
-3. **Ask clarifying questions** - batched when related, single for the
-   decision-changing ones, on the approach and its constraints
+3. **Ask clarifying questions** - batched when related, single for the decision-changing ones, on the approach and its constraints
 4. **Propose 2-3 approaches** - with trade-offs and your recommendation
-5. **Run the Decision Gate** - get explicit human rulings on consequential
-   architecture, technology, security, data, integration, and operational
-   choices; see Decision Gate below
+5. **Run the Decision Gate** - get explicit human rulings on consequential architecture, technology, security, data, integration, and operational choices; see Decision Gate below
 6. **Present design** - in sections scaled to its complexity, get user approval
-7. **Write the spec** - save to `sdlc/spec/YYYY-MM-DD-<slug>.md` using
-   the Spec Document Template below
+7. **Write the spec** - save to `sdlc/spec/YYYY-MM-DD-<slug>.md` using the Spec Document Template below
 8. **Spec self-review** - the inline check below
 9. **User reviews the written spec** - ask before proceeding
-10. **Return the spec to the main session** - it owns review, human approval,
-    staging, and commit before planning starts
+10. **Return the spec to the main session** - it owns review, human approval, staging, and commit before planning starts
 
-Two steps loop rather than advance: steps 5-6 repeat until the human rules on
-the decision-gate items and approves the design. At step 9, wording-only or
-in-scope clarification returns to step 7; any requested change to architecture,
-technology, security, data, integrations, or operational guarantees returns to
-step 5 and reruns the Decision Gate.
+Two steps loop rather than advance: steps 5-6 repeat until the human rules on the decision-gate items and approves the design. At step 9, wording-only or in-scope clarification returns to step 7; any requested change to architecture, technology, security, data, integrations, or operational guarantees returns to step 5 and reruns the Decision Gate.
 
-**The terminal state is a written spec waiting for the main session's review,
-approval, and commit.** Do not invoke the planner or any other implementation
-skill.
+**The terminal state is a written spec waiting for the main session's review, approval, and commit.** Do not invoke the planner or any other implementation skill.
 
 ## The Process
 
-**First-turn budget:** the first response is small. One scoping question (or
-one short statement of understanding if nothing is open), at most one
-alternative if the ticket leaves an approach choice open, under ~15 lines.
-No full design, no analysis dump - stop and wait for the answer. Expand only
-as the conversation earns it. If the ticket is underspecified ("spec this:
-<one line>"), the first response is a single scoping question: "What
-constraint drives the approach here?" - and nothing else.
+**First-turn budget:** the first response is small. One scoping question (or one short statement of understanding if nothing is open), at most one alternative if the ticket leaves an approach choice open, under ~15 lines. No full design, no analysis dump - stop and wait for the answer. Expand only as the conversation earns it. If the ticket is underspecified ("spec this: <one line>"), the first response is a single scoping question: "What constraint drives the approach here?" - and nothing else.
 
 **Understanding the approach:**
 
 - Check out the current project state first (files, docs, recent commits)
-- Before asking detailed questions, assess scope (see Reviewable-Unit Check
-  below): if the ticket describes multiple independent subsystems, flag it
-  immediately. Don't spend questions refining details of a change that needs
-  decomposing first.
+- Before asking detailed questions, assess scope (see Reviewable-Unit Check below): if the ticket describes multiple independent subsystems, flag it immediately. Don't spend questions refining details of a change that needs decomposing first.
 - For appropriately-scoped work, question the approach:
-  - **Batch related questions** - up to 3 related questions per message when
-    they serve the same checkpoint (e.g. all constraints on the same decision).
-    Mark independent questions ("can be answered in any order") and dependent
-    ones ("question 2 builds on 1").
-  - **Keep deep-dive questions single** - a question that changes what gets
-    built is asked alone, and you wait for the answer before the next.
-  - Prefer multiple-choice when the options can be named; open-ended when the
-    answer is territory the user has to describe.
-  - Focus on: the approach and why, constraints, success criteria, what's in
-    and out of scope.
-- **Evidence over asking.** If the repo can answer a question, read the code
-  first and say what it shows instead of asking the user. When the code
-  contradicts the ticket, surface the gap: "The code does X, but the ticket
-  says Y - which governs?" When no evidence exists for a decision the spec
-  needs, flag it as an evidence gap and carry it into Open Questions.
-- **Pivot detection.** If the answers reveal the ticket's problem statement
-  doesn't match what the user actually needs, say it: "Your answers suggest
-  the real problem is X, not Y - should we redirect?" Wait for explicit
-  confirmation before re-framing, and record both framings in Open Questions.
+  - **Batch related questions** - up to 3 related questions per message when they serve the same checkpoint (e.g. all constraints on the same decision). Mark independent questions ("can be answered in any order") and dependent ones ("question 2 builds on 1").
+  - **Keep deep-dive questions single** - a question that changes what gets built is asked alone, and you wait for the answer before the next.
+  - Prefer multiple-choice when the options can be named; open-ended when the answer is territory the user has to describe.
+  - Focus on: the approach and why, constraints, success criteria, what's in and out of scope.
+- **Evidence over asking.** If the repo can answer a question, read the code first and say what it shows instead of asking the user. When the code contradicts the ticket, surface the gap: "The code does X, but the ticket says Y - which governs?" When no evidence exists for a decision the spec needs, flag it as an evidence gap and carry it into Open Questions.
+- **Pivot detection.** If the answers reveal the ticket's problem statement doesn't match what the user actually needs, say it: "Your answers suggest the real problem is X, not Y - should we redirect?" Wait for explicit confirmation before re-framing, and record both framings in Open Questions.
 
 **Exploring approaches:**
 
-- Propose 2-3 different approaches with trade-offs, or one when there
-  genuinely is only one sensible way (say so and why the others don't fit)
+- Propose 2-3 different approaches with trade-offs, or one when there genuinely is only one sensible way (say so and why the others don't fit)
 - Present them conversationally with your recommendation and reasoning
 - Lead with your recommended option and explain why
-- Ask which dimension is non-negotiable (performance, maintainability, time)
-  when the trade-off is the decision, rather than picking for the user
+- Ask which dimension is non-negotiable (performance, maintainability, time) when the trade-off is the decision, rather than picking for the user
 
 **Reviewable-unit check** (when the scope spans multiple PRs):
 
-Before writing the spec, check whether the ticket's scope can ship as one
-PR-sized reviewable unit: merges independently, leaves the system working
-after merge, and fits within one review's attention. If it spans multiple PRs
+Before writing the spec, check whether the ticket's scope can ship as one PR-sized reviewable unit: merges independently, leaves the system working after merge, and fits within one review's attention. If it spans multiple PRs
 - multiple independent subsystems, or a change too large for one review -
-propose the decomposition: the independent pieces, their dependency order, and
-what each piece's acceptance criteria are. Confirm the split with the user,
-then spec the first unit; each unit gets its own spec, plan, implementation
-cycle and its own PR. Do not force a multi-PR scope into one spec, and do not
-decompose a change that fits one review.
+propose the decomposition: the independent pieces, their dependency order, and what each piece's acceptance criteria are. Confirm the split with the user, then spec the first unit; each unit gets its own spec, plan, implementation cycle and its own PR. Do not force a multi-PR scope into one spec, and do not decompose a change that fits one review.
 
 ## Decision Gate
 
-Before the written spec can advance, identify the choices that materially shape
-this change and get an explicit human ruling on each. The gate covers:
+Before the written spec can advance, identify the choices that materially shape this change and get an explicit human ruling on each. The gate covers:
 
-- **Architecture:** component boundaries, ownership, data flow, and the shape of
-  major interfaces
-- **Technology:** a new framework, service, library, runtime, or dependency, and
-  choices that replace an established project technology
-- **Security:** authentication, authorization, trust boundaries, secret handling,
-  sensitive-data exposure, and security-relevant failure behavior
-- **Data model:** new or changed storage, schemas, lifecycle rules, consistency
-  guarantees, retention, and migration behavior
-- **Integrations:** external services, public APIs, event contracts, and
-  cross-component contracts
-- **Operational guarantees:** availability, performance, rollback, observability,
-  recovery, ordering, deployment, and irreversible runtime behavior
+- **Architecture:** component boundaries, ownership, data flow, and the shape of major interfaces
+- **Technology:** a new framework, service, library, runtime, or dependency, and choices that replace an established project technology
+- **Security:** authentication, authorization, trust boundaries, secret handling, sensitive-data exposure, and security-relevant failure behavior
+- **Data model:** new or changed storage, schemas, lifecycle rules, consistency guarantees, retention, and migration behavior
+- **Integrations:** external services, public APIs, event contracts, and cross-component contracts
+- **Operational guarantees:** availability, performance, rollback, observability, recovery, ordering, deployment, and irreversible runtime behavior
 
-For each decision that is not already fixed by the ticket or an existing
-repository constraint:
+For each decision that is not already fixed by the ticket or an existing repository constraint:
 
-1. Gather enough project and policy context to state the real options. Read the
-   code and existing configuration before asking what the repository can
-   already answer.
-2. Present 2-3 viable options when they exist. For each, state the main benefit,
-   cost, risk, reversibility, and consequence for the ticket's success criteria.
+1. Gather enough project and policy context to state the real options. Read the code and existing configuration before asking what the repository can already answer.
+2. Present 2-3 viable options when they exist. For each, state the main benefit, cost, risk, reversibility, and consequence for the ticket's success criteria.
 3. Recommend one option and explain why, but do not select for the human.
-4. Ask the human to `approve` an option, `reject` it, `defer` it while
-   explicitly accepting the uncertainty and naming an owner/consequence, or
-   explicitly `delegate` the choice. Wait for the response. Silence is not
-   approval.
-5. Record the ruling in the spec's Decision Record, including the source of the
-   constraint and the human's exact decision.
+4. Ask the human to `approve` an option, `reject` it, `defer` it while explicitly accepting the uncertainty and naming an owner/consequence, or explicitly `delegate` the choice. Wait for the response. Silence is not approval.
+5. Record the ruling in the spec's Decision Record, including the source of the constraint and the human's exact decision.
 
-Do not turn every small implementation detail into a question. The agent may
-choose private, reversible details that fit established project patterns and do
-not change approved behavior, scope, cost, security, or major interfaces. State
-those choices briefly as agent-selected with repository evidence.
+Do not turn every small implementation detail into a question. The agent may choose private, reversible details that fit established project patterns and do not change approved behavior, scope, cost, security, or major interfaces. State those choices briefly as agent-selected with repository evidence.
 
-If the agent cannot decide whether a choice is consequential, gather more
-context. If it still cannot determine with confidence, classify the choice as a
-decision-gate item and ask the human. A load-bearing unresolved item blocks the
-spec: it stays in Open Questions and planning does not start until the human
-rules or explicitly accepts the uncertainty.
+If the agent cannot decide whether a choice is consequential, gather more context. If it still cannot determine with confidence, classify the choice as a decision-gate item and ask the human. A load-bearing unresolved item blocks the spec: it stays in Open Questions and planning does not start until the human rules or explicitly accepts the uncertainty.
 
 **Presenting the design:**
 
 - Once you understand what you're building, present the design
-- Scale each section to its complexity: a few sentences if straightforward,
-  up to 200-300 words if nuanced
-- Present the Decision Record and ask for one overall approval after its
-  individual rulings are resolved
+- Scale each section to its complexity: a few sentences if straightforward, up to 200-300 words if nuanced
+- Present the Decision Record and ask for one overall approval after its individual rulings are resolved
 - Cover: architecture, components, data flow, error handling, testing strategy
 
 **Design for isolation:**
 
-- One purpose per unit, behind an interface, testable on its own. For each:
-  what does it do, how is it used, what does it depend on? If a consumer has
-  to read the internals, the boundary is wrong.
+- One purpose per unit, behind an interface, testable on its own. For each: what does it do, how is it used, what does it depend on? If a consumer has to read the internals, the boundary is wrong.
 
 **Working in existing codebases:**
 
-- Read the current structure first and follow its patterns. Fix what the work
-  actually touches; propose no unrelated refactoring.
+- Read the current structure first and follow its patterns. Fix what the work actually touches; propose no unrelated refactoring.
 
 ## The Written Spec
 
-Write the validated design to `sdlc/spec/YYYY-MM-DD-<slug>.md` using
-the **Spec Document Template** below. (User preferences for spec location
-override this default.)
+Write the validated design to `sdlc/spec/YYYY-MM-DD-<slug>.md` using the **Spec Document Template** below. (User preferences for spec location override this default.)
 
-**Commit ownership:** the main session owns all git staging and commits. The
-spec-writing skill and any delegated worker may write the file, but they must not
-stage or commit it. Before committing, the main session gathers any required
-human approval and confirms the exact artifact bytes being approved.
+**Commit ownership:** the main session owns all git staging and commits. The spec-writing skill and any delegated worker may write the file, but they must not stage or commit it. Before committing, the main session gathers any required human approval and confirms the exact artifact bytes being approved.
 
 ### Spec Document Template
 
@@ -310,81 +208,42 @@ Bounds and dependencies taken as given.
 Unresolved `[NEEDS CLARIFICATION]` items pulled up here, or "none."
 ````
 
-**Requirement format.** Given/When/Then acceptance scenarios are the default.
-For a pure system-behavior requirement with no user-facing flow, use EARS:
-`WHEN [trigger], THE SYSTEM SHALL [response]`. Every FR must be testable; every
-user story must be independently verifiable.
+**Requirement format.** Given/When/Then acceptance scenarios are the default. For a pure system-behavior requirement with no user-facing flow, use EARS: `WHEN [trigger], THE SYSTEM SHALL [response]`. Every FR must be testable; every user story must be independently verifiable.
 
-**Stable ids.** `FR-NNN` and `SC-NNN` are immutable once assigned - downstream
-artifacts (the plan) reference them by id for traceability. Never renumber;
-append new ids.
+**Stable ids.** `FR-NNN` and `SC-NNN` are immutable once assigned - downstream artifacts (the plan) reference them by id for traceability. Never renumber; append new ids.
 
 **Source tags.** Every `FR-NNN` and `SC-NNN` ends with a `(source: ...)` tag:
 
 - Ticket: `(source: PR-NNN)` for an FR or `(source: AC-NNN)` for an SC.
-- No ticket: `(source: invocation)` for a requirement the invoking human asked
-  for.
+- No ticket: `(source: invocation)` for a requirement the invoking human asked for.
 
-An unsupported FR/SC is scope creep: cut it; do not invent a tag to make it
-pass.
+An unsupported FR/SC is scope creep: cut it; do not invent a tag to make it pass.
 
-**WHAT / WHY only.** State behavior, constraints, and the chosen approach - not
-step-by-step implementation (that belongs in `sdlc-plan`). Source
-paths/citations and technology constraints actually mandated by the ticket are
-allowed. They do not permit unrelated library choices, function designs, code,
-or runbooks.
+**WHAT / WHY only.** State behavior, constraints, and the chosen approach - not step-by-step implementation (that belongs in `sdlc-plan`). Source paths/citations and technology constraints actually mandated by the ticket are allowed. They do not permit unrelated library choices, function designs, code, or runbooks.
 
 ## Spec Self-Review
 
 After writing the spec, look at it with fresh eyes:
 
-1. **Placeholder scan:** Any "TBD", "TODO", or vague requirement? Fix it. Any
-   unresolved question stays as an explicit `[NEEDS CLARIFICATION: ...]`
-   marker, surfaced in Open Questions - never a silent guess.
-2. **Template completeness:** Are all mandatory sections present (Why/Context,
-   Approach, User Scenarios & Testing, Architecture, Decision Record,
-   Requirements, Non-Goals, Success Criteria)? Does every consequential choice
-   have a ruling, and does every FR have an `FR-NNN` id and every success
-   criterion an `SC-NNN` id?
-3. **Internal consistency:** Do any sections contradict each other? Do the
-   requirements cover every user story's acceptance scenarios?
-4. **WHAT-not-HOW check:** Any unmandated function names, procedural detail, or
-   code leaked in? Move it to the plan. Source citations and ticket-mandated
-   constraints are allowed.
-5. **Scope check:** Is this focused enough for a single implementation plan, or
-   does it need decomposition?
-6. **Ambiguity check:** Could any requirement be read two ways? Pick one and
-   make it explicit.
-7. **Scope challenge (`sdlc-senior-engineer`):** For each requirement, ask
-   whether it needs to exist at all (YAGNI); cut or justify speculative ones.
-   Flag any new dependency `sdlc-senior-engineer`'s ladder would reject (reuse
-   an existing helper, the stdlib, or an already-installed dependency before
-   adding one). This removes scope only; it never removes a mandatory section.
-8. **Check every source tag.** Every `FR-NNN` and `SC-NNN` must carry a
-   `(source: ...)` tag in an accepted form. Check every cited ticket
-   `PR-NNN`/`AC-NNN` exists. Every ticket `PR-NNN` should reach some `FR` and
-   every `AC-NNN` some `SC` - an uncited id is a dropped requirement.
+1. **Placeholder scan:** Any "TBD", "TODO", or vague requirement? Fix it. Any unresolved question stays as an explicit `[NEEDS CLARIFICATION: ...]` marker, surfaced in Open Questions - never a silent guess.
+2. **Template completeness:** Are all mandatory sections present (Why/Context, Approach, User Scenarios & Testing, Architecture, Decision Record, Requirements, Non-Goals, Success Criteria)? Does every consequential choice have a ruling, and does every FR have an `FR-NNN` id and every success criterion an `SC-NNN` id?
+3. **Internal consistency:** Do any sections contradict each other? Do the requirements cover every user story's acceptance scenarios?
+4. **WHAT-not-HOW check:** Any unmandated function names, procedural detail, or code leaked in? Move it to the plan. Source citations and ticket-mandated constraints are allowed.
+5. **Scope check:** Is this focused enough for a single implementation plan, or does it need decomposition?
+6. **Ambiguity check:** Could any requirement be read two ways? Pick one and make it explicit.
+7. **Scope challenge (`sdlc-senior-engineer`):** For each requirement, ask whether it needs to exist at all (YAGNI); cut or justify speculative ones. Flag any new dependency `sdlc-senior-engineer`'s ladder would reject (reuse an existing helper, the stdlib, or an already-installed dependency before adding one). This removes scope only; it never removes a mandatory section.
+8. **Check every source tag.** Every `FR-NNN` and `SC-NNN` must carry a `(source: ...)` tag in an accepted form. Check every cited ticket `PR-NNN`/`AC-NNN` exists. Every ticket `PR-NNN` should reach some `FR` and every `AC-NNN` some `SC` - an uncited id is a dropped requirement.
 
 Fix any issues inline. No need to re-review - just fix and move on.
 
 ## User Review Gate
 
-After the self-review passes, verify every consequential choice has a settled
-Decision Record ruling and no load-bearing Open Question remains. A rejected
-choice, or a deferred choice without explicit human acceptance, blocks handoff.
-Then ask the user to review the written spec:
+After the self-review passes, verify every consequential choice has a settled Decision Record ruling and no load-bearing Open Question remains. A rejected choice, or a deferred choice without explicit human acceptance, blocks handoff. Then ask the user to review the written spec:
 
-> "Spec written to `<path>`. Please review it before we write the
-> implementation plan."
+> "Spec written to `<path>`. Please review it before we write the implementation plan."
 
-Wait for the response. On a requested change, first decide whether it changes a
-Decision Gate item. Consequential changes rerun step 5 and record a new human
-ruling. Wording-only or in-scope clarification is edited inline. Then rerun the
-self-review and obtain fresh approval before handoff.
+Wait for the response. On a requested change, first decide whether it changes a Decision Gate item. Consequential changes rerun step 5 and record a new human ruling. Wording-only or in-scope clarification is edited inline. Then rerun the self-review and obtain fresh approval before handoff.
 
 ## Handoff
 
-Report the spec path. The main session runs `sdlc-review`, gathers human
-approval, stages, and commits the exact spec bytes. This skill invokes no next
-skill. A separate command or explicitly invoked orchestrator may sequence
-`sdlc-plan` after that committed approval.
+Report the spec path. The main session runs `sdlc-review`, gathers human approval, stages, and commits the exact spec bytes. This skill invokes no next skill. A separate command or explicitly invoked orchestrator may sequence `sdlc-plan` after that committed approval.

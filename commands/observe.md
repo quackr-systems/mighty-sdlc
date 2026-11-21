@@ -4,7 +4,4 @@ argument-hint: "[release or time window]"
 ---
 Invoke the `sdlc-observe` skill and follow it. The release or window to observe, if any: $ARGUMENTS
 
-Phase: Observe. Pulls the post-deploy signals (logs, errors, metrics, user
-feedback), analyzes them against the intent and acceptance criteria, and
-reports findings. Any confirmed problem becomes a new intent
-(`sdlc/intent/YYYY-MM-DD-<slug>.md`) via `/brainstorm`, closing the loop.
+Phase: Observe. Pulls the post-deploy signals (logs, errors, metrics, user feedback), analyzes them against the intent and acceptance criteria, and reports findings. Any confirmed problem becomes a new intent (`sdlc/intent/YYYY-MM-DD-<slug>.md`) via `/brainstorm`, closing the loop.

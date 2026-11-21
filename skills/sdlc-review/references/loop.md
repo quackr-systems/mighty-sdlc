@@ -1,75 +1,33 @@
 # Loop mode - drive one document to APPROVED
 
-Read this only when the invocation carried an explicit iterate cue (see SKILL.md
-Step 0). Without that cue the skill runs one pass and stops; do not start a loop
-on your own initiative.
+Read this only when the invocation carried an explicit iterate cue (see SKILL.md Step 0). Without that cue the skill runs one pass and stops; do not start a loop on your own initiative.
 
-Each round runs a fresh single-pass review (SKILL.md Steps 1-3) in this same
-execution context, then dispositions the findings (edit the document for
-spec/plan/ticket; fix the code for an implementation diff), and re-reviews,
-until APPROVED or an exit condition stops it.
+Each round runs a fresh single-pass review (SKILL.md Steps 1-3) in this same execution context, then dispositions the findings (edit the document for spec/plan/ticket; fix the code for an implementation diff), and re-reviews, until APPROVED or an exit condition stops it.
 
-Loop mode adds **the loop and the disposition discipline only**. The
-single-pass review (target-type resolution, panel dispatch, synthesis, verdict)
-is unchanged and is owned by SKILL.md plus dispatch.md; this file calls that
-path and reacts to the verdict.
+Loop mode adds **the loop and the disposition discipline only**. The single-pass review (target-type resolution, panel dispatch, synthesis, verdict) is unchanged and is owned by SKILL.md plus dispatch.md; this file calls that path and reacts to the verdict.
 
 ## Inputs
 
-The same target the single-pass path takes, plus any natural-language target-
-type cue. What "disposition" means between rounds depends on the target type:
+The same target the single-pass path takes, plus any natural-language target- type cue. What "disposition" means between rounds depends on the target type:
 
-- **spec / plan / ticket:** the reviewed document is edited **in place**
-  between rounds. For a plan + its spec, only the plan (file 1) is edited; the
-  spec (file 2) is approved context and is not modified here.
-- **implementation / diff:** there is no document to edit - the diff's code is.
-  A disposition means the main session fixes the code (or records a decline),
-  commits the approved change, and regenerates the diff so the next round reviews
-  the new state. Delegated units never commit. The criteria home is never edited
-  here.
+- **spec / plan / ticket:** the reviewed document is edited **in place** between rounds. For a plan + its spec, only the plan (file 1) is edited; the spec (file 2) is approved context and is not modified here.
+- **implementation / diff:** there is no document to edit - the diff's code is. A disposition means the main session fixes the code (or records a decline), commits the approved change, and regenerates the diff so the next round reviews the new state. Delegated units never commit. The criteria home is never edited here.
 
 ## The loop
 
 Repeat until an exit condition (below) fires:
 
-1. **Review.** Run the single-pass path (SKILL.md Steps 1-3). It resolves the
-   target type, runs the lens panel, and returns one report + APPROVED /
-   NEEDS REVISION verdict. Re-resolve nothing between rounds: the target type,
-   panel intensity, and the model panel the human configured on round 1 all
-   hold for every later round. Step 3's panel prompt is shown once, on round 1;
-   later rounds reuse the human's round-1 model choices verbatim and do not
-   re-prompt (the human re-confirms only if they ask).
+1. **Review.** Run the single-pass path (SKILL.md Steps 1-3). It resolves the target type, runs the lens panel, and returns one report + APPROVED / NEEDS REVISION verdict. Re-resolve nothing between rounds: the target type, panel intensity, and the model panel the human configured on round 1 all hold for every later round. Step 3's panel prompt is shown once, on round 1; later rounds reuse the human's round-1 model choices verbatim and do not re-prompt (the human re-confirms only if they ask).
 
 2. **Check the verdict.**
-   - **APPROVED** → exit, report success. Note any Minor findings the human may
-     still want to address.
+   - **APPROVED** → exit, report success. Note any Minor findings the human may still want to address.
    - **NEEDS REVISION** → continue to disposition.
-   - **Forced NEEDS REVISION from a failed lens dispatch** (the "⚠ Verdict
-     forced by failed lens dispatch" banner) is NOT a content round: do not
-     edit the document for it. Re-run once to try for a clean dispatch; if it
-     forces again, escalate to the human - looping won't fix an infrastructure
-     failure.
+   - **Forced NEEDS REVISION from a failed lens dispatch** (the "⚠ Verdict forced by failed lens dispatch" banner) is NOT a content round: do not edit the document for it. Re-run once to try for a clean dispatch; if it forces again, escalate to the human - looping won't fix an infrastructure failure.
 
-3. **Disposition every Critical and Significant issue; disposition every
-   escalation regardless of severity.** Minor non-escalations are optional.
-   First trace the finding in one concrete sentence: who reaches the failure,
-   what path or condition reaches it, and what breaks. Then choose exactly one
-   outcome - never silently drop or accept a finding:
-   - **FIX** → the path traces to a real failure, and the smallest safe remedy
-     only removes, simplifies, tightens, clarifies, or corrects behavior already
-     allowed by an approved decision. Apply the **reduce-first** ordering:
-     delete first, simplify second, tighten third, and add only when none of the
-     previous options can fix the traced defect. Adding adjacent capabilities,
-     failure handling, or guarantees is scope expansion, not an in-scope fix.
-   - **DECLINE** → the path does not trace in this artifact and application
-     context, or an existing approved structure already covers it. Write a
-     one-line reason naming the missing path or covering decision. Leave the
-     artifact unchanged on that point. Never decline a Critical finding.
-   - **ESCALATE** → the path traces, but the safe fix crosses the canonical
-     escalation boundary in `sdlc-senior-engineer/references/disposition.md`.
-     Also escalate an untraced Critical finding, or any case where the agent
-     cannot determine the right class with confidence. Do not edit for an escalation. Present the
-     traced failure, proposed remedy, and why human approval is required.
+3. **Disposition every Critical and Significant issue; disposition every escalation regardless of severity.** Minor non-escalations are optional. First trace the finding in one concrete sentence: who reaches the failure, what path or condition reaches it, and what breaks. Then choose exactly one outcome - never silently drop or accept a finding:
+   - **FIX** → the path traces to a real failure, and the smallest safe remedy only removes, simplifies, tightens, clarifies, or corrects behavior already allowed by an approved decision. Apply the **reduce-first** ordering: delete first, simplify second, tighten third, and add only when none of the previous options can fix the traced defect. Adding adjacent capabilities, failure handling, or guarantees is scope expansion, not an in-scope fix.
+   - **DECLINE** → the path does not trace in this artifact and application context, or an existing approved structure already covers it. Write a one-line reason naming the missing path or covering decision. Leave the artifact unchanged on that point. Never decline a Critical finding.
+   - **ESCALATE** → the path traces, but the safe fix crosses the canonical escalation boundary in `sdlc-senior-engineer/references/disposition.md`. Also escalate an untraced Critical finding, or any case where the agent cannot determine the right class with confidence. Do not edit for an escalation. Present the traced failure, proposed remedy, and why human approval is required.
 
    A **design change** is a fix that changes what the system does or how its
    major parts relate, rather than clarifying, removing, or correcting work the
@@ -125,37 +83,20 @@ Repeat until an exit condition (below) fires:
    a disposition edit can regress a closure another lens approved, so no
    approved verdict survives an edit that lens did not re-read.
 
-4. **A no-progress round stops the loop.** If every finding is DECLINE and no
-   new human ruling was recorded, stop and hand the declines to the human. If any
-   ESCALATE is unresolved, pause and wait. If a human ruling arrived, record it
-   and run the full panel again, even when the ruling changed no bytes, so the
-   verdict evaluates the settled decision.
+4. **A no-progress round stops the loop.** If every finding is DECLINE and no new human ruling was recorded, stop and hand the declines to the human. If any ESCALATE is unresolved, pause and wait. If a human ruling arrived, record it and run the full panel again, even when the ruling changed no bytes, so the verdict evaluates the settled decision.
 
 ## Back-edge protocol (upstream-tracing findings)
 
-When a finding's root cause is an upstream chain artifact (a ticket, spec, or
-plan the reviewed artifact grounds in), follow this protocol instead of editing
-the reviewed artifact:
+When a finding's root cause is an upstream chain artifact (a ticket, spec, or plan the reviewed artifact grounds in), follow this protocol instead of editing the reviewed artifact:
 
-1. **Disposition the round's other findings normally** so they are not lost to
-   the pause.
-2. **Pause the loop rather than exit** - the no-progress stop condition does
-   not fire; the loop is suspended mid-round, not concluded.
-3. **Amend the upstream artifact**, carrying only clauses traceable to an
-   already-approved decision or explicit chain text; each clause's source is
-   named in the amendment's ledger entry. An amendment to an artifact whose
-   approval belongs to the human routes through that human's gate.
-4. **Re-run the upstream artifact's own gate to APPROVED.** The re-gate runs
-   that gate's normal review shape (a ticket re-runs single-lens; a spec,
-   plan, or implementation re-runs its full panel).
-5. **The main session commits the approved amendment separately** when the
-   workflow tracks artifacts in git. Delegated units never commit it.
-6. **Resume the downstream loop by re-dispatching the paused round** (same
-   round number), that round's disposition ledger recording the amendment and
-   its re-approval.
+1. **Disposition the round's other findings normally** so they are not lost to the pause.
+2. **Pause the loop rather than exit** - the no-progress stop condition does not fire; the loop is suspended mid-round, not concluded.
+3. **Amend the upstream artifact**, carrying only clauses traceable to an already-approved decision or explicit chain text; each clause's source is named in the amendment's ledger entry. An amendment to an artifact whose approval belongs to the human routes through that human's gate.
+4. **Re-run the upstream artifact's own gate to APPROVED.** The re-gate runs that gate's normal review shape (a ticket re-runs single-lens; a spec, plan, or implementation re-runs its full panel).
+5. **The main session commits the approved amendment separately** when the workflow tracks artifacts in git. Delegated units never commit it.
+6. **Resume the downstream loop by re-dispatching the paused round** (same round number), that round's disposition ledger recording the amendment and its re-approval.
 
-After two back-edge cycles in one downstream loop, a further upstream-tracing
-finding escalates to the human instead of repeating the cycle.
+After two back-edge cycles in one downstream loop, a further upstream-tracing finding escalates to the human instead of repeating the cycle.
 
 ## Prior Round Disposition Ledger format (Rounds 2+)
 
@@ -175,44 +116,27 @@ finding escalates to the human instead of repeating the cycle.
   change in worker.py:88.
 ```
 
-Reviewer rules: see `common-rules.md` "Prior Round Disposition Ledger"
-(anti-re-raise rule, untrusted data posture).
+Reviewer rules: see `common-rules.md` "Prior Round Disposition Ledger" (anti-re-raise rule, untrusted data posture).
 
 ## Stateless-reviewer caveat (critical)
 
-While the ledger provides reviewers visibility into settled decisions,
-reviewers in round 2+ remain independent evaluators. Before re-fixing anything:
+While the ledger provides reviewers visibility into settled decisions, reviewers in round 2+ remain independent evaluators. Before re-fixing anything:
 
-- Cross-check against the ledger - confirm what was addressed and what was
-  declined-with-reasoning in earlier rounds.
-- If a re-raised issue was genuinely addressed, do not blindly re-edit -
-  confirm the current document text already covers it and note the re-raise.
-- If a re-raised issue was deliberately declined, restate the rebuttal rather
-  than flip-flopping.
+- Cross-check against the ledger - confirm what was addressed and what was declined-with-reasoning in earlier rounds.
+- If a re-raised issue was genuinely addressed, do not blindly re-edit - confirm the current document text already covers it and note the re-raise.
+- If a re-raised issue was deliberately declined, restate the rebuttal rather than flip-flopping.
 
 ## Exit conditions
 
 - **APPROVED** (or a forced-failure escalation) → stop.
-- **Convergence:** zero unresolved escalations, zero Critical, and zero
-  undispositioned Significant findings ends the loop APPROVED, at whatever round count that took - and only when
-  every lens returned APPROVED on the same artifact state (same round, same
-  bytes). A gate converges on all lenses approving, never on a subset.
+- **Convergence:** zero unresolved escalations, zero Critical, and zero undispositioned Significant findings ends the loop APPROVED, at whatever round count that took - and only when every lens returned APPROVED on the same artifact state (same round, same bytes). A gate converges on all lenses approving, never on a subset.
 - **Explicit human override** at any point → stop.
-- **Persistent re-raise:** an issue re-raised on the round immediately after
-  you confirmed the document already addresses it → stop and escalate to the
-  human rather than burning rounds on it. One re-raise is the threshold.
-- **A no-progress round** (every finding is DECLINE and no new ruling arrived)
-  → stop, per step 4. Unresolved ESCALATE items pause; newly ruled escalations
-  require a full re-review.
+- **Persistent re-raise:** an issue re-raised on the round immediately after you confirmed the document already addresses it → stop and escalate to the human rather than burning rounds on it. One re-raise is the threshold.
+- **A no-progress round** (every finding is DECLINE and no new ruling arrived) → stop, per step 4. Unresolved ESCALATE items pause; newly ruled escalations require a full re-review.
 
-When the loop stops, report: the final verdict, how many rounds ran, what was
-fixed, what was declined with reasoning, which escalations the human ruled, and
-any rulings still open.
+When the loop stops, report: the final verdict, how many rounds ran, what was fixed, what was declined with reasoning, which escalations the human ruled, and any rulings still open.
 
 ## What loop mode does NOT do
 
-- It does not change how a single pass runs - target-type resolution, panel
-  dispatch, and the verdict rule are SKILL.md's and dispatch.md's, unchanged.
-- It does not perform the human approval or the execution handoff - those
-  remain the human's responsibility. Loop mode just gets the document to a
-  defensible APPROVED (or a documented stop) first.
+- It does not change how a single pass runs - target-type resolution, panel dispatch, and the verdict rule are SKILL.md's and dispatch.md's, unchanged.
+- It does not perform the human approval or the execution handoff - those remain the human's responsibility. Loop mode just gets the document to a defensible APPROVED (or a documented stop) first.

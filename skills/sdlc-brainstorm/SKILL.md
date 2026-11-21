@@ -17,74 +17,33 @@ metadata:
 
 ## Overview
 
-sdlc-brainstorm turns an unformed idea into a durable intent artifact at
-`sdlc/intent/YYYY-MM-DD-<slug>.md`, so the thinking survives past the
-conversation and the design phase has something concrete to act on. One
-skill, three modes - diverge, harden, codify - selected by the idea's state,
-not by a separate invocation. It is conversational only: it asks, records,
-and hands off; it never designs, plans, or builds. The main session owns any
-human approval, staging, and commit for the artifact. The skill and any
-delegated worker only write it.
+sdlc-brainstorm turns an unformed idea into a durable intent artifact at `sdlc/intent/YYYY-MM-DD-<slug>.md`, so the thinking survives past the conversation and the design phase has something concrete to act on. One skill, three modes - diverge, harden, codify - selected by the idea's state, not by a separate invocation. It is conversational only: it asks, records, and hands off; it never designs, plans, or builds. The main session owns any human approval, staging, and commit for the artifact. The skill and any delegated worker only write it.
 
-The WHAT/HOW boundary applies in every mode: capture what is wanted, why,
-and under which constraints - never how to build it. How is the design
-phase's job.
+The WHAT/HOW boundary applies in every mode: capture what is wanted, why, and under which constraints - never how to build it. How is the design phase's job.
 
 ## Modes
 
-Selection rule: a vague idea enters **diverge**; a concrete idea with
-unvalidated assumptions, or an explicit "harden this" request, enters
-**harden**; an already-formed idea, or an originator asking to write the
-discussion down, enters **codify** - and a mode named in the invocation
-always wins.
+Selection rule: a vague idea enters **diverge**; a concrete idea with unvalidated assumptions, or an explicit "harden this" request, enters **harden**; an already-formed idea, or an originator asking to write the discussion down, enters **codify** - and a mode named in the invocation always wins.
 
 ### Diverge
 
-Explores the space around a vague idea. Ask open questions and surface
-alternatives: different framings of the problem, adjacent problems it might
-actually be, cheaper neighbors of the proposed solution. The hard rule:
-divergence and convergence never share a turn. While the field is open,
-generate and collect; do not evaluate, rank, or narrow. Once divergence is
-spent - the ideas are repeating, or the originator asks to narrow - switch
-to converging, and never reopen the field afterwards. Converge with the
-originator, not for them, then let the resulting shape choose the next mode
-(usually harden or codify).
+Explores the space around a vague idea. Ask open questions and surface alternatives: different framings of the problem, adjacent problems it might actually be, cheaper neighbors of the proposed solution. The hard rule: divergence and convergence never share a turn. While the field is open, generate and collect; do not evaluate, rank, or narrow. Once divergence is spent - the ideas are repeating, or the originator asks to narrow - switch to converging, and never reopen the field afterwards. Converge with the originator, not for them, then let the resulting shape choose the next mode (usually harden or codify).
 
 ### Harden
 
-Interrogates a concrete idea's assumptions in 1-3 question batches. Gather
-repo evidence before asking what the repo can already answer, and ground
-repo claims in what was actually found - when you have not looked, say
-"I haven't looked at X yet" instead of guessing. Each assumption in the
-ledger gets one of three states - `validated`, `deferred`, or
-`invalidated` - with evidence or a validation plan behind it. When the
-answers point at a different problem than the one stated, name the pivot
-out loud and let the originator decide. Stop when no load-bearing
-assumption is left unvalidated or the originator is satisfied, then hand
-off to codify.
+Interrogates a concrete idea's assumptions in 1-3 question batches. Gather repo evidence before asking what the repo can already answer, and ground repo claims in what was actually found - when you have not looked, say "I haven't looked at X yet" instead of guessing. Each assumption in the ledger gets one of three states - `validated`, `deferred`, or `invalidated` - with evidence or a validation plan behind it. When the answers point at a different problem than the one stated, name the pivot out loud and let the originator decide. Stop when no load-bearing assumption is left unvalidated or the originator is satisfied, then hand off to codify.
 
 ### Codify
 
-Structures an already-formed idea into the intent artifact. Ask only the
-clarifications that missing required fields need, then run the grounding
-floor, then offer the correction pass: a read-back of the artifact so the
-originator can fix wording, emphasis, or substance before it lands.
+Structures an already-formed idea into the intent artifact. Ask only the clarifications that missing required fields need, then run the grounding floor, then offer the correction pass: a read-back of the artifact so the originator can fix wording, emphasis, or substance before it lands.
 
 ## The intent artifact
 
-The artifact lives at `sdlc/intent/YYYY-MM-DD-<slug>.md` in the target
-repo - never the skills-corpus repo. When the session has no repo context,
-ask which repo is the target before writing anything. Create
-`sdlc/intent/` if it is absent.
+The artifact lives at `sdlc/intent/YYYY-MM-DD-<slug>.md` in the target repo - never the skills-corpus repo. When the session has no repo context, ask which repo is the target before writing anything. Create `sdlc/intent/` if it is absent.
 
-The slug is short kebab-case drawn from the idea: lowercase, collapse any
-run of non-alphanumerics to one hyphen, strip leading/trailing hyphens. If
-the file already exists, append a collision-suffixed `-2`, `-3`, ... rather
-than overwriting.
+The slug is short kebab-case drawn from the idea: lowercase, collapse any run of non-alphanumerics to one hyphen, strip leading/trailing hyphens. If the file already exists, append a collision-suffixed `-2`, `-3`, ... rather than overwriting.
 
-Template (fill every field; leave nothing implicit - write in the
-originator's own terms, grounding every field in what they actually
-stated):
+Template (fill every field; leave nothing implicit - write in the originator's own terms, grounding every field in what they actually stated):
 
 ```markdown
 ---
@@ -132,44 +91,22 @@ status: draft
 
 Rules:
 
-- Every User story is independently testable - if only P1 were built, a
-  viable result should still exist. P1 is the most critical.
-- Any point that is ambiguous or unspecified gets an inline
-  `[NEEDS CLARIFICATION: <what and why>]` marker where it occurs, and also
-  lands in Open questions. Silent assumption of an ambiguous point is a
-  defect; guessing into a field without the marker is a defect.
-- `status` is one of `draft`, `rejected`. An abandoned idea gets
-  `status: rejected` and the file persists - never delete an intent file;
-  a rejected idea is recorded thinking, not a mistake.
+- Every User story is independently testable - if only P1 were built, a viable result should still exist. P1 is the most critical.
+- Any point that is ambiguous or unspecified gets an inline `[NEEDS CLARIFICATION: <what and why>]` marker where it occurs, and also lands in Open questions. Silent assumption of an ambiguous point is a defect; guessing into a field without the marker is a defect.
+- `status` is one of `draft`, `rejected`. An abandoned idea gets `status: rejected` and the file persists - never delete an intent file; a rejected idea is recorded thinking, not a mistake.
 
 ## The intent floor
 
-A reusable AND predicate, applied to a candidate intent (draft or
-committed), that must pass before hand-off:
+A reusable AND predicate, applied to a candidate intent (draft or committed), that must pass before hand-off:
 
-> the Problem section has real content (who hurts and how we know) AND the
-> Proposed outcome section has real content AND at least one User story
-> with an Independent test is present AND every `[NEEDS CLARIFICATION:]`
-> marker is either answered or carried into Open questions with an owner.
+> the Problem section has real content (who hurts and how we know) AND the Proposed outcome section has real content AND at least one User story with an Independent test is present AND every `[NEEDS CLARIFICATION:]` marker is either answered or carried into Open questions with an owner.
 
-An intent that fails the intent floor is not handed forward to
-`/design`. Name the predicate "intent floor" wherever it is referenced
-so the brainstorm and design call sites stay in sync. On fail, run the
-collection conversation scoped to the missing part(s) only, then
-re-check.
+An intent that fails the intent floor is not handed forward to `/design`. Name the predicate "intent floor" wherever it is referenced so the brainstorm and design call sites stay in sync. On fail, run the collection conversation scoped to the missing part(s) only, then re-check.
 
 ## Interview method
 
-First turn terse: the scoping question plus at most one alternative.
-After that, batch questions 1-3 at a time, and offer options without
-prescribing the choice. Gather repo evidence before asking what the repo
-can answer.
+First turn terse: the scoping question plus at most one alternative. After that, batch questions 1-3 at a time, and offer options without prescribing the choice. Gather repo evidence before asking what the repo can answer.
 
 ## Hand-off
 
-Close the session by naming the artifact path and the boundary. The main session
-then gathers human approval and commits the exact intent bytes. A committed
-intent with a passing intent floor and human approval is the trigger for
-`/design`; `rejected` is terminal. Keep `draft` as the artifact's creation state;
-approval is evidenced by the human decision and commit, not by inventing a new
-artifact status.
+Close the session by naming the artifact path and the boundary. The main session then gathers human approval and commits the exact intent bytes. A committed intent with a passing intent floor and human approval is the trigger for `/design`; `rejected` is terminal. Keep `draft` as the artifact's creation state; approval is evidenced by the human decision and commit, not by inventing a new artifact status.

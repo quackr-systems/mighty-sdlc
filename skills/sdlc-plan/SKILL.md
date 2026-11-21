@@ -17,75 +17,39 @@ metadata:
 
 Decompose an approved spec into bite-sized TDD tasks. DRY. YAGNI. TDD.
 
-The reader is `sdlc-implement`: an agent working one task at a time, **with the
-repo checked out**, able to open any file at any revision. Write for that
-reader. It needs the decisions it cannot derive - which files, which order,
-what the neighboring tasks expose, the exact command and its expected output -
-and nothing it can read for itself. Describing code that is already in the repo,
-or restating the spec, adds length without adding a decision.
+The reader is `sdlc-implement`: an agent working one task at a time, **with the repo checked out**, able to open any file at any revision. Write for that reader. It needs the decisions it cannot derive - which files, which order, what the neighboring tasks expose, the exact command and its expected output - and nothing it can read for itself. Describing code that is already in the repo, or restating the spec, adds length without adding a decision.
 
-**Citation and one-home discipline.** Follow `sdlc-spec`'s rules: point at
-existing code instead of reproducing it, and state each fact once with later
-mentions as pointers. Plan-specific delta: name the symbol alongside the
-citation when the line may drift, and give each fact a home such as
-`see Task 3's Interfaces block` or `FR-004`.
+**Citation and one-home discipline.** Follow `sdlc-spec`'s rules: point at existing code instead of reproducing it, and state each fact once with later mentions as pointers. Plan-specific delta: name the symbol alongside the citation when the line may drift, and give each fact a home such as `see Task 3's Interfaces block` or `FR-004`.
 
-**That rule reaches across the run's artifacts, not just within this one.** The
-ticket owns the problem, the spec owns the requirements and the *why*; a plan
-that re-tells either is a third copy of a story whose first copy is still being
-edited. Point at the home instead: name the ticket's `PR-NNN` or the spec's
-`FR-NNN`. One deliberate exception - **Global Constraints** in the header
-below.
+**That rule reaches across the run's artifacts, not just within this one.** The ticket owns the problem, the spec owns the requirements and the *why*; a plan that re-tells either is a third copy of a story whose first copy is still being edited. Point at the home instead: name the ticket's `PR-NNN` or the spec's `FR-NNN`. One deliberate exception - **Global Constraints** in the header below.
 
-**A plan longer than the code it produces is a defect.** Length comes from
-repeated code and restated rationale, never from more decisions.
+**A plan longer than the code it produces is a defect.** Length comes from repeated code and restated rationale, never from more decisions.
 
-**Entry Gate (run before reading or planning any task).** Verify the named spec
-exists in the committed revision, has no uncommitted modifications against
-`HEAD`, and was committed through the main session's human-approval boundary
-after `sdlc-review`. The main-session commit is the cross-session approval record.
-Do not infer approval from an `APPROVED` review verdict or file status alone. Do not accept a
-working-tree-only or edited-after-commit spec. Verify it has no load-bearing Open
-Question and every Decision Record item is approved, delegated by the human, or
-a deferred uncertainty the human explicitly accepted with an owner and
-consequence. Stop on any rejected or unresolved item.
+**Entry Gate (run before reading or planning any task).** Verify the named spec exists in the committed revision, has no uncommitted modifications against `HEAD`, and was committed through the main session's human-approval boundary after `sdlc-review`. The main-session commit is the cross-session approval record. Do not infer approval from an `APPROVED` review verdict or file status alone. Do not accept a working-tree-only or edited-after-commit spec. Verify it has no load-bearing Open Question and every Decision Record item is approved, delegated by the human, or a deferred uncertainty the human explicitly accepted with an owner and consequence. Stop on any rejected or unresolved item.
 
-**Announce at start:** "I'm using the sdlc-plan skill only after verifying the
-spec is reviewed, human-approved, and committed."
+**Announce at start:** "I'm using the sdlc-plan skill only after verifying the spec is reviewed, human-approved, and committed."
 
 **Save plans to:** `sdlc/plan/YYYY-MM-DD-<slug>.md`
 - (User preferences for plan location override this default.)
 
 ## Scope Check
 
-If the spec covers multiple independent subsystems, it should have been broken
-into sub-project specs. If it wasn't, suggest separate plans - one per
-subsystem. Each plan should produce working, testable software on its own.
+If the spec covers multiple independent subsystems, it should have been broken into sub-project specs. If it wasn't, suggest separate plans - one per subsystem. Each plan should produce working, testable software on its own.
 
 ## File Structure
 
-Before defining tasks, map out which files will be created or modified and what
-each one is responsible for. This is where decomposition decisions get locked
-in.
+Before defining tasks, map out which files will be created or modified and what each one is responsible for. This is where decomposition decisions get locked in.
 
-- Design units with clear boundaries and well-defined interfaces. Each file
-  should have one clear responsibility.
+- Design units with clear boundaries and well-defined interfaces. Each file should have one clear responsibility.
 - Prefer smaller, focused files over large ones that do too much.
-- Files that change together should live together. Split by responsibility, not
-  by technical layer.
-- In existing codebases, follow established patterns. If the codebase uses
-  large files, don't unilaterally restructure - but if a file you're modifying
-  has grown unwieldy, including a split in the plan is reasonable.
+- Files that change together should live together. Split by responsibility, not by technical layer.
+- In existing codebases, follow established patterns. If the codebase uses large files, don't unilaterally restructure - but if a file you're modifying has grown unwieldy, including a split in the plan is reasonable.
 
 Each task should produce self-contained changes that make sense independently.
 
 ## Task Right-Sizing
 
-A task is the smallest unit that carries its own test cycle and is worth a
-fresh reviewer's gate. Fold setup, configuration, scaffolding, and
-documentation steps into the task whose deliverable needs them; split only
-where a reviewer could meaningfully reject one task while approving its
-neighbor. Each task ends with an independently testable deliverable.
+A task is the smallest unit that carries its own test cycle and is worth a fresh reviewer's gate. Fold setup, configuration, scaffolding, and documentation steps into the task whose deliverable needs them; split only where a reviewer could meaningfully reject one task while approving its neighbor. Each task ends with an independently testable deliverable.
 
 ## Bite-Sized Task Granularity
 
@@ -95,8 +59,7 @@ neighbor. Each task ends with an independently testable deliverable.
 - "Implement the minimal code to make the test pass" - step
 - "Run the tests and make sure they pass" - step
 - "Return the task change and test evidence" - implementer step
-- **Controller:** "Main session reviews and commits the task" - the delegated
-  implementer does not execute or check this item
+- **Controller:** "Main session reviews and commits the task" - the delegated implementer does not execute or check this item
 
 ## Plan Document Header
 
@@ -136,16 +99,7 @@ section.]
 ---
 ```
 
-**Global Constraints is a verbatim copy on purpose.** It is the one place the
-state-each-fact-once rule is deliberately broken, so do not "fix" it into a
-pointer to the spec. `sdlc-implement` hands each task's implementer the plan
-path and a task number and nothing else - the implementer never reads the spec,
-so a constraint that lives only there is invisible to it. Copy the exact
-values. Because the implementer reads only its task, include that task's
-executable constraints and exact check commands in the task itself; a
-Global-Constraints pointer alone cannot replace task requirements. Everything
-the implementer does *not* need to execute - the problem statement, rationale,
-alternatives considered - stays a pointer.
+**Global Constraints is a verbatim copy on purpose.** It is the one place the state-each-fact-once rule is deliberately broken, so do not "fix" it into a pointer to the spec. `sdlc-implement` hands each task's implementer the plan path and a task number and nothing else - the implementer never reads the spec, so a constraint that lives only there is invisible to it. Copy the exact values. Because the implementer reads only its task, include that task's executable constraints and exact check commands in the task itself; a Global-Constraints pointer alone cannot replace task requirements. Everything the implementer does *not* need to execute - the problem statement, rationale, alternatives considered - stays a pointer.
 
 ## Task Structure
 
@@ -197,31 +151,22 @@ scope escalation, creates the task commit, and records the SHA.
 
 ## No Placeholders
 
-A step must decide what happens. These are **plan failures** - never write
-them:
+A step must decide what happens. These are **plan failures** - never write them:
 - "TBD", "TODO", "implement later", "fill in details"
-- "Add appropriate error handling" / "add validation" / "handle edge cases" -
-  name the case and the behavior
+- "Add appropriate error handling" / "add validation" / "handle edge cases" - name the case and the behavior
 - "Write tests for the above" - name the assertions
 - Steps that leave the implementer to guess which file or which symbol
 - References to types, functions, or methods no task defines
 
 ## How much code to write
 
-Show code where the exact text is the decision and getting it wrong is silent:
-a signature other tasks call, the assertion under test, a config value, a
-regex, a migration. Elsewhere name the file and the change and let the
-implementer write it.
+Show code where the exact text is the decision and getting it wrong is silent: a signature other tasks call, the assertion under test, a config value, a regex, a migration. Elsewhere name the file and the change and let the implementer write it.
 
-Never restate another task's code. Name the task and the interface it produces -
-the **Interfaces** block exists so a task can be implemented without reading its
-neighbors. Repeating code makes the plan the second copy of the implementation,
-and the copy goes stale the moment review changes the first.
+Never restate another task's code. Name the task and the interface it produces - the **Interfaces** block exists so a task can be implemented without reading its neighbors. Repeating code makes the plan the second copy of the implementation, and the copy goes stale the moment review changes the first.
 
 ## Remember
 
-- The reader has the repo checked out - cite `<repo>@<sha> <path>:<line>`,
-  never a copy
+- The reader has the repo checked out - cite `<repo>@<sha> <path>:<line>`, never a copy
 - Each fact stated once, everything else a pointer to it
 - Exact file paths always
 - Exact commands with expected output
@@ -229,45 +174,22 @@ and the copy goes stale the moment review changes the first.
 
 ## Self-Review
 
-After writing the complete plan, look at the spec with fresh eyes and check the
-plan against it. This is a checklist you run yourself.
+After writing the complete plan, look at the spec with fresh eyes and check the plan against it. This is a checklist you run yourself.
 
-**1. Spec coverage:** Skim each spec requirement and Decision Record ruling. Can
-you point to a task implementing it without replacing the approved choice? List
-gaps. Any new technology or major design detail not covered by the spec is a
-handoff failure. Stop and report the missing approved decision to the main
-session; only the main session or an explicitly invoked orchestrator may reopen
-`sdlc-spec`.
+**1. Spec coverage:** Skim each spec requirement and Decision Record ruling. Can you point to a task implementing it without replacing the approved choice? List gaps. Any new technology or major design detail not covered by the spec is a handoff failure. Stop and report the missing approved decision to the main session; only the main session or an explicitly invoked orchestrator may reopen `sdlc-spec`.
 
-**2. Placeholder scan:** Search for the red flags in "No Placeholders" above.
-Fix them.
+**2. Placeholder scan:** Search for the red flags in "No Placeholders" above. Fix them.
 
-**3. Type consistency:** Do the types, method signatures, and property names
-used in later tasks match what earlier tasks defined? A function called
-`clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
+**3. Type consistency:** Do the types, method signatures, and property names used in later tasks match what earlier tasks defined? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
 
-**4. Scope challenge (`sdlc-senior-engineer`):** For each task, ask whether it
-needs to exist at all (YAGNI); fold away or justify speculative tasks. Flag any
-new dependency `sdlc-senior-engineer`'s ladder would reject (reuse an existing
-helper, the stdlib, or an already-installed dependency first). This removes
-scope only; it never removes a required task or the plan header.
+**4. Scope challenge (`sdlc-senior-engineer`):** For each task, ask whether it needs to exist at all (YAGNI); fold away or justify speculative tasks. Flag any new dependency `sdlc-senior-engineer`'s ladder would reject (reuse an existing helper, the stdlib, or an already-installed dependency first). This removes scope only; it never removes a required task or the plan header.
 
-**5. Volume:** Estimate the lines of code the plan produces and compare with the
-plan's own length. If the plan is longer, find the cause - repeated code,
-restated spec rationale, prose explaining a decision the step already states -
-and cut it. Cut text, never tasks or requirements. Prefer a fix that removes or
-simplifies over one that adds.
+**5. Volume:** Estimate the lines of code the plan produces and compare with the plan's own length. If the plan is longer, find the cause - repeated code, restated spec rationale, prose explaining a decision the step already states - and cut it. Cut text, never tasks or requirements. Prefer a fix that removes or simplifies over one that adds.
 
-If you find issues, fix them inline. No need to re-review - just fix and move
-on. If you find a spec requirement with no task, add the task.
+If you find issues, fix them inline. No need to re-review - just fix and move on. If you find a spec requirement with no task, add the task.
 
 ## Execution Handoff
 
-Report the plan path. The main session runs `sdlc-review`, gathers human approval,
-stages, and commits the exact plan bytes. This skill invokes no next skill. A
-separate command or explicitly invoked orchestrator may start `sdlc-implement`
-after that committed approval.
+Report the plan path. The main session runs `sdlc-review`, gathers human approval, stages, and commits the exact plan bytes. This skill invokes no next skill. A separate command or explicitly invoked orchestrator may start `sdlc-implement` after that committed approval.
 
-**Commit ownership:** the main session owns all git staging and commits. This
-skill and any delegated worker may write the plan, but must not stage or commit
-it.
+**Commit ownership:** the main session owns all git staging and commits. This skill and any delegated worker may write the plan, but must not stage or commit it.
