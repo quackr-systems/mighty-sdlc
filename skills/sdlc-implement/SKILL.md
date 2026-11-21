@@ -137,7 +137,7 @@ Track execution in a durable on-disk ledger, not in ephemeral scratch files or o
 ## Red Flags
 
 **Never:**
-- Start implementation on main/master without explicit user consent
+- Start implementation on main without explicit user consent
 - Dispatch implementation units in parallel - they conflict
 - Accept a task-review report missing either verdict; spec compliance and task quality are both required, and "close enough" on spec compliance is not compliance
 - Let the implementer's self-review stand in for the task review
