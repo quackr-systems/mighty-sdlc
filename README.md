@@ -6,12 +6,15 @@ Agent skills for an AI-native SDLC. Each skill is a directory under [`skills/`](
 
 Two ways, depending on what you want.
 
-**`install.sh`** - the self-contained path. Copies the phase commands and skills into the harness(es) you use. It detects which of Claude Code, OpenCode, and Pi are present and installs into each (use `--target` to narrow, `--dry-run` to preview):
+**Make** provides separate install and update targets. Both copy the current checkout's commands and skills into the detected harnesses; update does not pull from Git. Pass installer options through `INSTALL_ARGS`:
 
 ```bash
-./install.sh                            # into every harness found
-./install.sh --target pi --dry-run      # preview for one harness
+make install
+make update
+make install INSTALL_ARGS="--target pi --dry-run"
 ```
+
+Run `make test` to test `ash`, `bash`, `dash`, and `zsh` in one Alpine container. This requires Docker and network access to install the test packages; it does not install anything into the host. GitHub Actions runs the same tests on pull requests and pushes to `main` when the test, installer, Makefile, copied command or skill files, or test workflow changes. The scripts can also be run directly without Make or Docker: `./install.sh` and `sh tests/test-artifacts.sh`.
 
 **`npx skills`** - discovery + updates via the `skills` CLI (`skills.sh`):
 
@@ -36,7 +39,7 @@ package.json                   # metadata; declare `skills` here for npm-package
 skills-lock.json               # created by the CLI when skills are installed from this repo
 ```
 
-The commands form the pipeline; they are the orchestrators that explicitly sequence phases. Each phase skill is independently invokeable and ends at its own output. A skill never invokes the next phase automatically. The main session owns all git operations: it gathers any human approval, stages the exact approved artifact bytes, and commits them. Delegated phase skills, reviewers, and workers may read or write files, but never stage or commit. A committed, approved artifact triggers the next phase:
+The commands form the pipeline; they are the orchestrators that explicitly sequence phases. Each phase skill is independently invokeable and ends at its own output. A skill never invokes the next phase automatically. The main session owns all git operations: it gathers any human approval, stages the exact approved artifact bytes, and commits them. Decision trailers from `sdlc-artifacts` may be included as receipts; they are not access control. Delegated phase skills, reviewers, and workers may read or write files, but never stage or commit. A committed, approved artifact triggers the next phase:
 
 - **`/brainstorm`** → `sdlc/intent/` - the idea, grounded and written down
 - **`/design`** → `sdlc/prd/` - the product layer: what and why
@@ -47,5 +50,7 @@ The commands form the pipeline; they are the orchestrators that explicitly seque
 - **`/observe`** → `sdlc/observation/` - findings; a confirmed problem becomes a new intent via `/brainstorm`, closing the loop
 
 For repo-local discovery, `.claude/skills`, `.opencode/skills`, and `.pi/skills` are symlinks to the canonical `skills/` directory. Keep changes in `skills/`; do not duplicate them into the harness directories.
+
+`sdlc-artifacts` contains the shared artifact contract and optional validation tools. Copy it alongside any phase skills that use it. To check a document, run `sh "<sdlc-artifacts skill directory>/validate.sh" <type> <path>`. Validation needs a POSIX shell and `awk`; decision receipts also need Git.
 
 Discovery is automatic: any `skills/<name>/SKILL.md` (or up to two category levels deep) is a skill. `metadata.internal: true` in the frontmatter hides a skill from normal discovery.

@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/sh
 #
 # install.sh — install the ai-native-sdlc commands and skills into your
 # agent harness(es).
@@ -26,21 +26,29 @@
 # this script is the offline, self-contained path that also installs the
 # commands (which the skills CLI does not manage).
 
-set -euo pipefail
+set -eu
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(CDPATH='' cd -P "$(dirname "$0")" && pwd -P)"
 COMMANDS_SRC="$REPO_DIR/commands"
 SKILLS_SRC="$REPO_DIR/skills"
 
 DRY_RUN=0
 WANT_ALL=1
-declare -a TARGETS=()
+WANT_CLAUDE=0
+WANT_OPENCODE=0
+WANT_PI=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run)   DRY_RUN=1 ;;
     --target)    WANT_ALL=0; [ $# -ge 2 ] || { echo "error: --target needs a name" >&2; exit 2; }
-                 TARGETS+=("$2"); shift ;;
+                 case "$2" in
+                   claude) WANT_CLAUDE=1 ;;
+                   opencode) WANT_OPENCODE=1 ;;
+                   pi) WANT_PI=1 ;;
+                   *) echo "error: unknown target '$2' (see --help)" >&2; exit 2 ;;
+                 esac
+                 shift ;;
     -h|--help)
       sed -n '3,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "error: unknown argument '$1' (see --help)" >&2; exit 2 ;;
@@ -48,40 +56,21 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-# name -> command dir -> skill dir
-declare -A CMD_DIR=(
-  [claude]="$HOME/.claude/commands"
-  [opencode]="$HOME/.config/opencode/commands"
-  [pi]="$HOME/.pi/agent/prompts"
-)
-declare -A SKL_DIR=(
-  [claude]="$HOME/.claude/skills"
-  [opencode]="$HOME/.config/opencode/skills"
-  [pi]="$HOME/.pi/agent/skills"
-)
-
 # Decide which harnesses to install into.
-declare -a TO_INSTALL=()
 if [ "$WANT_ALL" -eq 1 ]; then
-  for name in claude opencode pi; do
-    base="$(dirname "${CMD_DIR[$name]}")"
-    if [ -d "$base" ]; then TO_INSTALL+=("$name"); fi
-  done
-else
-  for name in "${TARGETS[@]}"; do
-    case "$name" in claude|opencode|pi) ;; *) echo "error: unknown target '$name'" >&2; exit 2 ;; esac
-    TO_INSTALL+=("$name")
-  done
+  if [ -d "$HOME/.claude" ]; then WANT_CLAUDE=1; fi
+  if [ -d "$HOME/.config/opencode" ]; then WANT_OPENCODE=1; fi
+  if [ -d "$HOME/.pi/agent" ]; then WANT_PI=1; fi
 fi
 
-if [ "${#TO_INSTALL[@]}" -eq 0 ]; then
-  echo "No harnesses found (looked for ~/.claude, ~/.config/opencode, ~/.pi)." >&2
+if [ "$WANT_CLAUDE" -eq 0 ] && [ "$WANT_OPENCODE" -eq 0 ] && [ "$WANT_PI" -eq 0 ]; then
+  echo "No harnesses found (looked for ~/.claude, ~/.config/opencode, ~/.pi/agent)." >&2
   echo "Use --target <name> to install into a specific harness." >&2
   exit 1
 fi
 
 run() {  # run <desc> <cmd...>
-  local desc="$1"; shift
+  desc="$1"; shift
   if [ "$DRY_RUN" -eq 1 ]; then
     printf '  [dry-run] %s\n' "$desc"
   else
@@ -89,12 +78,17 @@ run() {  # run <desc> <cmd...>
   fi
 }
 
-for name in "${TO_INSTALL[@]}"; do
-  cmd_dest="${CMD_DIR[$name]}"
-  skl_dest="${SKL_DIR[$name]}"
+for name in claude opencode pi; do
+  case "$name" in
+    claude) [ "$WANT_CLAUDE" -eq 1 ] || continue; cmd_dest="$HOME/.claude/commands"; skl_dest="$HOME/.claude/skills" ;;
+    opencode) [ "$WANT_OPENCODE" -eq 1 ] || continue; cmd_dest="$HOME/.config/opencode/commands"; skl_dest="$HOME/.config/opencode/skills" ;;
+    pi) [ "$WANT_PI" -eq 1 ] || continue; cmd_dest="$HOME/.pi/agent/prompts"; skl_dest="$HOME/.pi/agent/skills" ;;
+  esac
   echo "==> $name"
   echo "    commands -> $cmd_dest"
   echo "    skills   -> $skl_dest"
+
+  run "create destination directories" mkdir -p "$cmd_dest" "$skl_dest"
 
   # Commands: copy every commands/*.md into the harness command dir.
   for f in "$COMMANDS_SRC"/*.md; do

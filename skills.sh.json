@@ -21,6 +21,7 @@
       "title": "Supporting skills",
       "description": "Skills the phases use: TDD discipline, worktrees, the ponytail engine, and the adversarial review panel.",
       "skills": [
+        "sdlc-artifacts",
         "sdlc-tdd",
         "sdlc-worktree",
         "sdlc-senior-engineer",
