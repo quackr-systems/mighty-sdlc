@@ -170,14 +170,25 @@ Collect all lens reports. Apply the following, in order:
    an addition, the other demands removal), apply the arbiter protocol from
    `common-rules.md`: simplicity and minimalism govern by default; security
    and Critical findings are never arbitrated away.
-3. **Restraint lens.** Apply `sdlc-senior-engineer`'s disposition rules to every
-   surviving finding (see that skill's `references/disposition.md`): honor the
-   never-simplify set, classify the rest as real defect (keep) or gold-plating
-   (decline with reason). Critical findings are never declinable.
+3. **Restraint and fix-side bar.** Apply `sdlc-senior-engineer`'s disposition
+   rules to every surviving finding. Honor the never-simplify set, classify the
+   rest as a real defect or gold-plating, then classify its safe remediation:
+   - prefer deletion, simplification, tightening, or clarification before any
+     added behavior; only when reduction cannot fix a traced failure does an
+     in-scope behavior correction stay a normal finding;
+   - an untraced or covered non-Critical finding is declined with a reason;
+   - apply the canonical escalation boundary from
+     `sdlc-senior-engineer/references/disposition.md`; keep the finding in its
+     severity section with `[Escalate]` and roll it into `## Escalations` with
+     the change and human ruling needed;
+   - an unclear or untraced Critical finding is also escalated, never declined.
 4. **Assign severity.** Re-check each finding's severity against the
    calibration in `common-rules.md`. A finding that spans lenses is rated by
    its highest-severity contributor.
-5. **Format the report** per the output format in `common-rules.md`.
+5. **Format the report** per the output format in `common-rules.md`. A one-pass
+   run emits escalations and stops; it does not wait or edit. Loop mode consumes
+   the escalations, pauses for a ruling, records it, and resumes only after the
+   human responds.
 
 ## Report preamble
 

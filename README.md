@@ -40,7 +40,12 @@ package.json                   # metadata; declare `skills` here for npm-package
 skills-lock.json               # created by the CLI when skills are installed from this repo
 ```
 
-The commands form the pipeline. Each dispatches to its phase skill and ends by committing the phase's artifact, which triggers the next phase:
+The commands form the pipeline; they are the orchestrators that explicitly
+sequence phases. Each phase skill is independently invokeable and ends at its
+own output. A skill never invokes the next phase automatically. The main session owns all git operations: it gathers any human
+approval, stages the exact approved artifact bytes, and commits them. Delegated
+phase skills, reviewers, and workers may read or write files, but never stage or
+commit. A committed, approved artifact triggers the next phase:
 
 - **`/brainstorm`** → `sdlc/intent/` - the idea, grounded and written down
 - **`/design`** → `sdlc/prd/` - the product layer: what and why
@@ -49,5 +54,9 @@ The commands form the pipeline. Each dispatches to its phase skill and ends by c
 - **`/verify`** → `sdlc/verify/` - the verdict: ready to merge or not
 - **`/deploy`** → merged PR - shipped to the base branch
 - **`/observe`** → `sdlc/observation/` - findings; a confirmed problem becomes a new intent via `/brainstorm`, closing the loop
+
+For repo-local discovery, `.claude/skills`, `.opencode/skills`, and
+`.pi/skills` are symlinks to the canonical `skills/` directory. Keep changes in
+`skills/`; do not duplicate them into the harness directories.
 
 Discovery is automatic: any `skills/<name>/SKILL.md` (or up to two category levels deep) is a skill. `metadata.internal: true` in the frontmatter hides a skill from normal discovery.

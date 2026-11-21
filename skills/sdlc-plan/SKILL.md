@@ -16,7 +16,6 @@ metadata:
 ## Overview
 
 Decompose an approved spec into bite-sized TDD tasks. DRY. YAGNI. TDD.
-Frequent commits.
 
 The reader is `sdlc-implement`: an agent working one task at a time, **with the
 repo checked out**, able to open any file at any revision. Write for that
@@ -41,8 +40,18 @@ below.
 **A plan longer than the code it produces is a defect.** Length comes from
 repeated code and restated rationale, never from more decisions.
 
-**Announce at start:** "I'm using the sdlc-plan skill to create the
-implementation plan."
+**Entry Gate (run before reading or planning any task).** Verify the named spec
+exists in the committed revision, has no uncommitted modifications against
+`HEAD`, and was committed through the main session's human-approval boundary
+after `sdlc-review`. The main-session commit is the cross-session approval record.
+Do not infer approval from an `APPROVED` review verdict or file status alone. Do not accept a
+working-tree-only or edited-after-commit spec. Verify it has no load-bearing Open
+Question and every Decision Record item is approved, delegated by the human, or
+a deferred uncertainty the human explicitly accepted with an owner and
+consequence. Stop on any rejected or unresolved item.
+
+**Announce at start:** "I'm using the sdlc-plan skill only after verifying the
+spec is reviewed, human-approved, and committed."
 
 **Save plans to:** `sdlc/plan/YYYY-MM-DD-<slug>.md`
 - (User preferences for plan location override this default.)
@@ -83,10 +92,11 @@ neighbor. Each task ends with an independently testable deliverable.
 **Each step is one action (2-5 minutes):**
 - "Write the failing test" - step
 - "Run it to make sure it fails" - step
-- "Commit the failing test" - step
 - "Implement the minimal code to make the test pass" - step
 - "Run the tests and make sure they pass" - step
-- "Commit the implementation" - step
+- "Return the task change and test evidence" - implementer step
+- **Controller:** "Main session reviews and commits the task" - the delegated
+  implementer does not execute or check this item
 
 ## Plan Document Header
 
@@ -95,10 +105,13 @@ neighbor. Each task ends with an independently testable deliverable.
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use sdlc-implement to implement
-> this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** This plan is executable only after the main session
+> runs review, the human approves, and the main session commits it. Steps use checkbox (`- [ ]`) syntax for
+> tracking; this file does not invoke the implementer skill.
 
 **Ticket:** <path to the sdlc/ticket/ file that grounds this run>
+
+**Spec:** <path to the reviewed, human-approved, committed spec>
 
 **Goal:** [One sentence describing what this builds - the approach, not a
 re-telling of the problem, whose home is the ticket and the spec. Keep the
@@ -108,13 +121,17 @@ as a cross-reference for a reviewer who can open both.]
 
 **Architecture:** [2-3 sentences about approach]
 
-**Tech Stack:** [Key technologies/libraries]
+**Tech Stack:** [Key technologies/libraries. Every non-trivial entry must trace
+to an approved or human-delegated spec Decision Record item, an existing
+repository standard, or a binding repository constraint.]
 
 ## Global Constraints
 
 [The spec's project-wide requirements - version floors, dependency limits,
-naming/copy/platform rules - one line each, with exact values. Every task's
-requirements include the applicable lines from this section.]
+naming/copy/platform rules - one line each, with exact values. Also record any
+human-accepted deferred uncertainty, its owner, consequence, and the task that
+carries it. Every task's requirements include the applicable lines from this
+section.]
 
 ---
 ```
@@ -159,31 +176,23 @@ def test_specific_behavior():
 Run: `pytest tests/path/test.py::test_name -v`
 Expected: FAIL with "function not defined"
 
-- [ ] **Step 3: Commit the failing test**
-
-```bash
-git add tests/path/test.py
-git commit -m "test: add failing test for specific behavior"
-```
-
-- [ ] **Step 4: Write minimal implementation**
+- [ ] **Step 3: Write minimal implementation**
 
 ```python
 def function(input):
     return expected
 ```
 
-- [ ] **Step 5: Run test to verify it passes**
+- [ ] **Step 4: Run test to verify it passes**
 
 Run: `pytest tests/path/test.py::test_name -v`
 Expected: PASS
 
-- [ ] **Step 6: Commit the implementation**
+- [ ] **Step 5: Return the task change and test evidence to the main session**
 
-```bash
-git add src/path/file.py
-git commit -m "feat: add specific feature"
-```
+**Controller after worker completion:** The delegated worker does not stage or
+commit. The main session verifies the red/green evidence, checks for a design or
+scope escalation, creates the task commit, and records the SHA.
 ````
 
 ## No Placeholders
@@ -216,15 +225,19 @@ and the copy goes stale the moment review changes the first.
 - Each fact stated once, everything else a pointer to it
 - Exact file paths always
 - Exact commands with expected output
-- DRY, YAGNI, TDD, frequent commits
+- DRY, YAGNI, TDD
 
 ## Self-Review
 
 After writing the complete plan, look at the spec with fresh eyes and check the
 plan against it. This is a checklist you run yourself.
 
-**1. Spec coverage:** Skim each spec requirement. Can you point to a task
-implementing it? List gaps.
+**1. Spec coverage:** Skim each spec requirement and Decision Record ruling. Can
+you point to a task implementing it without replacing the approved choice? List
+gaps. Any new technology or major design detail not covered by the spec is a
+handoff failure. Stop and report the missing approved decision to the main
+session; only the main session or an explicitly invoked orchestrator may reopen
+`sdlc-spec`.
 
 **2. Placeholder scan:** Search for the red flags in "No Placeholders" above.
 Fix them.
@@ -250,13 +263,11 @@ on. If you find a spec requirement with no task, add the task.
 
 ## Execution Handoff
 
-After saving the plan:
+Report the plan path. The main session runs `sdlc-review`, gathers human approval,
+stages, and commits the exact plan bytes. This skill invokes no next skill. A
+separate command or explicitly invoked orchestrator may start `sdlc-implement`
+after that committed approval.
 
-> "Plan complete and saved to `sdlc/plan/<filename>.md`. Ready to execute?"
-
-**Commit ownership:** the artifact is the caller's to commit. Write the file;
-do not run `git commit`.
-
-- **REQUIRED SUB-SKILL:** Use `sdlc-implement`
-- Fresh implementer unit per task + two-stage review, with a durable on-disk
-  progress ledger for resume/handoff
+**Commit ownership:** the main session owns all git staging and commits. This
+skill and any delegated worker may write the plan, but must not stage or commit
+it.

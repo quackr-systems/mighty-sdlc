@@ -3,5 +3,9 @@ dist/
 .env*.local
 .DS_Store
 .agents/
-.pi/
-.claude/
+.claude/*
+!.claude/skills
+.opencode/*
+!.opencode/skills
+.pi/*
+!.pi/skills

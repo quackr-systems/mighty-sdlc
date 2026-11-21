@@ -60,25 +60,35 @@ sentences for a truly simple change), but you MUST present it and get approval.
 
 ## Checklist
 
-1. **Explore project context** - check files, docs, recent commits; read the
-   ticket
+1. **Verify entry gate** - the named ticket must be committed, clean against
+   `HEAD`, and committed through the main session's human-approval boundary;
+   stop rather than spec from a draft or rejected input. Approval is evidenced by
+   that commit, not by the current conversation alone. Then check files,
+   docs, recent commits, and read the ticket
 2. **Scope check** - see Reviewable-unit check below
 3. **Ask clarifying questions** - batched when related, single for the
    decision-changing ones, on the approach and its constraints
 4. **Propose 2-3 approaches** - with trade-offs and your recommendation
-5. **Present design** - in sections scaled to their complexity, get user
-   approval after each section
-6. **Write the spec** - save to `sdlc/spec/YYYY-MM-DD-<slug>.md` using
+5. **Run the Decision Gate** - get explicit human rulings on consequential
+   architecture, technology, security, data, integration, and operational
+   choices; see Decision Gate below
+6. **Present design** - in sections scaled to its complexity, get user approval
+7. **Write the spec** - save to `sdlc/spec/YYYY-MM-DD-<slug>.md` using
    the Spec Document Template below
-7. **Spec self-review** - the inline check below
-8. **User reviews the written spec** - ask before proceeding
-9. **Hand off to `sdlc-plan`** - the ONLY next step
+8. **Spec self-review** - the inline check below
+9. **User reviews the written spec** - ask before proceeding
+10. **Return the spec to the main session** - it owns review, human approval,
+    staging, and commit before planning starts
 
-Two steps loop rather than advance: step 5 repeats until the user approves the
-design, and step 8 sends you back to step 6 on requested changes.
+Two steps loop rather than advance: steps 5-6 repeat until the human rules on
+the decision-gate items and approves the design. At step 9, wording-only or
+in-scope clarification returns to step 7; any requested change to architecture,
+technology, security, data, integrations, or operational guarantees returns to
+step 5 and reruns the Decision Gate.
 
-**The terminal state is invoking `sdlc-plan`.** Do not invoke any other
-implementation skill.
+**The terminal state is a written spec waiting for the main session's review,
+approval, and commit.** Do not invoke the planner or any other implementation
+skill.
 
 ## The Process
 
@@ -139,12 +149,58 @@ then spec the first unit; each unit gets its own spec, plan, implementation
 cycle and its own PR. Do not force a multi-PR scope into one spec, and do not
 decompose a change that fits one review.
 
+## Decision Gate
+
+Before the written spec can advance, identify the choices that materially shape
+this change and get an explicit human ruling on each. The gate covers:
+
+- **Architecture:** component boundaries, ownership, data flow, and the shape of
+  major interfaces
+- **Technology:** a new framework, service, library, runtime, or dependency, and
+  choices that replace an established project technology
+- **Security:** authentication, authorization, trust boundaries, secret handling,
+  sensitive-data exposure, and security-relevant failure behavior
+- **Data model:** new or changed storage, schemas, lifecycle rules, consistency
+  guarantees, retention, and migration behavior
+- **Integrations:** external services, public APIs, event contracts, and
+  cross-component contracts
+- **Operational guarantees:** availability, performance, rollback, observability,
+  recovery, ordering, deployment, and irreversible runtime behavior
+
+For each decision that is not already fixed by the ticket or an existing
+repository constraint:
+
+1. Gather enough project and policy context to state the real options. Read the
+   code and existing configuration before asking what the repository can
+   already answer.
+2. Present 2-3 viable options when they exist. For each, state the main benefit,
+   cost, risk, reversibility, and consequence for the ticket's success criteria.
+3. Recommend one option and explain why, but do not select for the human.
+4. Ask the human to `approve` an option, `reject` it, `defer` it while
+   explicitly accepting the uncertainty and naming an owner/consequence, or
+   explicitly `delegate` the choice. Wait for the response. Silence is not
+   approval.
+5. Record the ruling in the spec's Decision Record, including the source of the
+   constraint and the human's exact decision.
+
+Do not turn every small implementation detail into a question. The agent may
+choose private, reversible details that fit established project patterns and do
+not change approved behavior, scope, cost, security, or major interfaces. State
+those choices briefly as agent-selected with repository evidence.
+
+If the agent cannot decide whether a choice is consequential, gather more
+context. If it still cannot determine with confidence, classify the choice as a
+decision-gate item and ask the human. A load-bearing unresolved item blocks the
+spec: it stays in Open Questions and planning does not start until the human
+rules or explicitly accepts the uncertainty.
+
 **Presenting the design:**
 
 - Once you understand what you're building, present the design
 - Scale each section to its complexity: a few sentences if straightforward,
   up to 200-300 words if nuanced
-- Ask after each section whether it looks right so far
+- Present the Decision Record and ask for one overall approval after its
+  individual rulings are resolved
 - Cover: architecture, components, data flow, error handling, testing strategy
 
 **Design for isolation:**
@@ -164,8 +220,10 @@ Write the validated design to `sdlc/spec/YYYY-MM-DD-<slug>.md` using
 the **Spec Document Template** below. (User preferences for spec location
 override this default.)
 
-**Commit ownership:** the artifact is the caller's to commit. Write the file;
-do not run `git commit`.
+**Commit ownership:** the main session owns all git staging and commits. The
+spec-writing skill and any delegated worker may write the file, but they must not
+stage or commit it. Before committing, the main session gathers any required
+human approval and confirms the exact artifact bytes being approved.
 
 ### Spec Document Template
 
@@ -206,6 +264,20 @@ As a [role], I want [capability], so that [benefit].
 
 Components, how they fit, and data flow. Point at existing code with
 `<repo>@<sha> <path>:<line>`; do not reproduce it.
+
+## Decision Record *(mandatory)*
+
+For every consequential choice, record the decision name, options considered,
+selected option, authority/source, main trade-off, reversibility, and human
+ruling. If no consequential choice is open, write "No open decision-gate
+items; existing repository patterns and ticket constraints govern."
+
+- **D-001 - [decision area]:** [selected option]
+  - Options: [A], [B], [C]
+  - Authority/source: [ticket, policy, existing repository pattern, or human]
+  - Trade-off and reversibility: [why this option; what would make it hard to change]
+  - Human ruling: [approved option, rejected, delegated, or deferred with owner
+    and explicit human acceptance of the uncertainty]
 
 ## Requirements *(mandatory)*
 
@@ -270,8 +342,9 @@ After writing the spec, look at it with fresh eyes:
    unresolved question stays as an explicit `[NEEDS CLARIFICATION: ...]`
    marker, surfaced in Open Questions - never a silent guess.
 2. **Template completeness:** Are all mandatory sections present (Why/Context,
-   Approach, User Scenarios & Testing, Architecture, Requirements, Non-Goals,
-   Success Criteria)? Does every FR have an `FR-NNN` id and every success
+   Approach, User Scenarios & Testing, Architecture, Decision Record,
+   Requirements, Non-Goals, Success Criteria)? Does every consequential choice
+   have a ruling, and does every FR have an `FR-NNN` id and every success
    criterion an `SC-NNN` id?
 3. **Internal consistency:** Do any sections contradict each other? Do the
    requirements cover every user story's acceptance scenarios?
@@ -296,15 +369,22 @@ Fix any issues inline. No need to re-review - just fix and move on.
 
 ## User Review Gate
 
-After the self-review passes, ask the user to review the written spec:
+After the self-review passes, verify every consequential choice has a settled
+Decision Record ruling and no load-bearing Open Question remains. A rejected
+choice, or a deferred choice without explicit human acceptance, blocks handoff.
+Then ask the user to review the written spec:
 
 > "Spec written to `<path>`. Please review it before we write the
 > implementation plan."
 
-Wait for the response. On requested changes, make them and re-run the
-self-review. Only proceed once the user approves.
+Wait for the response. On a requested change, first decide whether it changes a
+Decision Gate item. Consequential changes rerun step 5 and record a new human
+ruling. Wording-only or in-scope clarification is edited inline. Then rerun the
+self-review and obtain fresh approval before handoff.
 
 ## Handoff
 
-Invoke `sdlc-plan` to create the detailed implementation plan. Do not invoke
-any other skill.
+Report the spec path. The main session runs `sdlc-review`, gathers human
+approval, stages, and commits the exact spec bytes. This skill invokes no next
+skill. A separate command or explicitly invoked orchestrator may sequence
+`sdlc-plan` after that committed approval.

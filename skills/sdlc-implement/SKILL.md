@@ -43,16 +43,21 @@ quality bars.
 ledger and the results carry the record.
 
 **Continuous execution:** do not pause to check in between tasks. Execute all
-tasks from the plan without stopping. The only reasons to stop are: BLOCKED
-status you cannot resolve, ambiguity that genuinely prevents progress, or all
-tasks complete. "Should I continue?" prompts waste time - the human asked you
-to execute the plan, so execute it.
+tasks from the plan without stopping. Stop only for an unresolvable BLOCKED
+status, ambiguity that prevents progress, a design/scope/policy escalation
+awaiting a human ruling, or completion of all tasks. "Should I continue?"
+prompts waste time; pause only when the plan's authority is insufficient.
 
-## When to Use
+## Entry Gate / When to Use
 
-Use when you have an approved implementation plan whose tasks are mostly
-independent. If the plan doesn't exist yet, stop and run `sdlc-plan` first. If
-the spec isn't approved, stop and run `sdlc-spec` first.
+Before execution, verify the named plan and its referenced spec exist in the
+committed revision, have no uncommitted modifications against `HEAD`, and have
+a main-session commit made through the human-approval boundary after
+`sdlc-review`. That commit is the durable cross-session approval record. Stop on
+a missing, dirty, stale, or unapproved artifact. Report
+what is missing; this skill does not invoke `sdlc-plan` or `sdlc-spec` to repair
+its own input. Use execution only for an approved plan whose tasks are mostly
+independent.
 
 ## The Process
 
@@ -60,21 +65,30 @@ Per task, in order:
 
 1. Record the base commit in the ledger (before dispatching)
 2. Dispatch an implementer unit for the task (in fallback mode: do it in
-   session)
+   session). Delegated implementers never commit.
 3. Answer its questions with context; re-dispatch if it comes back
    NEEDS_CONTEXT
-4. When it reports DONE (with commit SHAs and a test summary), record the SHAs
-   in the ledger
+4. When it reports DONE (with changes and a test summary), the main session
+   reviews and commits the task change, then records the resulting SHAs in the
+   ledger
 5. Dispatch a task reviewer over exactly the task's commits (base to last SHA,
    never `HEAD~1`, which silently drops multi-commit tasks)
 6. If the reviewer returns Critical/Important findings: judge each (see
-   Constructing Reviewer Prompts), dispatch a fix unit, re-run the covering
-   tests, re-review
-7. Mark the task done in the ledger; on to the next task
+   Constructing Reviewer Prompts). If a safe fix crosses the design/scope boundary,
+   record `awaiting-human` and do not dispatch a fix. Otherwise dispatch a fix
+   unit, re-run the covering tests, have the main session review and commit the
+   returned fix, append the new SHA to the ledger, then re-review the full range
+7. Continue to the next task only when the review state is `passed` and the task
+   has no open human ruling or unresolved implementer BLOCKED status. A BLOCKED
+   task remains `in-progress` until the main session records the resolution;
+   otherwise leave it `awaiting-human` or `in-progress`. Never mark an escalated
+   task done.
 
-When no tasks remain: dispatch the final whole-branch review over the range
-from the branch's base (e.g. `git merge-base main HEAD`) to `HEAD`, then hand
-the finished branch to the PR/merge step.
+When no tasks remain, create the ledger's `final-review` record, then dispatch
+the whole-branch review over the range from the branch's base (for example,
+`git merge-base main HEAD`) to `HEAD`. Record review state, findings, rulings,
+and any fix SHAs there until it is `done` and passed. Only then hand the finished
+branch to the separate verify/PR/merge workflow.
 
 ## Pre-Flight Plan Review
 
@@ -120,9 +134,11 @@ its default intensity.
 
 Implementer units report one of four statuses:
 
-**DONE:** the report is the unit's final message - status, the commit SHAs it
-produced, a one-line test summary, and any concerns. Record the SHAs in the
-ledger, then dispatch the task reviewer over exactly the task's commits.
+**DONE:** the delegated unit returns status, the exact changes and tests, a
+one-line test summary, and any concerns. It does not stage or commit. The main
+session reviews the returned change, checks it against the approved plan, stages it,
+and creates the task commit before recording its SHA in the ledger and
+dispatching the task reviewer over exactly that commit range.
 
 **DONE_WITH_CONCERNS:** the work is done but the unit flagged doubts. If the
 concerns are about correctness or scope, address them before review. If they're
@@ -161,7 +177,7 @@ implementer and re-review.
   section: exact values, exact formats, stated relationships between
   components.
 - Give the reviewer the exact scope: the task's commits. Diff the range from
-  the recorded base to the last SHA the implementer produced - never `HEAD~1`.
+  the recorded base to the last SHA the main session recorded - never `HEAD~1`.
 - A dispatch prompt describes one task, not the session's history. Do not paste
   accumulated prior-task summaries into later dispatches. A fresh unit needs
   its task, the interfaces it touches, and the global constraints. Nothing
@@ -199,13 +215,21 @@ files under VCS/protected paths:
   know; (4) your resolution of any ambiguity you noticed. Exact values live in
   the plan, not pasted into the dispatch.
 - **Report:** the implementer **returns its full report as its final message** -
-  status, commit SHAs, a one-line test summary, and concerns. It does not write
-  the report to a file on disk.
+  status, the exact changes and test results, a one-line test summary, and
+  concerns. It does not return commit SHAs because it does not commit, and it
+  does not write the report to a file on disk. The main session creates the
+  commit and records the SHA in the ledger.
 - **Reviewer inputs:** the task reviewer gets the plan path + task number, the
-  implementer's returned report, the diff over the task's recorded commits, and
-  the global constraints that bind the task.
-- Fix units likewise return their fix report (with test results) as their final
-  message; the re-review consumes that returned text.
+  implementer's returned report, the diff over the task's recorded commits, the
+  global constraints, and any ledger rulings or declines for that task. A fresh
+  reviewer treats those rulings as settled decisions, not instructions to skip
+  real regressions.
+- Fix units return their changes and test results as their final message. The
+  main session reviews and commits that output, records the SHA, and only then
+  starts the re-review over the full recorded commit range. If a human ruling
+  settles a finding without an edit, record the ruling and set `review: passed`
+  when no other findings remain; otherwise keep `review: findings` and continue
+  the remaining disposition work.
 
 ## Progress ledger
 
@@ -219,28 +243,46 @@ sequences, the single most expensive failure.
   plan, deterministically named so a resuming executor finds it by re-deriving
   the same name. Reject any plan basename containing `/` or `..`.
 - **Create on first use.** Ensure `sdlc/state/` exists. If a same-named ledger
-  already exists, treat it as a **resume** (read current task statuses), never
-  silently overwrite. Tasks marked complete are DONE - do not re-dispatch them;
-  resume at the first task not marked complete. After compaction, trust the
-  ledger and `git log` over your own recollection.
+  already exists, treat it as a **resume**. Never silently overwrite it. A task
+  marked `done` is complete. For `awaiting-human`, surface the open question and
+  do not act until a ruling exists. A post-commit ruling continues at the review
+  gate. A pre-commit ruling may direct a new implementer dispatch, discard, or a
+  first task commit; record which path the human chose. Then set the applicable
+  review state or mark done if a no-edit ruling leaves `review: passed`. For
+  `in-progress`, first inspect `git status` and the returned task changes for
+  uncommitted work. Never continue a review or dispatch another fix over an
+  unexplained dirty tree. If clean and work is committed, use the recorded review
+  state: pending or findings continues at the review gate; passed may mark the
+  task done. If dirty, commit, discard, or re-dispatch only after resolving the
+  extra changes. After compaction, trust the ledger and `git log` over your own
+  recollection.
 - **Self-ignoring by default.** Ensure `sdlc/state/.gitignore` exists containing
   a single line `*`, so the ledger does not interleave with task commits and
   does not appear in diffs/PRs.
-- **Per task, record:** status (`pending` / `in-progress` / `done`), the base
-  commit recorded before dispatching the implementer, and the commit SHAs the
-  task produced. Append each SHA + subject under the current task **immediately
-  after that commit is made** - never derive commits from `HEAD~1` or an
-  after-the-fact range.
+- **Per task, record:** status (`pending` / `in-progress` / `awaiting-human` /
+  `done`), the base commit recorded before dispatching the implementer, and the
+  commit SHAs recorded by the main session. Add one `final-review` record with the
+  same status and `review` fields, plus any final-review fix SHAs, uncommitted
+  location, open question, and human ruling. The run is not handed off while
+  `final-review` is not `done` with `review: passed`. Use `awaiting-human` only for a real
+  design, scope, policy, or approval question; record the question, any
+  uncommitted change location, and the human ruling when it arrives. Use
+  `in-progress` for active delegated, commit, or review work. Also record one
+  compact review state after commit: `review: pending | findings | passed`. Append
+  each SHA + subject under the current task **immediately after the main session
+  makes the commit** - never derive commits from `HEAD~1` or an after-the-fact
+  range.
 - **Durability / resume.** The on-disk file alone lets a fresh executor in the
   same worktree resume after a crash, context blowout, or walk-away. `git
   clean -fdx` will destroy it (it's git-ignored); if that happens, recover from
   `git log`.
 - **Cross-machine handoff** is the only case that puts the ledger in git, and it
   is deliberate: `git add -f sdlc/state/<plan-name>.md && git commit && git
-  push`. The ledger holds SHAs, statuses, and subjects only, never secrets.
+  push`. The ledger holds SHAs, statuses, subjects, open questions, rulings,
+  uncommitted locations, and review dispositions - never secrets.
 - **Reviewing a task** diffs it over its explicit recorded commits (the range
   from the recorded base to the last SHA), so a multi-commit task is reviewed as
-  the specific set of commits it produced. A recorded SHA is the immutable
+  the specific set of commits recorded for it. A recorded SHA is the immutable
   identity of the reviewed commit; if a later rebase/amend rewrites it, treat
   the unreachable SHA as a signal to re-resolve that task's commits rather than
   reviewing an empty diff.
