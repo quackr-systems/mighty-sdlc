@@ -15,5 +15,6 @@ One ticket, one branch, one PR. Run these in order:
 3. `sdlc-implement` - execute the approved plan task-by-task in a
    `sdlc-worktree` worktree, TDD with a review gate per task.
 
-Nothing is coded until both the spec and the plan are approved. Hand the
-finished branch to `/verify`.
+The main session gathers human approval, stages, and commits the spec and plan
+before the next step uses them. Nothing is coded until both are approved and
+committed. Hand the finished branch to `/verify`.

@@ -2,8 +2,9 @@
 name: sdlc-brainstorm
 description: >
   Use when an idea, problem, or observation has no intent yet. Explores,
-  hardens, and captures it as a committed intent.md for the design phase.
-  Triggers: "brainstorm", "I have an idea", "write down this idea".
+  hardens, and writes an intent.md for main-session approval and commit before
+  the design phase. Triggers: "brainstorm", "I have an idea", "write down this
+  idea".
 argument-hint: "[diverge|harden|codify]"
 metadata:
   credits:
@@ -21,7 +22,9 @@ sdlc-brainstorm turns an unformed idea into a durable intent artifact at
 conversation and the design phase has something concrete to act on. One
 skill, three modes - diverge, harden, codify - selected by the idea's state,
 not by a separate invocation. It is conversational only: it asks, records,
-and hands off; it never designs, plans, or builds.
+and hands off; it never designs, plans, or builds. The main session owns any
+human approval, staging, and commit for the artifact. The skill and any
+delegated worker only write it.
 
 The WHAT/HOW boundary applies in every mode: capture what is wanted, why,
 and under which constraints - never how to build it. How is the design
@@ -164,7 +167,9 @@ can answer.
 
 ## Hand-off
 
-Close the session by naming the artifact path and the boundary: the idea
-is captured, design starts at `/design` against this file. A
-`draft` intent with a passing intent floor is the trigger for the
-design phase; `rejected` is terminal.
+Close the session by naming the artifact path and the boundary. The main session
+then gathers human approval and commits the exact intent bytes. A committed
+intent with a passing intent floor and human approval is the trigger for
+`/design`; `rejected` is terminal. Keep `draft` as the artifact's creation state;
+approval is evidenced by the human decision and commit, not by inventing a new
+artifact status.

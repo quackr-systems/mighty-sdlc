@@ -25,8 +25,9 @@ human-present gate, like `sdlc-review`.
 
 ## Entry condition
 
-An approved implementation: `sdlc-implement` has finished (or its review gate
-is satisfied), the branch is built, and the change is present as a diff against
+An approved implementation: `sdlc-implement` has a `final-review` ledger
+record that is `done` with `review: passed`, the branch is built, and the change
+is present as a diff against
 its base. Inputs: the branch (or PR), the ticket (the UAT case suite), and the
 criteria home (the plan or spec). Without the ticket there is no UAT suite to
 execute - say so and verify on test-suite + review only, noting the gap.

@@ -13,13 +13,17 @@ Produces exactly one output: one PRD per invocation at
 brainstorm phase. The PRD is the **product layer** - WHAT to build and WHY,
 with measurable success metrics. It is NOT an implementation spec: no
 architecture, no file paths, no tech stack, no task breakdown. Those live in the
-build phase. This skill stages nothing and commits nothing; writing the file
-ends its responsibility.
+build phase. This skill writes only. The main session gathers human approval,
+stages the exact approved artifact bytes, and owns the commit; delegated phase
+skills and workers never commit.
 
 ## Inputs and boundary
 
-- **Input:** the accepted `sdlc/intent/YYYY-MM-DD-<slug>.md` named in the
-  invocation. Read it first. If none is named, ask which intent.
+- **Input:** the `sdlc/intent/YYYY-MM-DD-<slug>.md` named in the invocation.
+  Verify it exists in the committed revision, is clean against `HEAD`, is not
+  `status: rejected`, and was committed through the main session's
+  human-approval boundary. That commit is the cross-session approval record.
+  Stop on any failure; do not infer approval from `draft`.
 - **Boundary:** the PRD stays at the product layer. Engineering decisions
   belong to the build phase, decomposition to `/refine`. Keep the PRD to WHAT
   and WHY with measurable success.
@@ -119,5 +123,6 @@ Fix any issues inline. No need to re-review - just fix and move on.
 
 ## Hand-off
 
-Close by naming the PRD path and its state. A committed, approved `prd.md` is
-the trigger for `/refine`, which breaks it into tickets.
+Close by naming the PRD path and its state. The main session owns human
+approval, staging, and the commit. A committed, approved PRD is the trigger for
+`/refine`, which breaks it into tickets.
