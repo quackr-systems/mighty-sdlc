@@ -72,7 +72,7 @@ Executed verdicts stand even if a channel degrades mid-suite; remaining unbindab
 
 Combine the three signals into a recommendation. Recommend **READY TO MERGE** only when all hold:
 
-- Test suite: all relevant gates pass.
+- Test suite: all relevant gates pass; an unrun suite does not satisfy this condition.
 - Review: `sdlc-review` returned APPROVED.
 - UAT: every case is PASS - zero FAIL, zero STALE, zero BLOCKED.
 - Verification identity: the results can be associated with the change being assessed; an unknown verified head or relevant uncommitted changes leave that association unproven.
