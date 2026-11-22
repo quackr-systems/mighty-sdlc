@@ -74,7 +74,7 @@ Combine the three signals into a recommendation. Recommend **READY TO MERGE** on
 
 - Test suite: all relevant gates pass; an unrun suite does not satisfy this condition.
 - Review: `sdlc-review` returned APPROVED.
-- UAT: every case is PASS - zero FAIL, zero STALE, zero BLOCKED.
+- UAT: every case is PASS - zero FAIL, zero STALE, zero BLOCKED; an unrun suite does not satisfy this condition.
 - Verification identity: the results can be associated with the change being assessed; an unknown verified head or relevant uncommitted changes leave that association unproven.
 
 Otherwise recommend **NOT READY**, naming each non-green or unrun signal, identity gap, and affected case. If no ticket or UAT suite was available, report UAT as not run, not as PASS. An identity gap does not turn a passing check into a failure. The recommendation is not a merge decision; the human can choose to proceed with a known gap.

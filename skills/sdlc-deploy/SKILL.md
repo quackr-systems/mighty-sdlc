@@ -45,11 +45,11 @@ If the human chooses to proceed with red, in-flight, missing, stale, or unknown 
 
 ## Step 2 - Human merge approval
 
-Present the branch, current head, check results, verify recommendation and freshness, known gaps, suggested follow-up, and merge method. The human decides whether to proceed, including with a known gap. Merge only with explicit human authorization covering that state; an earlier explicit authorization still applies within its stated scope. If the head or material evidence changes after authorization, refresh the report and obtain a new decision unless the existing authorization explicitly covers that kind of change. A condition such as "once CI is green" alone does not authorize an unseen head change. Never treat silence or a recommendation as authorization.
+Present the branch, current head, check results, verify recommendation and freshness, known gaps, suggested follow-up, and merge method. If the forge cannot condition the merge on the head SHA, report the remaining race between the final check and merge. The human decides whether to proceed, including with a known gap. Merge only with explicit human authorization covering that state; an earlier explicit authorization still applies within its stated scope. If the head or material evidence changes after authorization, refresh the report and obtain a new decision unless the existing authorization explicitly covers that kind of change. A condition such as "once CI is green" alone does not authorize an unseen head change. Never treat silence or a recommendation as authorization.
 
 ## Step 3 - Merge
 
-Merge through the forge's PR merge, using a **merge commit** unless the base branch's first-parent history contains no merge commits at all (a squash-only repo), in which case **squash**. Where supported, include the expected head SHA so a changed head cannot be merged silently. Proceed past this step only after the forge confirms the merged result on the base branch of the remote. If the forge blocks the merge or the head changes, report it; do not bypass protections.
+Immediately before the merge call, re-read the PR head. If it changed after the human's decision, refresh the evidence and follow the authorization rule in Step 2. Merge through the forge's PR merge, using a **merge commit** unless the base branch's first-parent history contains no merge commits at all (a squash-only repo), in which case **squash**. Where supported, include the expected head SHA so a changed head cannot be merged silently. Proceed past this step only after the forge confirms the merged result on the base branch of the remote. If the forge blocks the merge or the head changes, report it; do not bypass protections.
 
 ## Step 4 - Confirm the pipeline + report deployed state
 
