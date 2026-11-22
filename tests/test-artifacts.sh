@@ -382,6 +382,11 @@ for pair in brainstorm:intent design:prd refine:ticket spec:spec plan:plan verif
   grep -F "sdlc/$kind/" "$skill" > /dev/null
 done
 
+for kind in spec plan ticket; do
+  expect 0 grep -F "\`sdlc/$kind/\` → $kind" "$root/skills/sdlc-review/SKILL.md"
+  expect 1 grep -F "\`/${kind}s/\` → $kind" "$root/skills/sdlc-review/SKILL.md"
+done
+
 for skill in "$root"/skills/sdlc-*/SKILL.md; do
   case "$skill" in */sdlc-humanize/SKILL.md) continue ;; esac
   if ! grep -F "invoke \`sdlc-humanize\`" "$skill" > /dev/null; then
