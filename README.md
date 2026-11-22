@@ -54,11 +54,13 @@ The commands form the pipeline; they are the orchestrators that explicitly seque
 - **`/build`** → `sdlc/spec/` + `sdlc/plan/` + diff - one ticket at a time
 - **`/verify`** → `sdlc/verify/` - the verdict: ready to merge or not
 - **`/deploy`** → merged PR - shipped to the base branch
-- **`/observe`** → `sdlc/observation/` - findings; a confirmed problem becomes a new intent via `/brainstorm`, closing the loop
+- **`/observe`** → `sdlc/observation/` - findings; the human may start a new intent via `/brainstorm`, closing the loop
 
 Use `/humanize` to invoke `sdlc-humanize` directly on text or a file.
 
 Use the optional `sdlc-rfc` and `sdlc-adr` skills to write RFCs and architecture decision records. They create `sdlc/rfc/` and `sdlc/adr/` on demand; neither starts a pipeline phase.
+
+Use the optional `sdlc-debug` skill to investigate an observation or an ad hoc problem and carry its evidence and uncertainty to any next step the human chooses. It does not start a workflow or fix on its own.
 
 Use `sdlc-review` to review an open pull request by URL, number, or current branch. An explicit review loop can post one terminal conversation comment; human approval and merging remain separate. The model configuration is confirmed once per session and reused until changed.
 

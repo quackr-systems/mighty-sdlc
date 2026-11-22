@@ -23,6 +23,7 @@
       "skills": [
         "sdlc-artifacts",
         "sdlc-adr",
+        "sdlc-debug",
         "sdlc-humanize",
         "sdlc-init",
         "sdlc-tdd",

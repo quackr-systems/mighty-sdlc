@@ -12,7 +12,7 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 ## Overview
 
-The loop-closer. After a change ships, pull the post-deploy signals, see what the change is actually doing in the wild, and report whether it matches the intent and acceptance criteria that were built and verified against. A confirmed problem becomes a new intent via `/brainstorm`, feeding the next cycle.
+The loop-closer. After a change ships, pull the post-deploy signals, see what the change is actually doing in the wild, and report whether it matches the intent and acceptance criteria that were built and verified against. The human can use a confirmed problem to start a new intent via `/brainstorm`, feeding the next cycle.
 
 This is a **human-present, manual** phase. The human invokes it; it is never auto-triggered, and it never auto-brainstorms. It reports findings; the human decides which (if any) are real problems and whether to open a new intent.
 
@@ -88,7 +88,7 @@ Report each finding as: **what the intent/AC said, what the signal shows, the ev
 
 Group findings by severity of implication for the user:
 
-- **Confirmed problem** - a signal that contradicts an AC/intent, post-deploy, in the change's area, with evidence. This is the thing that becomes a new intent.
+- **Confirmed problem** - a signal that contradicts an AC/intent, post-deploy, in the change's area, with evidence. The human can use it to start a new intent.
 - **Watch** - a signal that is a delta but not clearly a regression (speculative or background-ambiguous). Flag for the human, do not treat as a problem.
 - **Healthy signal** - a signal that confirms an AC or shows no change.
 
@@ -111,13 +111,15 @@ If the main session records a receipt for the structural validation, carry the r
 
 ## Loop-closer
 
-For each **confirmed problem**, the loop closes by opening a new intent:
+When the human chooses a new intent for a **confirmed problem**, the loop closes as follows:
 
 - The human decides a finding is a real problem (the skill reports; it does not decide).
 - The human runs `/brainstorm` (the skill can say so, but the human invokes it).
 - The new intent is written to `sdlc/intent/YYYY-MM-DD-<slug>.md`, and the next cycle begins.
 
-There is no auto-trigger. Observe never opens an intent on its own; it surfaces the finding and names the next step.
+There is no auto-trigger. Observe never opens an intent on its own; it surfaces the finding and lets the human choose the next step.
+
+For further investigation, the human may use `sdlc-debug` with a finding and its evidence. This is optional and does not start another phase or replace the human's choice of next step.
 
 ## What observe does NOT do
 
