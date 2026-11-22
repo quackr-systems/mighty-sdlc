@@ -37,7 +37,7 @@ rfc|heading|Proposal
 rfc|heading|Alternatives Considered
 rfc|heading|Open Questions
 adr|folder|sdlc/adr
-adr|title-exclude|^# ADR-[0-9][0-9][0-9][0-9][[:space:]]*:
+adr|title-exclude|^# ADR-[0-9]+[[:space:]]*:
 adr|plain-header|Date|date
 adr|plain-header|Status|Accepted,Rejected,Retired
 adr|creation-status|Accepted
