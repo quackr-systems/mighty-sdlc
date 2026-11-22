@@ -61,6 +61,6 @@ In Pi, use a file path or paste the text in a follow-up after `/humanize`; Pi no
 
 For repo-local discovery, `.claude/skills`, `.opencode/skills`, and `.pi/skills` are symlinks to the canonical `skills/` directory. Keep changes in `skills/`; do not duplicate them into the harness directories.
 
-`sdlc-artifacts` contains the shared artifact contract and optional validation tools. Copy it alongside any phase skills that use it. To check a document, run `sh "<sdlc-artifacts skill directory>/validate.sh" <type> <path>`. Validation needs a POSIX shell and `awk`; decision receipts also need Git.
+`sdlc-artifacts` contains the shared artifact contract and optional validation tools. Copy it alongside any phase skills that use it. To check a document, run `sh "<sdlc-artifacts skill directory>/scripts/validate.sh" <type> <path>`. Validation needs a POSIX shell and `awk`; decision receipts also need Git.
 
 Discovery is automatic: any `skills/<name>/SKILL.md` (or up to two category levels deep) is a skill. `metadata.internal: true` in the frontmatter hides a skill from normal discovery.

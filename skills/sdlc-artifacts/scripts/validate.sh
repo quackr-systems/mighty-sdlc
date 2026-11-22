@@ -21,9 +21,9 @@ for option; do
   esac
 done
 
-skill_dir=$(CDPATH='' cd -P "$(dirname "$0")" && pwd -P) || exit 2
-contract=$skill_dir/contract.psv
-program=$skill_dir/validate.awk
+script_dir=$(CDPATH='' cd -P "$(dirname "$0")" && pwd -P) || exit 2
+contract=$script_dir/../references/contract.psv
+program=$script_dir/validate.awk
 if [ ! -s "$contract" ] || [ ! -r "$program" ] || [ ! -r "$SDLC_PATH" ] || ! command -v awk > /dev/null 2>&1; then
   printf '%s\n' 'validator error: artifact, contract, awk program, or awk is unavailable' >&2
   exit 2

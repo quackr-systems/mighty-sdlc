@@ -123,8 +123,8 @@ commits=$(git -C "$root" log --format=%H --fixed-strings -i --all-match --grep='
   printf '%s\n' 'approval error: git log failed' >&2
   exit 2
 }
-skill_dir=$(CDPATH='' cd -P "$(dirname "$0")" && pwd -P) || exit 2
-if [ ! -r "$skill_dir/approval.awk" ]; then
+script_dir=$(CDPATH='' cd -P "$(dirname "$0")" && pwd -P) || exit 2
+if [ ! -r "$script_dir/approval.awk" ]; then
   printf '%s\n' 'approval error: trailer parser unavailable' >&2
   exit 2
 fi
@@ -142,7 +142,7 @@ while IFS= read -r commit; do
     printf '%s\n' 'approval error: trailer parsing failed' >&2
     exit 2
   }
-  result=$(printf '%s\n' "$trailers" | awk -f "$skill_dir/approval.awk") || {
+  result=$(printf '%s\n' "$trailers" | awk -f "$script_dir/approval.awk") || {
     printf '%s\n' 'approval error: trailer validation failed' >&2
     exit 2
   }

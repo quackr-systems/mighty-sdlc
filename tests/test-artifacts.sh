@@ -2,8 +2,8 @@
 set -eu
 
 root=$(CDPATH='' cd -P "$(dirname "$0")/.." && pwd -P)
-validator=$root/skills/sdlc-artifacts/validate.sh
-approval=$root/skills/sdlc-artifacts/approval.sh
+validator=$root/skills/sdlc-artifacts/scripts/validate.sh
+approval=$root/skills/sdlc-artifacts/scripts/approval.sh
 shell=${SDLC_TEST_SHELL:-sh}
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/sdlc-artifacts.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
@@ -24,6 +24,12 @@ expect() {
 
 home=$tmp/home\ with\ spaces
 mkdir -p "$home"
+for script in validate.sh approval.sh validate.awk approval.awk; do
+  expect 0 test -f "$root/skills/sdlc-artifacts/scripts/$script"
+  expect 1 test -e "$root/skills/sdlc-artifacts/$script"
+done
+expect 0 test -f "$root/skills/sdlc-artifacts/references/contract.psv"
+expect 1 test -e "$root/skills/sdlc-artifacts/contract.psv"
 expect 1 env HOME="$home" "$shell" "$root/install.sh"
 expect 2 env HOME="$home" "$shell" "$root/install.sh" --target
 expect 2 env HOME="$home" "$shell" "$root/install.sh" --target unknown
@@ -37,14 +43,14 @@ test -f "$home/.pi/agent/prompts/brainstorm.md"
 expect 0 test -f "$home/.pi/agent/prompts/humanize.md"
 expect 0 grep -F 'sdlc-humanize' "$home/.pi/agent/prompts/humanize.md"
 expect 0 grep -F "\$ARGUMENTS" "$home/.pi/agent/prompts/humanize.md"
-test -f "$home/.pi/agent/skills/sdlc-artifacts/validate.sh"
+test -f "$home/.pi/agent/skills/sdlc-artifacts/scripts/validate.sh"
 expect 0 env HOME="$home" "$shell" "$root/install.sh" --target claude --target opencode
 test -f "$home/.claude/commands/brainstorm.md"
 test -f "$home/.config/opencode/commands/brainstorm.md"
 expect 0 test -f "$home/.claude/commands/humanize.md"
 expect 0 test -f "$home/.config/opencode/commands/humanize.md"
-test -f "$home/.claude/skills/sdlc-artifacts/approval.sh"
-test -f "$home/.config/opencode/skills/sdlc-artifacts/approval.sh"
+test -f "$home/.claude/skills/sdlc-artifacts/scripts/approval.sh"
+test -f "$home/.config/opencode/skills/sdlc-artifacts/scripts/approval.sh"
 for command in "$root"/commands/*.md; do
   name=${command##*/}
   for dest in "$home/.pi/agent/prompts" "$home/.claude/commands" "$home/.config/opencode/commands"; do
@@ -93,6 +99,9 @@ None.
 None.
 EOF
 expect 0 "$shell" "$validator" intent "$intent"
+for skills in "$home/.pi/agent/skills" "$home/.claude/skills" "$home/.config/opencode/skills"; do
+  expect 0 "$shell" "$skills/sdlc-artifacts/scripts/validate.sh" intent "$intent"
+done
 sed 's/## Proposed outcome/## Proposed Outcome/' "$intent" > "$tmp/sdlc/intent/2026-01-02-title-case.md"
 expect 1 "$shell" "$validator" intent "$tmp/sdlc/intent/2026-01-02-title-case.md"
 sed 's/## Problem/## Incorrect/' "$intent" > "$tmp/bad.md"
@@ -296,6 +305,9 @@ if command -v git > /dev/null 2>&1; then
   git commit -q -m 'Approve' -m "$human
 $machine"
   expect 0 "$shell" "$approval" check human artifact.md --run run-1
+  for skills in "$home/.pi/agent/skills" "$home/.claude/skills" "$home/.config/opencode/skills"; do
+    expect 0 "$shell" "$skills/sdlc-artifacts/scripts/approval.sh" check human artifact.md --run run-1
+  done
   expect 0 "$shell" "$approval" check human artifact.md
   grep -F 'run run-1' "$tmp/output" > /dev/null
   expect 2 "$shell" "$approval" check human artifact.md --run run-1 --decision approved
