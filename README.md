@@ -31,10 +31,13 @@ npx skills remove <skill-name>          # remove one skill
 
 The skills CLI manages skills only; the slash commands (`/brainstorm`, `/design`, ...) come from `install.sh`.
 
+**Scaffold a target repo** - `sh <sdlc-init skill directory>/scripts/init.sh` creates `sdlc/<phase>/` with a `.gitkeep` in each directory; in a session use `/init`. It never overwrites existing files and stops on a path that is a file instead of a directory. `--dry-run` reports without writing; `--check` writes nothing and exits non-zero when the tree is incomplete.
+
 ## Layout
 
 ```
 skills/<skill-name>/SKILL.md   # one directory per skill, nothing else required
+skills/sdlc-init/scripts/init.sh  # creates the sdlc/ tree in a target repo
 commands/<name>.md             # slash commands for SDLC phases and supporting skills
 install.sh                     # installs the commands + skills into your harness(es)
 sdlc/                          # per-target-repo artifact home, one subfolder per phase (intent/, prd/, ticket/, spec/, plan/, verify/, observation/, state/)
