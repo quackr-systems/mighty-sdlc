@@ -18,7 +18,7 @@ allowed-tools:
 
 # sdlc-humanize
 
-If an active task has an unresolved policy question and `sdlc-policy` is not already in use, suggest it separately from the text being humanized. It is optional and does not change applicable instructions or permissions.
+If an active task has an unresolved policy question and `sdlc-policy` is not already in use, suggest it separately from the text being humanized. In pipeline mode, record the suggestion for the caller to surface in its next user-facing report; do not insert it into the rewritten text. It is optional and does not change applicable instructions or permissions.
 
 ## Ship-Point Contract
 

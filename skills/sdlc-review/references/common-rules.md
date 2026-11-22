@@ -8,7 +8,7 @@ If the document makes a deliberate, stated choice (a design decision, an orderin
 
 If the document records a constraint as an accepted risk with mitigation and an owner, do not re-flag it as a gap; flag only if the mitigation is inadequate or the risk acceptance is unacknowledged.
 
-If supplied policy context identifies an applicable binding constraint, surface any conflict with an accepted risk rather than assuming the risk acceptance waives the policy. Do not treat unresolved policy applicability as established authority. If a policy question remains unresolved, suggest optional `sdlc-policy` in the report; do not invoke it or make it a review prerequisite.
+If supplied policy context identifies an applicable binding constraint, surface any conflict with an accepted risk rather than assuming the risk acceptance waives the policy. Do not treat unresolved policy applicability as established authority. If a policy question remains unresolved, include a `Policy notes:` line before the severity headings naming the uncertainty and suggesting optional `sdlc-policy`; do not invoke it or make it a review prerequisite. This note alone is not a finding or escalation and does not determine the verdict; assess independently established problems under the normal rules.
 
 ## Proportionality filter - run this BEFORE you write any finding
 
