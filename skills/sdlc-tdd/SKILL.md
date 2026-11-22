@@ -1,7 +1,7 @@
 ---
 name: sdlc-tdd
 description: >
-  Use when writing or changing testable code after the ticket settles what to
+  Use when writing or changing testable code after the request settles what to
   build. Enforces red-green-refactor: failing test first, minimal code, then
   refactor. Triggers: "write the tests", "red-green-refactor", "TDD".
 metadata:
@@ -23,7 +23,7 @@ Write the test first. Watch it fail. Write minimal code to pass.
 
 **Core principle:** If you didn't watch the test fail, you don't know if it tests the right thing.
 
-This skill is the implementation discipline of the build phase. The ticket's acceptance criteria (`AC-NNN`) define what must be proven; the tests are how they get proven before `/verify` ever runs.
+Use the ticket's acceptance criteria (`AC-NNN`) when available. A ticket is strongly recommended but not required: otherwise test behavior grounded in the human's request, plan, or other source, without inventing criterion IDs.
 
 ## The Iron Law
 
@@ -31,27 +31,20 @@ This skill is the implementation discipline of the build phase. The ticket's acc
 NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
 ```
 
-Write code before the test? Delete it. Start over. No exceptions:
-
-- Don't keep it as "reference"
-- Don't "adapt" it while writing tests
-- Don't look at it
-- Delete means delete
-
-Implement fresh from tests. Period.
+If code predates the test, preserve existing and unowned work. Do not delete, reset, or discard it without explicit authorization. If a valid RED cannot be demonstrated safely, report the missing evidence and ask for direction; do not claim a test-first cycle occurred.
 
 ## Red-Green-Refactor
 
 ### RED - Write the failing test
 
-Write one minimal test for one behavior from the ticket.
+Write one minimal test for one grounded behavior.
 
 Requirements:
 
 - One behavior per test
 - Clear name that describes the behavior
 - Real code (no mocks unless unavoidable)
-- Trace it to a ticket criterion: the test name or a comment names the `AC-NNN` it covers, so coverage is auditable at review time
+- Trace it to a real ticket criterion when available; otherwise identify the behavior and its actual source without inventing an ID
 
 ### Verify RED - Watch it fail (mandatory)
 
@@ -83,9 +76,9 @@ Only after green: remove duplication, improve names, extract helpers. Keep the s
 
 Then take the next acceptance criterion and repeat.
 
-## Ticket coverage
+## Requirements Coverage
 
-Before declaring the build complete, every `AC-NNN` in the ticket's section 4 has at least one named test, and every test traces to an `AC-NNN` or is an explicitly justified extra (edge case, regression guard). A criterion with no test is not built - say so in the run report instead of fudging it.
+When a ticket exists, check that each applicable `AC-NNN` has a named test and that extras are justified. Otherwise check coverage of the grounded behaviors. Report untested behavior and missing evidence instead of inventing coverage.
 
 ## Rationalizations (all rejected, every time)
 
@@ -94,9 +87,8 @@ Before declaring the build complete, every `AC-NNN` in the ticket's section 4 ha
 | "Too simple to test" | Simple code breaks. The test takes 30 seconds. |
 | "I'll test after" | Tests passing immediately prove nothing. |
 | "Already manually tested" | Ad-hoc is not systematic. No record, can't re-run. |
-| "Deleting my code is wasteful" | Sunk cost. Unverified code is debt. |
-| "Keep it as reference" | You'll adapt it. That's testing after. Delete means delete. |
-| "Need to explore first" | Fine. Throw away the exploration, then TDD. |
+| "Existing code proves RED" | A passing test does not demonstrate a prior failure. Preserve the code and report the evidence gap. |
+| "Need to explore first" | Exploration is not RED evidence; preserve work unless its removal is authorized. |
 | "Hard to test" | The design is too coupled. Simplify the interface, or inject dependencies. |
 
 ## Verification checklist
@@ -107,6 +99,6 @@ Before handing the diff to `/verify`:
 - [ ] Each test was watched fail for the expected reason before implementation
 - [ ] Minimal code was written to pass each test
 - [ ] Full suite passes, output pristine
-- [ ] Every ticket `AC-NNN` has at least one test; traceability visible in test names
+- [ ] Every applicable ticket `AC-NNN`, or other grounded behavior when no ticket exists, has a test
 
-Can't check all boxes? You skipped TDD. Delete the untested code and start over from the failing test.
+Can't check all boxes? Report which evidence is missing. Preserve existing work and do not claim full TDD compliance.

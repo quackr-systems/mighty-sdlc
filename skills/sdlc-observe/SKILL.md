@@ -2,7 +2,7 @@
 name: sdlc-observe
 description: >
   Use when a change ships. Pulls the post-deploy signals the user names,
-  correlates them against the intent and acceptance criteria, and reports
+  correlates them against available expectations, and reports
   findings. Triggers: "observe this release", "how is the deploy doing",
   "check the deployed change", "what do the signals look like after the
   deploy".
@@ -14,17 +14,17 @@ If a policy question remains unresolved, suggest optional `sdlc-policy`; it is n
 
 ## Overview
 
-The loop-closer. After a change ships, pull the post-deploy signals, see what the change is actually doing in the wild, and report whether it matches the intent and acceptance criteria it was built against. The human can use a confirmed problem to start a new intent via `/brainstorm`, feeding the next cycle.
+After a change ships, pull post-deploy signals and report what they show against available expectations. Intent and acceptance criteria are strongly recommended, not required; the human may supply expectations and deployment context directly.
 
 This is a **human-present, manual** phase. The human invokes it; it is never auto-triggered, and it never auto-brainstorms. It reports findings; the human decides which (if any) are real problems and whether to open a new intent.
 
 ## The value: analysis, not retrieval
 
-The skill's value is **correlating signals against intent and ACs** - turning raw telemetry into "the intent said X, the AC said Y, and the signals show Z." It does not own any data source. The user knows their monitoring stack; the skill interprets what the user points it to.
+The skill correlates telemetry with available intent, criteria, or human-supplied expectations, and identifies missing context. It does not own any data source. The user knows their monitoring stack; the skill interprets what the user points it to.
 
 ## Inputs
 
-- **The deployed change** - the release, the merged PR, or a time window. This is how the skill finds the change's chain artifacts (the intent and the ACs it was built against, plus verification results if available).
+- **The deployed change** - the release, merged PR, or time window. Use available intent, criteria, verification results, or human-supplied expectations and baseline. Report unavailable provenance; do not infer live deployment from repository state.
 - **The observation window** - which time range to look at (default: since the deploy, up to now).
 - **The sources** - where to pull signals from. See Sources below.
 
@@ -71,26 +71,26 @@ Pull whatever the user pointed to. For each source:
 2. Categorize what comes back into the signal kinds.
 3. Record the evidence: the source, the query, and a pointer to the output (do not paste large raw dumps into the report - distill to the signal).
 
-A source that is unreachable, or whose output is empty, is reported as **unavailable** (not an error and not a signal). The kinds it would have covered are **SKIPPED** - observing is less critical than verifying, so a missing source does not halt anything; it just means that kind is unobserved and the report says so.
+A source that is unreachable or whose query failed is **unavailable**; its affected kinds are **SKIPPED**. A successful query with no matching events is an observed empty result, not an unavailable source. If the result cannot establish whether the query succeeded, report the uncertainty instead of inventing a result.
 
-## Analyze: correlate against intent and ACs
+## Analyze: Correlate Against Available Expectations
 
-This is the heart of the skill. For each observed signal, check it against the deployed change's intent and acceptance criteria. If `sdlc-verify` ran, use its recorded results without assuming every AC passed:
+For each observed signal, check it against available expectations and deployment context. If `sdlc-verify` ran, use its recorded results without assuming every AC passed. Without intent or ACs, use actual human-supplied expectations or concrete evidence, report missing correlations, and do not invent criteria:
 
 - Does the signal **confirm** an AC (the intended behavior is observable)?
 - Does the signal **contradict** an AC or the intent (something that was supposed to hold is not holding)?
 - Is the signal a **regression** the change is plausibly responsible for (new since the deploy, in an area the change touched)?
 - Is the signal **unrelated** (background noise, pre-existing, outside the change's blast radius)?
 
-A signal that is just "there" is not a finding. A finding is a signal with a relationship to the change's intent or ACs.
+A signal that is just "there" is not a finding. A finding needs an evidenced relationship to the change, available expectations, or a concrete observed problem; distinguish correlation from causation.
 
 ## Findings
 
-Report each finding as: **what the intent/AC said, what the signal shows, the evidence, and a confidence** (confirmed / likely / speculative - based on whether it is post-deploy-only, in the change's area, and reproducible from the signal).
+Report each finding as: **the applicable expectation or context, what the signal shows, the evidence, and a confidence** (confirmed / likely / speculative). State when an expectation or causal link is unknown.
 
 Group findings by severity of implication for the user:
 
-- **Confirmed problem** - a signal that contradicts an AC/intent, post-deploy, in the change's area, with evidence. The human can use it to start a new intent.
+- **Confirmed problem** - an evidenced problem, including a contradiction of an available expectation. Distinguish a confirmed problem from an unproven causal link to the change.
 - **Watch** - a signal that is a delta but not clearly a regression (speculative or background-ambiguous). Flag for the human, do not treat as a problem.
 - **Healthy signal** - a signal that confirms an AC or shows no change.
 
@@ -102,14 +102,14 @@ Write `sdlc/observation/YYYY-MM-DD-<slug>.md`:
 
 Start with a `# <title>` heading, followed by these `##` headings in order:
 
-- `Preamble`: the deployed change (release / merged PR / head SHA), the observation window, the sources pulled (and which were unavailable), and the intent + ACs being correlated against.
+- `Preamble`: the deployed change (release / merged PR / head SHA), the observation window, the sources pulled (and which were unavailable), and available expectations and provenance or their absence.
 - `Signals`: per kind - what was observed, with evidence pointers. Note any SKIPPED kinds (and why - source unavailable).
-- `Findings`: each finding with its intent/AC correlation, evidence, and confidence; grouped Confirmed / Watch / Healthy.
-- `Verdict`: `HEALTHY` (no findings) or `N findings - M confirmed, K watch`. The verdict is a report, not a gate; nothing halts on it.
+- `Findings`: each finding with available correlation, evidence, and confidence; grouped Confirmed / Watch / Healthy.
+- `Verdict`: `HEALTHY` only when observed coverage supports it; otherwise `INCONCLUSIVE - <gaps>` or `N findings - M confirmed, K watch`, with coverage limitations. The verdict is a report, not a gate.
 
 After the final edit, validate the report with `sdlc-artifacts` when available. Report mismatches or an unavailable validator without changing the observation verdict; do not claim a check ran when it did not.
 
-If the main session records a receipt for the structural validation, carry the run ID from the deployed change's chain and use actor `sdlc-artifacts`. This records the report's shape only; it is not a claim that the deployment is healthy or a human approval. This skill never commits the report itself.
+If the main session records a receipt for the structural validation, use the existing run ID when available; otherwise use this report's own dated slug as the run ID. Use actor `sdlc-artifacts`. This records the report's shape only; it is not a claim that the deployment is healthy or a human approval. This skill never commits the report itself.
 
 ## Loop-closer
 
@@ -128,5 +128,5 @@ For further investigation, the human may use `sdlc-debug` with a finding and its
 - It does not own or assume any data source - the user points it to them.
 - It does not halt a ship gate or change the deployed state - it reports.
 - It does not auto-brainstorm or open an intent - the human decides and invokes `/brainstorm`.
-- It does not guess at an unreachable source or an empty result - it reports it as unavailable and skips the affected kinds.
-- It does not treat a bare signal as a finding - a finding requires a relationship to the change's intent or an AC.
+- It does not guess at an unreachable source or ambiguous query result - it reports the limitation and affected kinds.
+- It does not treat a bare signal as a finding - a finding requires evidence of a concrete problem or a relationship to the change or available expectations.

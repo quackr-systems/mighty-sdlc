@@ -88,11 +88,11 @@ When policy context is supplied, include relevant constraints and their sources 
 
 **spec:** Consumer = `sdlc-plan`, which will decompose the spec into implementation tasks. Artifact = the task list it produces. The spec is the source of truth for what to build; a gap in the spec becomes a gap in every downstream artifact.
 
-**plan:** Consumer = `sdlc-implement`, which will execute the plan task by task with a fresh implementer per task. Artifact = the implementation diff. The plan is the execution contract; an ambiguous task description becomes a wrong implementation. When a spec is supplied alongside the plan, the spec is approved context: do not re-review it, but verify the plan's tasks cover every FR/SC in the spec.
+**plan:** Consumer = `sdlc-implement`, which will execute the plan task by task with a fresh implementer per task. Artifact = the implementation diff. An ambiguous task description can cause a wrong implementation. When a spec is supplied alongside the plan, verify task coverage against it without assuming its approval state.
 
 **ticket:** Consumer = `sdlc-spec`, which will write an implementation spec from the ticket. Artifact = the spec. The ticket is the grounding document: its PR/AC ids are the contract the spec must cite. A broken id link in the ticket becomes a traceability gap in the spec.
 
-**implementation:** Consumer = the merge gate (human or automated) that accepts the landing diff into the target branch. Artifact = the merged change itself, including its tests. This reviews an implementation diff against its criteria home (spec or plan): build a traceability matrix at review time mapping each FR/SC in the criteria home against the landing diff's code and tests. Do not flag missing business justification or spec authoring issues - those were reviewed upstream. The job is narrower: does the merged change actually deliver what the already-approved plan promised, safely and testably?
+**implementation:** Consumer = the human or automated process assessing the landing diff. Build a traceability matrix mapping the actual requirements and tasks in the supplied criteria home, including any FR/SC IDs, against the diff's code and tests. Assess whether the change delivers the supplied criteria safely and testably; do not assume the criteria were approved or reviewed upstream.
 
 **diff:** Consumer = the merge gate. Artifact = the diff as it will exist on the target branch. Same as implementation but with no criteria home: there is no FR/SC to trace to, so the traceability matrix is skipped. Review the diff on its own merits: does it do what it appears to set out to do, is it tested, is it secure, is it observable?
 

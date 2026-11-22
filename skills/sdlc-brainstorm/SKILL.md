@@ -2,7 +2,7 @@
 name: sdlc-brainstorm
 description: >
   Use when an idea, problem, or observation has no intent yet. Explores,
-  hardens, and writes an intent.md for main-session approval and commit before
+  hardens, and writes an intent.md for human review and optional commit before
   the design phase. Triggers: "brainstorm", "I have an idea", "write down this
   idea".
 argument-hint: "[diverge|harden|codify]"
@@ -103,11 +103,11 @@ Rules:
 
 ## The intent floor
 
-A reusable AND predicate, applied to a candidate intent (draft or committed), that must pass before hand-off:
+A reusable AND predicate for assessing a candidate intent (draft or committed):
 
 > the Problem section has real content (who hurts and how we know) AND the Proposed outcome section has real content AND at least one User story with an Independent test is present AND every `[NEEDS CLARIFICATION:]` marker is either answered or carried into Open questions with an owner.
 
-An intent that fails the intent floor is not handed forward to `/design`. Name the predicate "intent floor" wherever it is referenced so the brainstorm and design call sites stay in sync. On fail, run the collection conversation scoped to the missing part(s) only, then re-check.
+The intent floor is strongly recommended before using an intent as design input. On a failure, report the missing parts and recommend a focused collection conversation; the human chooses whether to continue with the gap. Do not describe an incomplete or rejected intent as approved.
 
 ## Interview method
 
@@ -117,4 +117,4 @@ First turn terse: the scoping question plus at most one alternative. After that,
 
 After the final edit, validate the intent with `sdlc-artifacts` when available. Report mismatches or an unavailable validator; do not claim a check ran when it did not.
 
-Close the session by naming the artifact path and the boundary. The main session gathers human approval and commits the exact intent bytes. It may add a decision receipt as defined by `sdlc-artifacts`. A committed intent with a passing intent floor and human approval is the trigger for `/design`; `rejected` is terminal. Keep `draft` as the artifact's creation state; do not invent a new artifact status.
+Close the session by naming the artifact path and the boundary. Review, human approval, and a commit of the exact intent bytes are strongly recommended before using it downstream; the main session owns any authorized staging and commit and may add a decision receipt as defined by `sdlc-artifacts`. The human chooses the next step. Keep `draft` as the artifact's creation state; do not invent a new artifact status or treat `rejected` as approved.

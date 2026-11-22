@@ -50,7 +50,7 @@ The commands can sequence phases, and each phase skill is independently invokeab
 
 - **`/brainstorm`** → `sdlc/intent/` - the idea, grounded and written down
 - **`/design`** → `sdlc/prd/` - the product layer: what and why
-- **`/refine`** → `sdlc/ticket/` - the PRD broken into grounded tickets (the fan-out point)
+- **`/refine`** → `sdlc/ticket/` - product requirements broken into grounded tickets (a PRD is strongly recommended)
 - **`/build`** → `sdlc/spec/` + `sdlc/plan/` + diff - one ticket at a time
 - **`/verify`** → `sdlc/verify/` - a readiness recommendation, verified head, and evidence gaps
 - **`/deploy`** → merged PR - reports verification freshness and ships with human authorization; `/verify` is recommended, not required

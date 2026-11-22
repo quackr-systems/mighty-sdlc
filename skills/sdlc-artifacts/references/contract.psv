@@ -60,7 +60,7 @@ ticket|id|UAT|required
 spec|folder|sdlc/spec
 spec|header|Status|draft
 spec|header|Created|date
-spec|header|Ticket|text
+spec|optional-header|Ticket|text
 spec|heading|Why / Context
 spec|heading|Approach
 spec|heading|User Scenarios & Testing
@@ -72,8 +72,8 @@ spec|heading|Success Criteria
 spec|id|FR
 spec|id|SC
 plan|folder|sdlc/plan
-plan|header|Ticket|text
-plan|header|Spec|text
+plan|optional-header|Ticket|text
+plan|optional-header|Spec|text
 plan|header|Goal|text
 plan|header|Architecture|text
 plan|header|Tech Stack|text

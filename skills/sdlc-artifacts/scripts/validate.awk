@@ -26,7 +26,7 @@ NR == FNR {
     else if ($2 == "title") title_rule = $3
     else if ($2 == "title-exclude") title_exclude = $3
     else if ($2 == "heading") required_heading[++heading_count] = $3
-    else if ($2 == "header" || $2 == "plain-header") { header[++header_count] = $3; header_rule[$3] = $4; header_plain[$3] = ($2 == "plain-header") }
+    else if ($2 == "header" || $2 == "plain-header" || $2 == "optional-header") { header[++header_count] = $3; header_rule[$3] = $4; header_plain[$3] = ($2 == "plain-header"); header_optional[$3] = ($2 == "optional-header") }
     else if ($2 == "header-pattern") header_pattern[$3] = $4
     else if ($2 == "optional-prefix") { optional[++optional_count] = $3; optional_pattern[$3] = $4 }
     else if ($2 == "frontmatter") { front[++front_count] = $3; front_rule[$3] = $4 }
@@ -101,6 +101,7 @@ END {
     }
     for (i = 1; i <= header_count; i++) {
         key = header[i]; pattern = header_pattern[key]
+        if (header_optional[key] && !header_seen[key]) continue
         if (header_plain[key] && header_seen[key] > 1) error("duplicate header: " key)
         if (!valid_value(header_value[key], header_rule[key]) && (!pattern || header_value[key] !~ pattern)) error("missing or invalid header: " key)
     }
