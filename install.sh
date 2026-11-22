@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# install.sh — install the ai-native-sdlc commands and skills into your
+# install.sh — install the mighty-sdlc commands and skills into your
 # agent harness(es).
 #
 # Copies the phase commands (commands/*.md) and the skills (skills/sdlc-*/)

@@ -1,6 +1,6 @@
-# ai-native-sdlc
+# mighty-sdlc
 
-Agent skills for an AI-native SDLC. Each skill is a directory under [`skills/`](./skills/) containing a `SKILL.md` with YAML frontmatter and markdown instructions.
+Agent skills for Mighty SDLC. Each skill is a directory under [`skills/`](./skills/) containing a `SKILL.md` with YAML frontmatter and markdown instructions.
 
 ## Install
 
@@ -23,7 +23,7 @@ Run `npm ci` with Node.js 24, then `make format` to format Markdown, JSON, YAML,
 **`npx skills`** - discovery + updates via the `skills` CLI (`skills.sh`):
 
 ```bash
-npx skills add <owner>/ai-native-sdlc   # install from this repo
+npx skills add <owner>/mighty-sdlc   # install from this repo
 npx skills list                         # list installed skills
 npx skills update <skill-name>          # update one skill
 npx skills remove <skill-name>          # remove one skill
