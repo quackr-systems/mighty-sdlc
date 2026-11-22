@@ -100,7 +100,7 @@ While the ledger provides reviewers visibility into settled decisions, reviewers
 
 When the loop stops, report: the final verdict, how many rounds ran, what was fixed, what was declined with reasoning, which escalations the human ruled, and any rulings still open. A terminal stop without convergence has the verdict `NEEDS REVISION`, even if synthesis approved.
 
-For a PR loop, when the full panel reaches APPROVED or the loop stops without convergence, follow `pr.md`'s Terminal Comment step before reporting. A paused escalation, a PR that closed or merged, a stale-snapshot limit, or a fix safety stop in `pr.md` is not a terminal comment opportunity.
+For a PR loop, when the full panel reaches APPROVED or the loop stops without convergence, follow `pr.md`'s Terminal Comment step before reporting. A paused escalation, an explicit human stop, a PR that closed or merged, a stale-snapshot limit, or a fix safety stop in `pr.md` is not a terminal comment opportunity.
 
 ## What loop mode does NOT do
 
