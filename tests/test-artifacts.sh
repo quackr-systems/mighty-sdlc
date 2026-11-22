@@ -45,6 +45,11 @@ expect 0 grep -F 'sdlc-humanize' "$home/.pi/agent/prompts/humanize.md"
 expect 0 grep -F "\$ARGUMENTS" "$home/.pi/agent/prompts/humanize.md"
 test -f "$home/.pi/agent/skills/sdlc-artifacts/scripts/validate.sh"
 expect 0 env HOME="$home" "$shell" "$root/install.sh" --target claude --target opencode
+for skills in "$home/.pi/agent/skills" "$home/.claude/skills" "$home/.config/opencode/skills"; do
+  for writer in rfc adr; do
+    expect 0 test -f "$skills/sdlc-$writer/SKILL.md"
+  done
+done
 test -f "$home/.claude/commands/brainstorm.md"
 test -f "$home/.config/opencode/commands/brainstorm.md"
 expect 0 test -f "$home/.claude/commands/humanize.md"
@@ -197,6 +202,111 @@ expect 0 "$shell" "$validator" plan ../plan/2026-01-02-example.md
 cd "$root"
 sed 's/\*\*Goal:\*\* goal/\*\*Goal:\*\*/' "$plan" > "$tmp/sdlc/plan/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" plan "$tmp/sdlc/plan/2026-01-02-bad.md"
+
+mkdir -p "$tmp/sdlc/rfc" "$tmp/sdlc/adr"
+cat > "$tmp/sdlc/rfc/2026-01-02-example.md" << 'EOF'
+# RFC: Example
+Date: 2026-01-02
+Status: Accepted
+## Summary
+## Problem / Motivation
+## Proposal
+## Alternatives Considered
+## Open Questions
+EOF
+expect 0 "$shell" "$validator" rfc "$tmp/sdlc/rfc/2026-01-02-example.md"
+sed 's/# RFC: Example/# Example/' "$tmp/sdlc/rfc/2026-01-02-example.md" > "$tmp/sdlc/rfc/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" rfc "$tmp/sdlc/rfc/2026-01-02-bad.md"
+sed 's/Status: Accepted/Status: Superseded by another-rfc.md/' "$tmp/sdlc/rfc/2026-01-02-example.md" > "$tmp/sdlc/rfc/2026-01-02-bad.md"
+expect 0 "$shell" "$validator" rfc "$tmp/sdlc/rfc/2026-01-02-bad.md"
+sed 's/## Open Questions/## Wrong/' "$tmp/sdlc/rfc/2026-01-02-example.md" > "$tmp/sdlc/rfc/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" rfc "$tmp/sdlc/rfc/2026-01-02-bad.md"
+sed 's/Status: Accepted/Status: Rejected/' "$tmp/sdlc/rfc/2026-01-02-example.md" > "$tmp/sdlc/rfc/2026-01-02-bad.md"
+expect 0 "$shell" "$validator" rfc "$tmp/sdlc/rfc/2026-01-02-bad.md"
+sed 's/Status: Accepted/Status: draft/' "$tmp/sdlc/rfc/2026-01-02-example.md" > "$tmp/sdlc/rfc/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" rfc "$tmp/sdlc/rfc/2026-01-02-bad.md"
+sed 's/Status: Accepted/Status: Accepted,Rejected/' "$tmp/sdlc/rfc/2026-01-02-example.md" > "$tmp/sdlc/rfc/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" rfc "$tmp/sdlc/rfc/2026-01-02-bad.md"
+sed '/^Status:/d' "$tmp/sdlc/rfc/2026-01-02-example.md" > "$tmp/sdlc/rfc/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" rfc "$tmp/sdlc/rfc/2026-01-02-bad.md"
+sed '/Status: Accepted/i\
+Status: Rejected' "$tmp/sdlc/rfc/2026-01-02-example.md" > "$tmp/sdlc/rfc/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" rfc "$tmp/sdlc/rfc/2026-01-02-bad.md"
+sed 's/Status: Accepted/Status: draft/' "$tmp/sdlc/rfc/2026-01-02-example.md" > "$tmp/sdlc/rfc/2026-01-02-bad.md"
+printf '%s\n' 'Status: Accepted' >> "$tmp/sdlc/rfc/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" rfc "$tmp/sdlc/rfc/2026-01-02-bad.md"
+sed 's/Date: 2026-01-02/Date: unknown/' "$tmp/sdlc/rfc/2026-01-02-example.md" > "$tmp/sdlc/rfc/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" rfc "$tmp/sdlc/rfc/2026-01-02-bad.md"
+cp "$tmp/sdlc/rfc/2026-01-02-example.md" "$tmp/sdlc/rfc/example.md"
+expect 1 "$shell" "$validator" rfc "$tmp/sdlc/rfc/example.md"
+expect 0 "$shell" "$validator" rfc "$tmp/sdlc/rfc/example.md" --allow-filename-override
+cp "$tmp/sdlc/rfc/2026-01-02-example.md" "$tmp/2026-01-02-example.md"
+expect 1 "$shell" "$validator" rfc "$tmp/2026-01-02-example.md"
+expect 0 "$shell" "$validator" rfc "$tmp/2026-01-02-example.md" --allow-folder-override
+cat > "$tmp/sdlc/adr/2026-01-02-example.md" << 'EOF'
+# Example
+Date: 2026-01-02
+Status: Accepted
+## Context
+## Decision
+## Consequences
+## Alternatives Considered
+EOF
+expect 0 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-example.md"
+for skills in "$home/.pi/agent/skills" "$home/.claude/skills" "$home/.config/opencode/skills"; do
+  expect 0 "$shell" "$skills/sdlc-artifacts/scripts/validate.sh" rfc "$tmp/sdlc/rfc/2026-01-02-example.md"
+  expect 0 "$shell" "$skills/sdlc-artifacts/scripts/validate.sh" adr "$tmp/sdlc/adr/2026-01-02-example.md"
+done
+sed 's/Status: Accepted/Status: Superseded by sdlc\/adr\/2026-01-03-next.md/' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 0 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+sed 's/Status: Accepted/Status: Superseded by elsewhere\/next.md/' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+sed 's/Date: 2026-01-02/Date: unknown/' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+sed 's/# Example/# ADR-0001: Example/' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+sed 's/# Example/# ADR-12: Example/' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+sed 's/# Example/# ADR-00001: Example/' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+sed 's/## Decision/## Wrong/' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+sed 's/Status: Accepted/Status: Retired/' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 0 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+sed 's/Status: Accepted/Status: draft/' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+sed '/Status: Accepted/i\
+Status: Rejected' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+sed '/Date: 2026-01-02/i\
+Date: 2026-01-01' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+sed 's/Status: Accepted/Status: draft/' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+printf '%s\n' 'Status: Accepted' >> "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+cp "$tmp/sdlc/adr/2026-01-02-example.md" "$tmp/sdlc/adr/2026-01-02-bad.md"
+printf '%s\n' 'Supersedes the previous approach.' >> "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 0 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+cp "$tmp/sdlc/adr/2026-01-02-example.md" "$tmp/sdlc/adr/0001-example.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/0001-example.md"
+cp "$tmp/sdlc/adr/2026-01-02-example.md" "$tmp/sdlc/adr/2026-01-02-example_name.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-example_name.md"
+sed '/Status: Accepted/a\
+Supersedes sdlc/adr/2026-01-01-prior.md' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 0 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+sed '/Status: Accepted/a\
+Supersedes elsewhere/prior.md' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+sed '/Status: Accepted/a\
+Supersedes' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+sed '/Status: Accepted/a\
+Supersedes: sdlc/adr/2026-01-01-prior.md' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
+sed '/Status: Accepted/a\
+Supersedes sdlc/adr/2026-01-01-prior.md\
+Supersedes sdlc/adr/2026-01-01-prior.md' "$tmp/sdlc/adr/2026-01-02-example.md" > "$tmp/sdlc/adr/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" adr "$tmp/sdlc/adr/2026-01-02-bad.md"
 
 mkdir -p "$tmp/sdlc/prd" "$tmp/sdlc/spec" "$tmp/sdlc/verify" "$tmp/sdlc/observation"
 cat > "$tmp/sdlc/prd/2026-01-02-example.md" << 'EOF'

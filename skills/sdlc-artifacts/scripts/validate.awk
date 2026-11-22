@@ -3,6 +3,7 @@ function trim(value) { sub(/^[ \t]+/, "", value); sub(/[ \t]+$/, "", value); ret
 function valid_value(value, rule) {
     if (rule == "text") return value ~ /[^ \t]/
     if (rule == "date") return value ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/
+    if (index(value, ",")) return 0
     return index("," rule ",", "," value ",") > 0
 }
 function refs(body, prefix, item,    n, ref, scan, matched, nextpos) {
@@ -22,8 +23,12 @@ NR == FNR {
     if ($1 != kind) next
     known = 1
     if ($2 == "folder") folder = $3
+    else if ($2 == "title") title_rule = $3
+    else if ($2 == "title-exclude") title_exclude = $3
     else if ($2 == "heading") required_heading[++heading_count] = $3
-    else if ($2 == "header") { header[++header_count] = $3; header_rule[$3] = $4 }
+    else if ($2 == "header" || $2 == "plain-header") { header[++header_count] = $3; header_rule[$3] = $4; header_plain[$3] = ($2 == "plain-header") }
+    else if ($2 == "header-pattern") header_pattern[$3] = $4
+    else if ($2 == "optional-prefix") { optional[++optional_count] = $3; optional_pattern[$3] = $4 }
     else if ($2 == "frontmatter") { front[++front_count] = $3; front_rule[$3] = $4 }
     else if ($2 == "id") { prefix[++prefix_count] = $3; if ($4 == "required") required_id[$3] = 1 }
     next
@@ -49,7 +54,7 @@ NR == FNR {
         next
     }
     if (fence) next
-    if (line ~ /^#[ \t]+[^ \t]/) title = 1
+    if (line ~ /^#[ \t]+[^ \t]/ && (!title_rule || line ~ title_rule) && (!title_exclude || line !~ title_exclude)) title = 1
     if (line ~ /^## /) {
         heading = trim(substr(line, 4))
         if (!(heading in heading_position)) heading_position[heading] = ++seen_heading
@@ -57,8 +62,14 @@ NR == FNR {
         next
     }
     for (i = 1; i <= header_count; i++) {
-        key = "**" header[i] ":**"
-        if (index(line, key) == 1) header_value[header[i]] = trim(substr(line, length(key) + 1))
+        if (header_plain[header[i]] && seen_heading) continue
+        key = header_plain[header[i]] ? header[i] ":" : "**" header[i] ":**"
+        if (index(line, key) == 1) { header_seen[header[i]]++; header_value[header[i]] = trim(substr(line, length(key) + 1)) }
+    }
+    for (i = 1; !seen_heading && i <= optional_count; i++) {
+        key = optional[i] " "
+        if (line == optional[i] || index(line, optional[i] ":") == 1) { optional_seen[optional[i]]++; optional_value[optional[i]] = "" }
+        else if (index(line, key) == 1) { optional_seen[optional[i]]++; optional_value[optional[i]] = trim(substr(line, length(key) + 1)) }
     }
     stripped = line
     sub(/^[ \t]*([-*+][ \t]+|[0-9]+[.][ \t]+)?(\*\*)?/, "", stripped)
@@ -88,7 +99,15 @@ END {
         if (!(heading in heading_position)) error("missing heading: " heading)
         else { if (heading_position[heading] <= previous) error("heading out of order: " heading); previous = heading_position[heading] }
     }
-    for (i = 1; i <= header_count; i++) if (!valid_value(header_value[header[i]], header_rule[header[i]])) error("missing or invalid header: " header[i])
+    for (i = 1; i <= header_count; i++) {
+        key = header[i]; pattern = header_pattern[key]
+        if (header_plain[key] && header_seen[key] > 1) error("duplicate header: " key)
+        if (!valid_value(header_value[key], header_rule[key]) && (!pattern || header_value[key] !~ pattern)) error("missing or invalid header: " key)
+    }
+    for (i = 1; i <= optional_count; i++) {
+        key = optional[i]
+        if (optional_seen[key] && (optional_seen[key] > 1 || optional_value[key] !~ optional_pattern[key])) error("invalid header: " key)
+    }
     for (i = 1; i <= front_count; i++) if (!valid_value(front_value[front[i]], front_rule[front[i]])) error("missing or invalid frontmatter: " front[i])
     for (i = 1; i <= prefix_count; i++) if (required_id[prefix[i]] && !defined[prefix[i]]) error("missing defined ID: " prefix[i])
     if (kind == "ticket") for (i = 1; i <= record_count; i++) {
