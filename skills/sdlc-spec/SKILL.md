@@ -11,6 +11,12 @@ metadata:
     author: Jesse Vincent
     license: MIT
     url: https://github.com/obra/superpowers
+  inspiration:
+    project: rubber-duck
+    skills: duck-design, duck-grill
+    author: Michael Springer
+    license: MIT
+    url: https://github.com/sprngr/rubber-duck
 ---
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
@@ -74,6 +80,14 @@ Two steps loop rather than advance: steps 5-6 repeat until the human rules on th
 - Present them conversationally with your recommendation and reasoning
 - Lead with your recommended option and explain why
 - Ask which dimension is non-negotiable (performance, maintainability, time) when the trade-off is the decision, rather than picking for the user
+- Compare a new technology or abstraction with the existing stack and the smallest viable alternative before recommending it. Do not trade away security, data integrity, accessibility, or an explicit requirement for simplicity.
+
+**Interrogating the design:**
+
+- Work through consequential decisions in dependency order: clarify the problem and constraints, compare viable options, challenge the assumptions that distinguish them, then confirm the smallest safe next step. Resolve a decision before using it as the premise for a dependent one.
+- Ground challenges in the ticket, existing code, tests, configuration, and applicable domain or architecture documents. Name the evidence; distinguish a verified fact from an assumption. If the evidence conflicts with a claim or an earlier answer, surface the conflict and ask the human to resolve it. Clarify overloaded domain terms before building decisions on them.
+- Calibrate depth to impact and uncertainty. For an irreversible, costly, security-sensitive, data-sensitive, or poorly evidenced choice, examine a concrete failure scenario and the relevant compatibility, recovery, or rollback path. For a low-stakes, well-evidenced choice, keep the discussion short. Use the strongest case for an alternative when it would expose a meaningful trade-off, not as a ritual for every choice.
+- Track assumptions as validated, invalidated, or deferred, with evidence or a validation plan. A deferred assumption carries its owner and consequence. Bring unresolved assumptions into the decision discussion rather than treating a plausible answer as a fact.
 
 **Reviewable-unit check** (when the scope spans multiple PRs):
 
@@ -96,13 +110,13 @@ For each decision that is not already fixed by the ticket or an existing reposit
 
 1. Gather enough project and policy context to state the real options. Read the code and existing configuration before asking what the repository can already answer.
 2. Present 2-3 viable options when they exist. For each, state the main benefit, cost, risk, reversibility, and consequence for the ticket's success criteria.
-3. Recommend one option and explain why, but do not select for the human.
-4. Ask the human to `approve` an option, `reject` it, `defer` it while explicitly accepting the uncertainty and naming an owner/consequence, or explicitly `delegate` the choice. Wait for the response. Silence is not approval.
-5. Record the ruling in the spec's Decision Record, including the source of the constraint and the human's exact decision.
+3. Recommend one option and explain why; select it only if the human explicitly delegated that decision.
+4. Ask the human to `approve` an option, `reject` it, `defer` it while explicitly accepting the uncertainty and naming an owner/consequence, or explicitly `delegate` the choice. Wait for the response. Silence is not approval. An earlier explicit delegation of this decision still applies; present the resulting choice rather than asking the human to delegate it again. A delegation covers only the decisions the human explicitly delegates; do not infer it from urgency or an earlier unrelated approval.
+5. Restate the chosen option and accepted trade-off for confirmation. Record the ruling in the spec's Decision Record, including the source of the constraint and the human's decision. A rejected option does not settle a decision until the human selects, delegates, or explicitly defers an alternative.
 
 Do not turn every small implementation detail into a question. The agent may choose private, reversible details that fit established project patterns and do not change approved behavior, scope, cost, security, or major interfaces. State those choices briefly as agent-selected with repository evidence.
 
-If the agent cannot decide whether a choice is consequential, gather more context. If it still cannot determine with confidence, classify the choice as a decision-gate item and ask the human. A load-bearing unresolved item blocks the spec: it stays in Open Questions and planning does not start until the human rules or explicitly accepts the uncertainty.
+If the agent cannot decide whether a choice is consequential, gather more context. If it still cannot determine with confidence, classify the choice as a decision-gate item and ask the human. A question that prevents the plan from being written is load-bearing and blocks handoff until resolved. A non-blocking deferral requires explicit human acceptance, an owner, a validation plan, and its consequence; record it in Assumptions and the Decision Record.
 
 **Presenting the design:**
 
@@ -171,8 +185,9 @@ Components, how they fit, and data flow. Point at existing code with
 
 For every consequential choice, record the decision name, options considered,
 selected option, authority/source, main trade-off, reversibility, and human
-ruling. If no consequential choice is open, write "No open decision-gate
-items; existing repository patterns and ticket constraints govern."
+ruling. Keep settled decisions here. If there are no consequential choices to
+record, write "No open decision-gate items; existing repository patterns and
+ticket constraints govern."
 
 - **D-001 - [decision area]:** [selected option]
   - Options: [A], [B], [C]
@@ -205,7 +220,9 @@ Explicit out-of-scope items - what this change deliberately does NOT do.
 
 ## Assumptions
 
-Bounds and dependencies taken as given.
+Bounds and dependencies, each marked validated, invalidated, or deferred with
+evidence or a validation plan. A human-accepted deferral includes its owner and
+consequence.
 
 ## Open Questions
 
@@ -223,7 +240,7 @@ Unresolved `[NEEDS CLARIFICATION]` items pulled up here, or "none."
 
 An unsupported FR/SC is scope creep: cut it; do not invent a tag to make it pass.
 
-**WHAT / WHY only.** State behavior, constraints, and the chosen approach - not step-by-step implementation (that belongs in `sdlc-plan`). Source paths/citations and technology constraints actually mandated by the ticket are allowed. They do not permit unrelated library choices, function designs, code, or runbooks.
+**WHAT / WHY only.** State behavior, constraints, architecture, and the chosen approach - not step-by-step implementation (that belongs in `sdlc-plan`). Include technology choices approved or explicitly delegated by the human, and cite their Decision Record entries; established or mandated technology constraints are also allowed. Do not add unrelated libraries, function designs, code, or runbooks.
 
 ## Spec Self-Review
 
@@ -232,7 +249,7 @@ After writing the spec, look at it with fresh eyes:
 1. **Placeholder scan:** Any "TBD", "TODO", or vague requirement? Fix it. Any unresolved question stays as an explicit `[NEEDS CLARIFICATION: ...]` marker, surfaced in Open Questions - never a silent guess.
 2. **Template completeness:** Are all mandatory sections present (Why/Context, Approach, User Scenarios & Testing, Architecture, Decision Record, Requirements, Non-Goals, Success Criteria)? Does every consequential choice have a ruling, and does every FR have an `FR-NNN` id and every success criterion an `SC-NNN` id?
 3. **Internal consistency:** Do any sections contradict each other? Do the requirements cover every user story's acceptance scenarios?
-4. **WHAT-not-HOW check:** Any unmandated function names, procedural detail, or code leaked in? Move it to the plan. Source citations and ticket-mandated constraints are allowed.
+4. **WHAT-not-HOW check:** Any unmandated function names, procedural detail, or code leaked in? Move it to the plan. Preserve source citations and technology choices approved, delegated, or mandated by the ticket or repository.
 5. **Scope check:** Is this focused enough for a single implementation plan, or does it need decomposition?
 6. **Ambiguity check:** Could any requirement be read two ways? Pick one and make it explicit.
 7. **Scope challenge (`sdlc-senior-engineer`):** For each requirement, ask whether it needs to exist at all (YAGNI); cut or justify speculative ones. Flag any new dependency `sdlc-senior-engineer`'s ladder would reject (reuse an existing helper, the stdlib, or an already-installed dependency before adding one). This removes scope only; it never removes a mandatory section.
@@ -244,7 +261,7 @@ Fix any issues inline. No need to re-review - just fix and move on.
 
 After the final edit and self-review, validate the spec with `sdlc-artifacts` when available. On a human-requested change, rerun self-review and any available validation before asking again. Report mismatches or an unavailable validator; do not claim a check ran when it did not.
 
-After the self-review passes, verify every consequential choice has a settled Decision Record ruling and no load-bearing Open Question remains. A rejected choice, or a deferred choice without explicit human acceptance, blocks handoff. Then ask the user to review the written spec:
+After the self-review passes, verify every consequential choice has a settled Decision Record ruling and no load-bearing Open Question remains. A rejected option with no settled alternative, or a deferred choice without explicit human acceptance, an owner, validation plan, and consequence, blocks handoff. Then ask the user to review the written spec:
 
 > "Spec written to `<path>`. Please review it before we write the implementation plan."
 
