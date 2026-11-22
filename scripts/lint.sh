@@ -22,10 +22,17 @@ find "$root" \( -type d \( -name .git -o -name .worktrees -o -name node_modules 
     case "$file" in
       *.sh) sh -n "$file" && dash -n "$file" || exit 1 ;;
       *.json)
-        grep -q "[^[:space:]]" "$file" || exit 1
-        yq eval-all -p=json -o=yaml -e "([.] | length == 1) and ($LINT_YAML_EXPR)" "$file" > /dev/null || exit 1
+        if ! grep -q "[^[:space:]]" "$file" || ! yq eval-all -p=json -o=yaml -e "([.] | length == 1) and ($LINT_YAML_EXPR)" "$file" > /dev/null; then
+          printf "FAIL: invalid JSON: %s\n" "$file" >&2
+          exit 1
+        fi
         ;;
-      *) yq eval-all -p=yaml -o=yaml -e "$LINT_YAML_EXPR" "$file" > /dev/null || exit 1 ;;
+      *)
+        if ! yq eval-all -p=yaml -o=yaml -e "$LINT_YAML_EXPR" "$file" > /dev/null; then
+          printf "FAIL: invalid YAML: %s\n" "$file" >&2
+          exit 1
+        fi
+        ;;
     esac
   done
 ' sh {} +
