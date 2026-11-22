@@ -49,6 +49,7 @@ for skills in "$home/.pi/agent/skills" "$home/.claude/skills" "$home/.config/ope
   for writer in rfc adr; do
     expect 0 test -f "$skills/sdlc-$writer/SKILL.md"
   done
+  expect 0 test -f "$skills/sdlc-debug/SKILL.md"
 done
 test -f "$home/.claude/commands/brainstorm.md"
 test -f "$home/.config/opencode/commands/brainstorm.md"
