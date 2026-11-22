@@ -351,6 +351,8 @@ cat > "$tmp/sdlc/verify/2026-01-02-example.md" << 'EOF'
 EOF
 expect 0 "$shell" "$validator" verify "$tmp/sdlc/verify/2026-01-02-example.md"
 expect 0 grep -F 'Verified head:' "$root/skills/sdlc-verify/SKILL.md"
+expect 0 grep -E '^[-] `Preamble`:.*base revision' "$root/skills/sdlc-verify/SKILL.md"
+expect 0 grep -E '^[-] `Ship gate`:.*identity gaps' "$root/skills/sdlc-verify/SKILL.md"
 expect 0 grep -F 'Verification Freshness' "$root/skills/sdlc-deploy/SKILL.md"
 expect 1 grep -F 'Requires a passing verdict from' "$root/commands/deploy.md"
 sed 's/## Ship gate/## Ship Gate/' "$tmp/sdlc/verify/2026-01-02-example.md" > "$tmp/sdlc/verify/2026-01-02-title-case.md"

@@ -24,7 +24,7 @@ A built change on a branch or PR. Use the ticket (the UAT case suite), criteria 
 
 ## Record Verification Identity
 
-Record the commit SHA and working-tree status immediately before and after each signal that runs. Record the base revision when available. Include uncommitted changes relevant to the change; a SHA alone does not identify those bytes. If all executed signals cover the same known SHA with a clean relevant working tree, record it as `Verified head: <SHA>`. If identity is unavailable, the head changes during verification, or relevant uncommitted changes were included, record `Verified head: unknown` and the per-signal identities and limitations instead. Never attribute a result to a commit that did not cover it; a verified head identifies the signals actually run, not missing or skipped signals.
+Record the commit SHA and working-tree status immediately before and after each signal that runs. Record the base revision used by review when available. Uncommitted code, tests, configuration, or criteria used by a signal are relevant; a SHA alone does not identify those bytes. When relevance is uncertain, treat the change as relevant. If all executed signals cover the same known SHA with a clean relevant working tree, record it as `Verified head: <SHA>`. If identity is unavailable, the head changes during verification, or relevant uncommitted changes were included, record `Verified head: unknown` and the per-signal identities and limitations instead. Never attribute a result to a commit that did not cover it; a verified head identifies the signals actually run, not missing or skipped signals.
 
 ## Signal 1 - Test suite
 
@@ -87,11 +87,11 @@ Write `sdlc/verify/YYYY-MM-DD-<slug>.md`:
 
 Start with a `# <title>` heading, followed by these `##` headings in order:
 
-- `Preamble`: target branch/PR; `Verified head: <SHA or unknown>`; per-signal identities and working-tree limitations when needed; the channel inventory, the kind→channel binding table, and the drift-check result.
+- `Preamble`: target branch/PR; `Verified head: <SHA or unknown>`; base revision used by review when available; per-signal identities and working-tree limitations when needed; the channel inventory, the kind→channel binding table, and the drift-check result.
 - `Test suite`: commands run, pass/fail counts, failure evidence pointers.
 - `Review`: the `sdlc-review` verdict and its model-per-lens table.
 - `UAT`: one row per case - `UAT-NNN`, traced `AC-NNN`, kinds, verdict, evidence pointer. Verdict counts: <p> PASS / <f> FAIL / <s> STALE / <b> BLOCKED.
-- `Ship gate`: recommended `READY TO MERGE` or `NOT READY - <the non-green or unrun signals>`; the heading is retained for the artifact contract, not an enforced merge gate.
+- `Ship gate`: recommended `READY TO MERGE` or `NOT READY - <the non-green or unrun signals and identity gaps>`; the heading is retained for the artifact contract, not an enforced merge gate.
 
 After the final edit, validate the report with `sdlc-artifacts` when available. Report mismatches or an unavailable validator without changing any case verdict; do not claim a check ran when it did not.
 
