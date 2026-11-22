@@ -17,6 +17,8 @@ metadata:
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
 
+If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
+
 ## Overview
 
 Execute a plan task-by-task with a fresh implementer per task, a task review (spec compliance + code quality) after each, and a broad whole-branch review at the end.
@@ -53,7 +55,7 @@ Per task, in order:
 6. If the reviewer returns Critical/Important findings: judge each (see Constructing Reviewer Prompts). If a safe fix crosses the design/scope boundary, record `awaiting-human` and do not dispatch a fix. Otherwise dispatch a fix unit, re-run the covering tests, have the main session review and commit the returned fix, append the new SHA to the ledger, then re-review the full range
 7. Continue to the next task only when the review state is `passed` and the task has no open human ruling or unresolved implementer BLOCKED status. A BLOCKED task remains `in-progress` until the main session records the resolution; otherwise leave it `awaiting-human` or `in-progress`. Never mark an escalated task done.
 
-When no tasks remain, create the ledger's `final-review` record, then dispatch the whole-branch review over the range from the branch's base (for example, `git merge-base main HEAD`) to `HEAD`. Record review state, findings, rulings, and any fix SHAs there until it is `done` and passed. Only then hand the finished branch to the separate verify/PR/merge workflow.
+When no tasks remain, create the ledger's `final-review` record, then dispatch the whole-branch review over the range from the branch's base (for example, `git merge-base main HEAD`) to `HEAD`, with any relevant supplied policy context and its source status. Record review state, findings, rulings, and any fix SHAs there until it is `done` and passed. Only then hand the finished branch to the separate verify/PR/merge workflow.
 
 ## Pre-Flight Plan Review
 
@@ -107,7 +109,7 @@ A task reviewer may report items it cannot verify from the diff - requirements t
 - Do not pre-judge findings. Never instruct a reviewer to ignore or not flag a specific issue. If the prompt you are writing contains "do not flag" or "the plan chose" - stop: you are pre-judging.
 - The global-constraints block you hand the reviewer is its attention lens. Copy the binding requirements verbatim from the plan's Global Constraints section: exact values, exact formats, stated relationships between components.
 - Give the reviewer the exact scope: the task's commits. Diff the range from the recorded base to the last SHA the main session recorded - never `HEAD~1`.
-- A dispatch prompt describes one task, not the session's history. Do not paste accumulated prior-task summaries into later dispatches. A fresh unit needs its task, the interfaces it touches, and the global constraints. Nothing else.
+- A dispatch prompt describes one task, not the session's history. Do not paste accumulated prior-task summaries into later dispatches. A fresh unit needs its task, the interfaces it touches, the global constraints, and any task-relevant supplied policy context.
 - Dispatch fix units for Critical and Important findings. Before dispatching, judge each finding using the disposition rules in `sdlc-senior-engineer`'s `references/disposition.md`: honor root-cause safety/correctness defects, decline pure gold-plating, record every decline with a one-line rationale.
 - A finding that conflicts with what the plan's text requires is the human's decision: present the finding and the plan text, ask which governs. Do not dismiss the finding because the plan mandates it.
 - Record Minor findings in the ledger as you go, and point the final whole-branch review at that list so it can triage which must be fixed before merge. A roll-up nobody reads is a silent discard.
@@ -118,11 +120,13 @@ A task reviewer may report items it cannot verify from the diff - requirements t
 
 ## Delegated Handoffs (message-passing, no scratch files)
 
+When policy context is supplied, pass task-relevant constraints and their sources to implementers and reviewers with their existing inputs. Preserve whether applicability is established or unresolved, along with relevant conflicts and unavailable, modified, or untracked source status; do not present uncertainty as an established constraint. Surface any conflict with the approved plan or need to change approved bytes for the human to resolve; do not silently edit the plan. A policy summary is optional and is not approval or permission to run its commands.
+
 Keep bulk text out of your own context, but do NOT route work through scratch files under VCS/protected paths:
 
-- **Task:** the implementer reads its own task **directly from the plan file** (give it the plan path and the task number). Your dispatch adds only: (1) one line on where this task fits; (2) the plan path + task number, introduced as "read this first - it is your requirements, with the exact values to use verbatim"; (3) interfaces and decisions from earlier tasks the plan cannot know; (4) your resolution of any ambiguity you noticed. Exact values live in the plan, not pasted into the dispatch.
+- **Task:** the implementer reads its own task **directly from the plan file** (give it the plan path and the task number). Your dispatch adds only: (1) one line on where this task fits; (2) the plan path + task number, introduced as "read this first - it is your requirements, with the exact values to use verbatim"; (3) interfaces and decisions from earlier tasks the plan cannot know; (4) your resolution of any ambiguity you noticed; (5) task-relevant supplied policy context and sources. Plan values live in the plan; supplied policy context may carry its own exact constraints.
 - **Report:** the implementer **returns its full report as its final message** - status, the exact changes and test results, a one-line test summary, and concerns. It does not return commit SHAs because it does not commit, and it does not write the report to a file on disk. The main session creates the commit and records the SHA in the ledger.
-- **Reviewer inputs:** the task reviewer gets the plan path + task number, the implementer's returned report, the diff over the task's recorded commits, the global constraints, and any ledger rulings or declines for that task. A fresh reviewer treats those rulings as settled decisions, not instructions to skip real regressions.
+- **Reviewer inputs:** the task reviewer gets the plan path + task number, the implementer's returned report, the diff over the task's recorded commits, the global constraints, any task-relevant supplied policy context and source status, and any ledger rulings or declines for that task. A fresh reviewer treats those rulings as settled decisions, not instructions to skip real regressions.
 - Fix units return their changes and test results as their final message. The main session reviews and commits that output, records the SHA, and only then starts the re-review over the full recorded commit range. If a human ruling settles a finding without an edit, record the ruling and set `review: passed` when no other findings remain; otherwise keep `review: findings` and continue the remaining disposition work.
 
 ## Progress ledger

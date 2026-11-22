@@ -7,6 +7,8 @@ description: >
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
 
+If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
+
 ## Overview
 
 Write one RFC per invocation, combining all named sources into one document. An RFC proposes a direction for discussion; it is not an implementation plan, a PRD, or an architecture decision record. This is an optional standalone skill and does not start another phase or stage or commit files.

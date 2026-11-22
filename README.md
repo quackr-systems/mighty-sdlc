@@ -62,6 +62,8 @@ Use the optional `sdlc-rfc` and `sdlc-adr` skills to write RFCs and architecture
 
 Use the optional `sdlc-debug` skill to investigate an observation or an ad hoc problem and carry its evidence and uncertainty to any next step the human chooses. It does not start a workflow or fix on its own.
 
+Use the optional `sdlc-policy` skill to identify task-relevant policy guidance, sources, and unresolved questions. Existing skills suggest it when policy questions remain unresolved; using it is not a prerequisite for a phase.
+
 Use `sdlc-review` to review an open pull request by URL, number, or current branch. An explicit review loop can post one terminal conversation comment; human approval and merging remain separate. The model configuration is confirmed once per session and reused until changed.
 
 In Pi, use a file path or paste the text in a follow-up after `/humanize`; Pi normalizes inline command arguments and can alter quotes and whitespace.

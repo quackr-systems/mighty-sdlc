@@ -18,6 +18,8 @@ metadata:
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
 
+If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
+
 ## Overview
 
 Adversarial review by panel. Given files or a pull request, resolve the review target and run the matching lens panel. Each lens is a separate reviewer subagent looking through one perspective; findings are synthesized into a single report and verdict.

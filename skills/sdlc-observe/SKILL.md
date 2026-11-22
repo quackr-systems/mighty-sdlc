@@ -10,6 +10,8 @@ description: >
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
 
+If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
+
 ## Overview
 
 The loop-closer. After a change ships, pull the post-deploy signals, see what the change is actually doing in the wild, and report whether it matches the intent and acceptance criteria it was built against. The human can use a confirmed problem to start a new intent via `/brainstorm`, feeding the next cycle.

@@ -8,6 +8,8 @@ description: >
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
 
+If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
+
 ## Overview
 
 Takes the approved PRD from the design phase and decomposes it into one or more ticket files at `sdlc/ticket/YYYY-MM-DD-<slug>.md` that, together, fulfill the PRD. Each ticket is a self-contained, workable unit that the build phase can implement in a single branch/worktree/PR. This skill is decomposition, not implementation planning: it produces the WHAT per unit (requirements, acceptance criteria, UAT cases), not the HOW (that is the build phase). It writes only. The main session gathers human approval, stages the exact approved ticket-set bytes, and owns the commit; delegated phase skills and workers never commit.

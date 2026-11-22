@@ -15,6 +15,8 @@ metadata:
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
 
+If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
+
 ## Overview
 
 Decompose an approved spec into bite-sized TDD tasks. DRY. YAGNI. TDD.
@@ -105,7 +107,7 @@ section.]
 ---
 ```
 
-**Global Constraints is a verbatim copy on purpose.** It is the one place the state-each-fact-once rule is deliberately broken, so do not "fix" it into a pointer to the spec. `sdlc-implement` hands each task's implementer the plan path and a task number and nothing else - the implementer never reads the spec, so a constraint that lives only there is invisible to it. Copy the exact values. Because the implementer reads only its task, include that task's executable constraints and exact check commands in the task itself; a Global-Constraints pointer alone cannot replace task requirements. Everything the implementer does _not_ need to execute - the problem statement, rationale, alternatives considered - stays a pointer.
+**Global Constraints is a verbatim copy on purpose.** It is the one place the state-each-fact-once rule is deliberately broken, so do not "fix" it into a pointer to the spec. `sdlc-implement` hands each task's implementer the plan path and a task number - the implementer never reads the spec, so a constraint that lives only there is invisible to it. Copy the exact values. When policy context is supplied, include applicable constraints and their sources in Global Constraints and relevant tasks; distinguish unresolved applicability from established constraints. Record known source revisions or modified/untracked status and surface conflicts or unavailable sources for the human's review without treating uncertainty as an established constraint. Because the implementer reads only its task, include that task's executable constraints and exact check commands in the task itself; a Global-Constraints pointer alone cannot replace task requirements. Everything the implementer does _not_ need to execute - the problem statement, rationale, alternatives considered - stays a pointer. A policy summary is optional and does not replace human approval of the plan.
 
 ## Task Structure
 

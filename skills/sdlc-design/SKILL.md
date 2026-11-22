@@ -15,6 +15,8 @@ metadata:
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
 
+If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
+
 ## Overview
 
 Produces exactly one output: one PRD per invocation at `sdlc/prd/YYYY-MM-DD-<slug>.md`, built from the accepted `intent.md` from the brainstorm phase. The PRD is the **product layer** - WHAT to build and WHY, with measurable success metrics. It is NOT an implementation spec: no architecture, no file paths, no tech stack, no task breakdown. Those live in the build phase. This skill writes only. The main session gathers human approval, stages the exact approved artifact bytes, and owns the commit; delegated phase skills and workers never commit.
@@ -29,7 +31,7 @@ Produces exactly one output: one PRD per invocation at `sdlc/prd/YYYY-MM-DD-<slu
 
 Before drafting, identify the consequential product choices not already settled by the approved intent: target users, scope and priorities, trade-offs, success measures, and non-goals. Do not invent open choices merely to ask questions.
 
-- Ground the discussion in the intent, relevant product evidence, and applicable policies. Inspect available evidence before asking what it can answer. Surface conflicts with the intent or earlier answers; distinguish evidence from assumptions and ask the human which governs. Apply the Conflict Rule to incompatible requirement claims.
+- Ground the discussion in the intent, relevant product evidence, and applicable policies. Inspect available evidence before asking what it can answer. Surface conflicts with the intent or earlier answers; distinguish evidence from assumptions and ask the human how to resolve them within applicable constraints. Apply the Conflict Rule to incompatible requirement claims.
 - Work through dependent decisions in order. Ask up to three related questions together; ask a decision-changing deep dive alone and wait for its answer. Compare viable product options and their consequences, recommend one when helpful, and let the human choose or explicitly delegate the decision. An existing explicit delegation still applies; do not infer one from urgency or silence.
 - Scale the challenge to the stakes. Examine a concrete failure or undesired outcome when a choice is costly, hard to reverse, or poorly evidenced; avoid interrogating private, reversible details already covered by the intent.
 - Record the chosen direction and trade-offs in the existing PRD sections. Track assumptions as validated, invalidated, or deferred with evidence or a validation plan; mark assumptions in the body and surface them in the Assumptions Index. Unresolved or deferred items belong in Open Questions with an owner and consequence. Do not turn a product question into an architecture or technology decision here.
@@ -77,7 +79,7 @@ Eight sections, exact, in this order:
 
 ## Policy as constraints
 
-Before drafting, load the org's skills/policies (brand, security, compliance, UX). Apply them as constraints on the PRD, not as afterthoughts in review. Flag every area of concern - especially where constraints conflict - in Open Questions, and name the policy owner for each so it can be resolved before `/refine` sees the PRD. Record which skills/policies were in force.
+Use applicable organizational guidance and policies when available, including brand, security, compliance, and UX constraints. Record the sources and surface conflicts or unavailable information in Open Questions without assuming a missing policy does not exist or inventing an owner. The human chooses how to proceed within applicable instructions, permissions, and independently binding policies; a policy summary is optional and is not an approval or a prerequisite.
 
 ## Conflict rule
 

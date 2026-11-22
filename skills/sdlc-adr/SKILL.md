@@ -7,6 +7,8 @@ description: >
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
 
+If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
+
 ## Overview
 
 Write one architecture decision record per invocation and, only when the human names a qualifying prior ADR, update that prior's supersession status. Product decisions belong in a PRD. This optional standalone skill does not start another phase or stage or commit files.
