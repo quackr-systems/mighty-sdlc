@@ -197,6 +197,10 @@ cat > "$plan" << 'EOF'
 None.
 EOF
 expect 0 "$shell" "$validator" plan "$plan"
+sed '/^\*\*Ticket:\*\*/d; /^\*\*Spec:\*\*/d' "$plan" > "$tmp/sdlc/plan/2026-01-02-no-prior.md"
+expect 0 "$shell" "$validator" plan "$tmp/sdlc/plan/2026-01-02-no-prior.md"
+sed 's/\*\*Spec:\*\* spec/\*\*Spec:\*\*/' "$plan" > "$tmp/sdlc/plan/2026-01-02-empty-spec.md"
+expect 1 "$shell" "$validator" plan "$tmp/sdlc/plan/2026-01-02-empty-spec.md"
 cd "$tmp/sdlc/plan"
 expect 0 "$shell" "$validator" plan 2026-01-02-example.md
 cd "$tmp/sdlc/intent"
@@ -340,6 +344,10 @@ cat > "$tmp/sdlc/spec/2026-01-02-example.md" << 'EOF'
 ## Success Criteria
 EOF
 expect 0 "$shell" "$validator" spec "$tmp/sdlc/spec/2026-01-02-example.md"
+sed '/^\*\*Ticket:\*\*/d' "$tmp/sdlc/spec/2026-01-02-example.md" > "$tmp/sdlc/spec/2026-01-02-no-prior.md"
+expect 0 "$shell" "$validator" spec "$tmp/sdlc/spec/2026-01-02-no-prior.md"
+sed 's/\*\*Ticket:\*\* ticket/\*\*Ticket:\*\*/' "$tmp/sdlc/spec/2026-01-02-example.md" > "$tmp/sdlc/spec/2026-01-02-empty-ticket.md"
+expect 1 "$shell" "$validator" spec "$tmp/sdlc/spec/2026-01-02-empty-ticket.md"
 sed 's/\*\*Status:\*\* draft/\*\*Status:\*\* wrong/' "$tmp/sdlc/spec/2026-01-02-example.md" > "$tmp/sdlc/spec/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" spec "$tmp/sdlc/spec/2026-01-02-bad.md"
 cat > "$tmp/sdlc/verify/2026-01-02-example.md" << 'EOF'

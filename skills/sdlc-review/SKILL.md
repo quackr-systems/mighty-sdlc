@@ -62,7 +62,7 @@ If loop mode is selected, read `references/loop.md` and follow it. It drives Ste
 
 In priority order:
 
-1. **Natural-language override.** A standalone PR number, a pull request URL identifying the requested review target, or an explicit request to review a PR with or without a number, → pr, even when a criteria home is supplied. A `PR-NNN` requirement ID or a passing mention of a PR, including its URL, is not a PR target cue. Otherwise, "spec" → spec (requires exactly one file). "plan" → plan. "ticket" → ticket (requires exactly one file). "implementation" or "impl", or a diff-vs-criteria review → implementation (two files: diff + criteria home). "diff" or "review this diff" with no criteria home → diff. An unrecognized cue is not an error: fall through to the file-count rule.
+1. **Natural-language override.** A standalone PR number, a pull request URL identifying the requested review target, or an explicit request to review a PR with or without a number, → pr, even when a criteria home is supplied. A `PR-NNN` requirement ID or a passing mention of a PR, including its URL, is not a PR target cue. Otherwise, "spec" → spec (requires exactly one file). "plan" → plan. "ticket" → ticket (requires exactly one file). "implementation" or "impl" with criteria → implementation; without criteria → diff and disclose the missing criteria home. A diff-vs-criteria review → implementation. "diff" or "review this diff" with no criteria home → diff. An unrecognized cue is not an error: fall through to the file-count rule.
 2. **File count.** No override + two files → implementation (file 1 = diff, file 2 = criteria home). No override + one file → go to step 3.
 3. **Path heuristic.** For one file, recognize the repository's artifact directories, whether the path is repository-relative, `./`-prefixed, or absolute: `sdlc/spec/` → spec; `sdlc/plan/` → plan; `sdlc/ticket/` → ticket. Otherwise → diff (no criteria home).
 
@@ -70,7 +70,7 @@ In priority order:
 
 - Every file path must exist and be readable; otherwise STOP, naming the offending path.
 - Zero files (and no diff or PR cue) → STOP with a usage reminder naming the targets.
-- An implementation cue with no criteria home → STOP: implementation requires both the diff and its criteria home.
+- An explicitly named criteria file that is missing or unreadable → STOP; do not silently substitute diff mode. With no criteria supplied, use diff mode and disclose the gap.
 - A PR target → resolve an open PR and prepare its pinned diff as described in `references/pr.md`; stop on an unresolved PR or missing access.
 
 ## Step 3 - Run the panel
@@ -132,12 +132,11 @@ Each lens is a reviewer perspective with a checklist (the floor, not the ceiling
 
 ### Code lenses (implementation, diff)
 
-**`correctness`** - Does the code do what the spec/plan promised?
+**`correctness`** - Does the code do what its available requirements promise?
 
-- Build a traceability matrix at review time: each FR/SC in the criteria home mapped against the landing diff's code and tests.
+- When a criteria home exists, build a traceability matrix mapping its actual requirements and tasks, including any FR/SC IDs, against the landing diff's code and tests. Without one, assess observable behavior and concrete defects without inventing criteria.
 - A traced criterion with zero landing code AND zero tests is **Critical**, category `Traceability-gap`, marker `[Gap]`, regardless of how clean the other dimensions are.
-- Behavior matches the plan: same status codes, same data shape, same error conditions - not a plausible-looking but different implementation.
-- Undocumented divergence: the diff takes a different approach than the plan specified, without a note saying why.
+- When a plan is supplied, check behavior and approach against it without assuming it was approved.
 
 **`security`** - Does the code introduce or fail to close a security or data-integrity gap?
 
@@ -146,9 +145,9 @@ Each lens is a reviewer perspective with a checklist (the floor, not the ceiling
 - No hardcoded secrets, no logging of sensitive values.
 - State writes handle partial failure without leaving inconsistent state.
 
-**`test-coverage`** - Does the test suite actually exercise every criterion?
+**`test-coverage`** - Does the test suite exercise the relevant behavior?
 
-- Each traced criterion has at least one test that would fail if its behavior regressed.
+- When criteria exist, each traced criterion has at least one test that would fail if its behavior regressed; otherwise assess coverage of observable changed behavior.
 - Assertions are specific (status code, return value, side effect), not vacuous.
 - Failure paths (invalid input, missing field, rate limit) are covered, not just the happy path.
 - No test-only stubs (`assertTrue(true)` without touching the criterion).
@@ -156,7 +155,7 @@ Each lens is a reviewer perspective with a checklist (the floor, not the ceiling
 **`quality`** - Is the code clean, appropriately scoped, and free of over-engineering?
 
 - No dead or unreachable code.
-- Scope discipline: the diff stays within the plan's stated task boundaries.
+- Scope discipline: the diff stays within the supplied request or plan's stated boundaries.
 - Consistent with surrounding code conventions (naming, structure, error handling).
 - Complexity is proportionate to the criterion it implements.
 - Comments explain _why_, not _what_. No project-state narration, decision defenses, or historic archaeology in comments.

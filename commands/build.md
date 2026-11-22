@@ -1,14 +1,14 @@
 ---
-description: "Build an approved ticket: spec, plan, then code"
-argument-hint: "[ticket ref]"
+description: "Build from a ticket, plan, or direct request"
+argument-hint: "[request or source]"
 ---
 
-The ticket to build, if any: $ARGUMENTS
+The work to build, if any: $ARGUMENTS
 
-One ticket, one branch, one PR. Run these in order:
+Prior artifacts are strongly recommended, not required. Respect the human's requested scope: use a supplied plan or direct task without generating missing artifacts, or offer the full sequence below when the human selects it. Record source and review state honestly; do not infer artifact approval, commit permission, or permission to bypass applicable rules.
 
-1. `sdlc-spec` - write the implementation spec (`sdlc/spec/YYYY-MM-DD-<slug>.md`) from the ticket. Then run `sdlc-review` on the spec (loop mode, drive to APPROVED). Human approval.
-2. `sdlc-plan` - write the step-by-step TDD plan (`sdlc/plan/YYYY-MM-DD-<slug>.md`) from the approved spec. Then run `sdlc-review` on the plan (loop mode, drive to APPROVED). Human approval.
-3. `sdlc-implement` - execute the approved plan task-by-task in a `sdlc-worktree` worktree, TDD with a review gate per task.
+1. `sdlc-spec` - write the implementation spec from the available source. Review and human approval are strongly recommended.
+2. `sdlc-plan` - write a plan from the spec or other source. Review and human approval are strongly recommended.
+3. `sdlc-implement` - execute the selected plan or direct task in a `sdlc-worktree` worktree, with task review and TDD when selected.
 
-The main session gathers human approval, stages, and commits the spec and plan before the next step uses them. It may add decision receipts from `sdlc-artifacts`. Nothing is coded until both are approved and committed. Hand the finished branch to `/verify`.
+The main session owns any authorized staging and commits. Report missing reviews, decisions, or evidence; the human chooses subsequent verification and handoff.

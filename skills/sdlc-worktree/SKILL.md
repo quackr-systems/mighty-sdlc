@@ -1,7 +1,7 @@
 ---
 name: sdlc-worktree
 description: >
-  Use when starting build work. Ensures one ticket, one branch, one worktree,
+  Use when starting build work. Ensures one work unit, one branch, one worktree,
   one PR, with a clean test baseline.
   Triggers: "set up a worktree", "isolate this branch", "start the build".
 metadata:
@@ -19,9 +19,9 @@ If a policy question remains unresolved, suggest optional `sdlc-policy`; it is n
 
 ## Overview
 
-Build work happens in an isolated workspace, never directly on the user's current checkout. Pipeline contract: **one ticket = one branch = one worktree = one PR.**
+Build work normally happens in an isolated workspace, not directly on the user's current checkout. Prefer one work unit, branch, worktree, and PR. A ticket is strongly recommended but not required; the human's task or plan can define the work unit.
 
-Announce at start: "Setting up an isolated worktree for this ticket."
+Announce at start: "Setting up an isolated worktree for this work."
 
 ## Step 0: Detect existing isolation
 
@@ -35,13 +35,13 @@ GIT_COMMON=$(git rev-parse --git-common-dir 2>/dev/null)
 BRANCH=$(git branch --show-current 2>/dev/null)
 ```
 
-- `GIT_DIR != GIT_COMMON` (and not a submodule - check `git rev-parse --show-superproject-working-tree`): already in a linked worktree. Reuse it if it matches this ticket's branch; otherwise stop and report - do not nest worktrees.
+- `GIT_DIR != GIT_COMMON` (and not a submodule - check `git rev-parse --show-superproject-working-tree`): already in a linked worktree. Reuse it if it matches this work unit's branch; otherwise stop and report - do not nest worktrees.
 - `GIT_DIR == GIT_COMMON`: normal checkout, continue to Step 1.
 - Not a git repo at all: report the blocker and stop. Do not `git init` on the user's folder without asking.
 
 ## Step 1: Branch naming
 
-- Name: `sdlc-<ticket-slug>` where the ticket slug comes from the ticket filename (e.g. `sdlc-ticket-2026-11-01-claims-status`).
+- Name: `sdlc-<work-slug>`, derived from the ticket filename when available, otherwise the plan or task, or use the human's chosen name.
 - Allowed characters: `[A-Za-z0-9._-]` only. **No `/` in branch names.**
 - If the branch already exists, ask: resume it (check out its worktree) or pick a fresh suffix. Never silently force-push or delete.
 
@@ -49,14 +49,14 @@ BRANCH=$(git branch --show-current 2>/dev/null)
 
 Preferred location: `<repo-root>/.worktrees/<branch>`.
 
-If `.worktrees/` exists in the repo, use it. If it doesn't exist, create it and make sure it's ignored:
+Before creating a project-local worktree, verify the location is ignored:
 
 ```bash
 LOCATION=".worktrees"
-git check-ignore -q "$LOCATION" || echo "$LOCATION/" >> .gitignore
+git check-ignore -q "$LOCATION/"
 ```
 
-The `.gitignore` edit is idempotent: check for the exact entry first, append one line only if absent, preserve the trailing newline, never reorder or rewrite existing entries. If you had to add the entry, commit that `.gitignore` change on its own first so the worktree contents are never tracked.
+If it is not ignored, report the issue and ask before changing ignore rules; never silently edit or commit `.gitignore`. Honor applicable location instructions and do not overwrite existing work.
 
 ```bash
 git worktree add -b "$BRANCH" "$REPO_ROOT/$LOCATION/$BRANCH"
@@ -78,7 +78,7 @@ Before writing any code, run the project's test suite once (project-appropriate 
 ```
 Worktree ready at <full path> on branch <branch>
 Baseline: <passing (N tests) | failing (reported) | no test setup>
-Ready to implement <ticket>.
+Ready to implement <work unit>.
 ```
 
 ## Red flags
@@ -87,7 +87,7 @@ Ready to implement <ticket>.
 - Working on the user's active branch "because it's faster"
 - Skipping `git check-ignore` for a project-local worktree (contents get tracked and pollute `git status`)
 - Proceeding past a failing baseline
-- Reusing another ticket's worktree or branch
+- Reusing another work unit's worktree or branch
 
 ## Cleanup
 

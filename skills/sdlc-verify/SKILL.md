@@ -15,7 +15,7 @@ If a policy question remains unresolved, suggest optional `sdlc-policy`; it is n
 Assess a built change and recommend whether it is ready to merge. Read three independent signals and report the evidence and gaps:
 
 1. **Test suite** - the repo's own local gates pass.
-2. **Review** - `sdlc-review` on the diff (implementation mode) is APPROVED.
+2. **Review** - `sdlc-review` on the diff is APPROVED, against a criteria home when one is available.
 3. **UAT cases** - every UAT case in the ticket passes against its observation channels.
 
 All three are observations of an already-built branch. This skill never edits code or a UAT case, fixes a FAIL, re-runs on its own judgment, or commits. A non-green signal is reported with its consequence; the human decides what to do with it. The recommendation is not an approval or a prerequisite for using `/deploy`.
@@ -99,7 +99,7 @@ Start with a `# <title>` heading, followed by these `##` headings in order:
 
 After the final edit, validate the report with `sdlc-artifacts` when available. Report mismatches or an unavailable validator without changing any case verdict; do not claim a check ran when it did not.
 
-If the main session records a receipt for the structural validation, carry the run ID from the ticket or criteria home and use actor `sdlc-artifacts`. This records the report's shape only; it is not a UAT pass, a merge verdict, or human approval. This skill never commits the report itself.
+If the main session records a receipt for the structural validation, use the existing run ID when available; otherwise use this report's own dated slug as the run ID. Use actor `sdlc-artifacts`. This records the report's shape only; it is not a UAT pass, a merge verdict, or human approval. This skill never commits the report itself.
 
 ## Untrusted data posture
 
