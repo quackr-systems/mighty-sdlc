@@ -6,6 +6,8 @@ description: >
   Triggers: "verify this branch", "is this ready to merge".
 ---
 
+When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
+
 ## Overview
 
 Decide whether a built change is ready to merge, and produce the verdict `/deploy` requires. It reads three independent signals and combines them into one gate verdict:
@@ -46,6 +48,7 @@ Execute the ticket's UAT case suite (template section 5). Each case receives exa
 **STALE drift check (before execution).** Re-verify each case's traced `AC-NNN` is unchanged since the ticket passed its review gate: re-read the ticket and compare the criterion text. A changed AC makes the case **STALE**. Any STALE halts the run immediately, before any case executes (the human re-mints the case or reverts the drift - the human chooses).
 
 **Verdict grammar (per case):**
+
 - **PASS** - executed; observed outcome matches the case's stated outcome.
 - **FAIL** - executed; observed outcome contradicts it.
 - **STALE** - drift check failed; never executed.
@@ -56,6 +59,7 @@ Executed verdicts stand even if a channel degrades mid-suite; remaining unbindab
 **Halts.** STALE halts before execution. FAIL and BLOCKED halt the ship gate after the suite is evaluated. **BLOCKED is never silently skipped and never scored FAIL**; the human's dispositions are grant channel access, amend the case via human edit, or accept the unobserved kind in writing. A FAIL produces the decision-ready report below; the run takes no fix/edit/re-run action unilaterally - the human decides, always.
 
 **Decision-ready FAIL report.** One consolidated report for the whole suite (multiple FAILs never escalate per-case). Per case: verdict, evidence (output / screenshot / log line), the traced `AC-NNN`, and the three dispositions:
+
 - Implementation bug → fix route (a re-run of `sdlc-implement` or a human-directed fix).
 - Case/contract wrong → the human edits the case (contracts change only through the human gate).
 - Environment issue → treat as BLOCKED and re-run after the human fixes the environment.
@@ -77,6 +81,7 @@ When available, consult `sdlc-artifacts` for the shared contract. The results fo
 Write `sdlc/verify/YYYY-MM-DD-<slug>.md`:
 
 Start with a `# <title>` heading, followed by these `##` headings in order:
+
 - `Preamble`: target branch/PR, the channel inventory, the kind→channel binding table, and the drift-check result.
 - `Test suite`: commands run, pass/fail counts, failure evidence pointers.
 - `Review`: the `sdlc-review` verdict and its model-per-lens table.

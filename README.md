@@ -16,6 +16,10 @@ make install INSTALL_ARGS="--target pi --dry-run"
 
 Run `make test` to test `ash`, `bash`, `dash`, and `zsh` in one Alpine container. This requires Docker and network access to install the test packages; it does not install anything into the host. GitHub Actions runs the same tests on pull requests and pushes to `main` when the test, installer, Makefile, copied command or skill files, or test workflow changes. The scripts can also be run directly without Make or Docker: `./install.sh` and `sh tests/test-artifacts.sh`.
 
+Run `make lint` to check command and skill frontmatter, YAML, JSON, shell syntax, and the Makefile without formatting files. It requires Docker and network access to install the check's packages. GitHub Actions runs the syntax check when its inputs change.
+
+Run `npm ci` with Node.js 24, then `make format` to format Markdown, JSON, YAML, and shell scripts. Markdown prose uses one line per paragraph or list item; code fences are not reformatted. Shell scripts use POSIX syntax.
+
 **`npx skills`** - discovery + updates via the `skills` CLI (`skills.sh`):
 
 ```bash
@@ -31,7 +35,7 @@ The skills CLI manages skills only; the slash commands (`/brainstorm`, `/design`
 
 ```
 skills/<skill-name>/SKILL.md   # one directory per skill, nothing else required
-commands/<phase>.md            # one slash command per SDLC phase (brainstorm, design, refine, build, verify, deploy, observe)
+commands/<name>.md             # slash commands for SDLC phases and supporting skills
 install.sh                     # installs the commands + skills into your harness(es)
 sdlc/                          # per-target-repo artifact home, one subfolder per phase (intent/, prd/, ticket/, spec/, plan/, verify/, observation/, state/)
 skills.sh.json                 # optional: grouping metadata for skills.sh
@@ -48,6 +52,10 @@ The commands form the pipeline; they are the orchestrators that explicitly seque
 - **`/verify`** → `sdlc/verify/` - the verdict: ready to merge or not
 - **`/deploy`** → merged PR - shipped to the base branch
 - **`/observe`** → `sdlc/observation/` - findings; a confirmed problem becomes a new intent via `/brainstorm`, closing the loop
+
+Use `/humanize` to invoke `sdlc-humanize` directly on text or a file.
+
+In Pi, use a file path or paste the text in a follow-up after `/humanize`; Pi normalizes inline command arguments and can alter quotes and whitespace.
 
 For repo-local discovery, `.claude/skills`, `.opencode/skills`, and `.pi/skills` are symlinks to the canonical `skills/` directory. Keep changes in `skills/`; do not duplicate them into the harness directories.
 

@@ -1,0 +1,29 @@
+name: Syntax
+
+on:
+  pull_request:
+    paths: &lint_paths
+      - .github/workflows/**
+      - Makefile
+      - commands/*.md
+      - skills/**/SKILL.md
+      - "**/*.json"
+      - "**/*.yaml"
+      - "**/*.yml"
+      - "**/*.sh"
+  push:
+    branches:
+      - main
+    paths: *lint_paths
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: make lint

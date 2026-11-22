@@ -10,16 +10,16 @@ trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 count=0
 
 expect() {
-    wanted=$1
-    shift
-    actual=0
-    "$@" >"$tmp/output" 2>&1 || actual=$?
-    if [ "$actual" -ne "$wanted" ]; then
-        printf 'FAIL: expected exit %s, got %s: %s\n' "$wanted" "$actual" "$*" >&2
-        cat "$tmp/output" >&2
-        exit 1
-    fi
-    count=$((count + 1))
+  wanted=$1
+  shift
+  actual=0
+  "$@" > "$tmp/output" 2>&1 || actual=$?
+  if [ "$actual" -ne "$wanted" ]; then
+    printf 'FAIL: expected exit %s, got %s: %s\n' "$wanted" "$actual" "$*" >&2
+    cat "$tmp/output" >&2
+    exit 1
+  fi
+  count=$((count + 1))
 }
 
 home=$tmp/home\ with\ spaces
@@ -28,31 +28,45 @@ expect 1 env HOME="$home" "$shell" "$root/install.sh"
 expect 2 env HOME="$home" "$shell" "$root/install.sh" --target
 expect 2 env HOME="$home" "$shell" "$root/install.sh" --target unknown
 expect 0 env HOME="$home" "$shell" "$root/install.sh" --target pi --dry-run
-if [ -e "$home/.pi" ]; then printf '%s\n' 'FAIL: dry-run created installation files' >&2; exit 1; fi
+if [ -e "$home/.pi" ]; then
+  printf '%s\n' 'FAIL: dry-run created installation files' >&2
+  exit 1
+fi
 expect 0 env HOME="$home" "$shell" "$root/install.sh" --target pi
 test -f "$home/.pi/agent/prompts/brainstorm.md"
+expect 0 test -f "$home/.pi/agent/prompts/humanize.md"
+expect 0 grep -F 'sdlc-humanize' "$home/.pi/agent/prompts/humanize.md"
+expect 0 grep -F "\$ARGUMENTS" "$home/.pi/agent/prompts/humanize.md"
 test -f "$home/.pi/agent/skills/sdlc-artifacts/validate.sh"
 expect 0 env HOME="$home" "$shell" "$root/install.sh" --target claude --target opencode
 test -f "$home/.claude/commands/brainstorm.md"
 test -f "$home/.config/opencode/commands/brainstorm.md"
+expect 0 test -f "$home/.claude/commands/humanize.md"
+expect 0 test -f "$home/.config/opencode/commands/humanize.md"
 test -f "$home/.claude/skills/sdlc-artifacts/approval.sh"
 test -f "$home/.config/opencode/skills/sdlc-artifacts/approval.sh"
+for command in "$root"/commands/*.md; do
+  name=${command##*/}
+  for dest in "$home/.pi/agent/prompts" "$home/.claude/commands" "$home/.config/opencode/commands"; do
+    expect 0 grep -F "\$ARGUMENTS" "$dest/$name"
+  done
+done
 expect 0 env HOME="$home" "$shell" "$root/install.sh" --dry-run
-grep -F '==> claude' "$tmp/output" >/dev/null
-grep -F '==> opencode' "$tmp/output" >/dev/null
-grep -F '==> pi' "$tmp/output" >/dev/null
-if command -v make >/dev/null 2>&1; then
-    expect 0 env HOME="$home" make -s -C "$root" install 'INSTALL_ARGS=--target pi'
-    printf '%s\n' 'old installed content' > "$home/.pi/agent/skills/sdlc-artifacts/SKILL.md"
-    expect 0 env HOME="$home" make -s -C "$root" update 'INSTALL_ARGS=--target pi'
-    cmp "$root/skills/sdlc-artifacts/SKILL.md" "$home/.pi/agent/skills/sdlc-artifacts/SKILL.md"
+grep -F '==> claude' "$tmp/output" > /dev/null
+grep -F '==> opencode' "$tmp/output" > /dev/null
+grep -F '==> pi' "$tmp/output" > /dev/null
+if command -v make > /dev/null 2>&1; then
+  expect 0 env HOME="$home" make -s -C "$root" install 'INSTALL_ARGS=--target pi'
+  printf '%s\n' 'old installed content' > "$home/.pi/agent/skills/sdlc-artifacts/SKILL.md"
+  expect 0 env HOME="$home" make -s -C "$root" update 'INSTALL_ARGS=--target pi'
+  cmp "$root/skills/sdlc-artifacts/SKILL.md" "$home/.pi/agent/skills/sdlc-artifacts/SKILL.md"
 else
-    printf '%s\n' 'SKIP: make unavailable; Make target checks not run'
+  printf '%s\n' 'SKIP: make unavailable; Make target checks not run'
 fi
 
 mkdir -p "$tmp/sdlc/intent" "$tmp/sdlc/ticket" "$tmp/sdlc/plan"
 intent=$tmp/sdlc/intent/2026-01-02-example.md
-cat >"$intent" <<'EOF'
+cat > "$intent" << 'EOF'
 ---
 author: User
 date: 2026-01-02
@@ -79,24 +93,26 @@ None.
 None.
 EOF
 expect 0 "$shell" "$validator" intent "$intent"
-sed 's/## Problem/## Incorrect/' "$intent" >"$tmp/bad.md"
+sed 's/## Proposed outcome/## Proposed Outcome/' "$intent" > "$tmp/sdlc/intent/2026-01-02-title-case.md"
+expect 1 "$shell" "$validator" intent "$tmp/sdlc/intent/2026-01-02-title-case.md"
+sed 's/## Problem/## Incorrect/' "$intent" > "$tmp/bad.md"
 expect 1 "$shell" "$validator" intent "$tmp/bad.md" --allow-folder-override --allow-filename-override
-grep -F 'Problem' "$tmp/output" >/dev/null
+grep -F 'Problem' "$tmp/output" > /dev/null
 expect 2 "$shell" "$validator" unknown "$intent"
 expect 1 "$shell" "$validator" intent "$tmp/bad.md" --allow-folder-override
 cp "$intent" "$tmp/custom.md"
 expect 1 "$shell" "$validator" intent "$tmp/custom.md" --allow-folder-override
 expect 1 "$shell" "$validator" intent "$tmp/custom.md" --allow-filename-override
 expect 0 "$shell" "$validator" intent "$tmp/custom.md" --allow-folder-override --allow-filename-override
-sed 's/status: draft/status: approved/' "$intent" >"$tmp/sdlc/intent/2026-01-02-bad.md"
+sed 's/status: draft/status: approved/' "$intent" > "$tmp/sdlc/intent/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" intent "$tmp/sdlc/intent/2026-01-02-bad.md"
-grep -F 'status' "$tmp/output" >/dev/null
-awk '$0 == "## Problem" { print "## Proposed outcome"; next } $0 == "## Proposed outcome" { print "## Problem"; next } { print }' "$intent" >"$tmp/sdlc/intent/2026-01-02-bad.md"
+grep -F 'status' "$tmp/output" > /dev/null
+awk '$0 == "## Problem" { print "## Proposed outcome"; next } $0 == "## Proposed outcome" { print "## Problem"; next } { print }' "$intent" > "$tmp/sdlc/intent/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" intent "$tmp/sdlc/intent/2026-01-02-bad.md"
-grep -F 'out of order' "$tmp/output" >/dev/null
+grep -F 'out of order' "$tmp/output" > /dev/null
 
 ticket=$tmp/sdlc/ticket/2026-01-02-example.md
-cat >"$ticket" <<'EOF'
+cat > "$ticket" << 'EOF'
 # Ticket
 ## 1. Prerequisite artifacts
 PRD
@@ -112,33 +128,35 @@ Problem
 None.
 EOF
 expect 0 "$shell" "$validator" ticket "$ticket"
-sed 's/PR-001, when/PR-999, when/' "$ticket" >"$tmp/sdlc/ticket/2026-01-02-bad.md"
+sed 's/## 3. Product requirements/## 3. Product Requirements/' "$ticket" > "$tmp/sdlc/ticket/2026-01-02-title-case.md"
+expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-title-case.md"
+sed 's/PR-001, when/PR-999, when/' "$ticket" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
-grep -F 'PR-999' "$tmp/output" >/dev/null
-sed 's/Given PR-001/Given SPR-001/' "$ticket" >"$tmp/sdlc/ticket/2026-01-02-bad.md"
+grep -F 'PR-999' "$tmp/output" > /dev/null
+sed 's/Given PR-001/Given SPR-001/' "$ticket" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
-grep -F 'missing PR reference' "$tmp/output" >/dev/null
-sed 's/kinds: response/kinds: bogus/' "$ticket" >"$tmp/sdlc/ticket/2026-01-02-bad.md"
+grep -F 'missing PR reference' "$tmp/output" > /dev/null
+sed 's/kinds: response/kinds: bogus/' "$ticket" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
-sed 's/kinds: response/kinds: RESPONSE/' "$ticket" >"$tmp/sdlc/ticket/2026-01-02-bad.md"
+sed 's/kinds: response/kinds: RESPONSE/' "$ticket" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
-sed 's/traces AC-001/traces AC-999/' "$ticket" >"$tmp/sdlc/ticket/2026-01-02-bad.md"
+sed 's/traces AC-001/traces AC-999/' "$ticket" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
-grep -F 'AC-999' "$tmp/output" >/dev/null
-sed 's/traces AC-001/no trace/' "$ticket" >"$tmp/sdlc/ticket/2026-01-02-bad.md"
+grep -F 'AC-999' "$tmp/output" > /dev/null
+sed 's/traces AC-001/no trace/' "$ticket" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
-grep -F 'missing AC reference' "$tmp/output" >/dev/null
+grep -F 'missing AC reference' "$tmp/output" > /dev/null
 
-cat "$ticket" >"$tmp/sdlc/ticket/2026-01-02-bad.md"
-printf '%s\n' '- **PR-001:** Duplicate' >>"$tmp/sdlc/ticket/2026-01-02-bad.md"
+cat "$ticket" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
+printf '%s\n' '- **PR-001:** Duplicate' >> "$tmp/sdlc/ticket/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
-grep -F 'duplicate ID: PR-001' "$tmp/output" >/dev/null
-awk '$0 == "- **PR-001:** Work" { print "PR-001 is only a reference."; next } { print }' "$ticket" >"$tmp/sdlc/ticket/2026-01-02-bad.md"
+grep -F 'duplicate ID: PR-001' "$tmp/output" > /dev/null
+awk '$0 == "- **PR-001:** Work" { print "PR-001 is only a reference."; next } { print }' "$ticket" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
-grep -F 'missing defined ID: PR' "$tmp/output" >/dev/null
+grep -F 'missing defined ID: PR' "$tmp/output" > /dev/null
 
 plan=$tmp/sdlc/plan/2026-01-02-example.md
-cat >"$plan" <<'EOF'
+cat > "$plan" << 'EOF'
 # Plan
 ```markdown
 **Ticket:** ticket
@@ -151,8 +169,8 @@ cat >"$plan" <<'EOF'
 None.
 EOF
 expect 1 "$shell" "$validator" plan "$plan"
-grep -F 'header' "$tmp/output" >/dev/null
-cat >"$plan" <<'EOF'
+grep -F 'header' "$tmp/output" > /dev/null
+cat > "$plan" << 'EOF'
 # Plan
 **Ticket:** ticket
 **Spec:** spec
@@ -168,11 +186,11 @@ expect 0 "$shell" "$validator" plan 2026-01-02-example.md
 cd "$tmp/sdlc/intent"
 expect 0 "$shell" "$validator" plan ../plan/2026-01-02-example.md
 cd "$root"
-sed 's/\*\*Goal:\*\* goal/\*\*Goal:\*\*/' "$plan" >"$tmp/sdlc/plan/2026-01-02-bad.md"
+sed 's/\*\*Goal:\*\* goal/\*\*Goal:\*\*/' "$plan" > "$tmp/sdlc/plan/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" plan "$tmp/sdlc/plan/2026-01-02-bad.md"
 
 mkdir -p "$tmp/sdlc/prd" "$tmp/sdlc/spec" "$tmp/sdlc/verify" "$tmp/sdlc/observation"
-cat >"$tmp/sdlc/prd/2026-01-02-example.md" <<'EOF'
+cat > "$tmp/sdlc/prd/2026-01-02-example.md" << 'EOF'
 # PRD
 ## Vision
 ## Target User / jobs-to-be-done
@@ -184,9 +202,9 @@ cat >"$tmp/sdlc/prd/2026-01-02-example.md" <<'EOF'
 ## Assumptions Index
 EOF
 expect 0 "$shell" "$validator" prd "$tmp/sdlc/prd/2026-01-02-example.md"
-sed 's/## Vision/## Wrong/' "$tmp/sdlc/prd/2026-01-02-example.md" >"$tmp/sdlc/prd/2026-01-02-bad.md"
+sed 's/## Vision/## Wrong/' "$tmp/sdlc/prd/2026-01-02-example.md" > "$tmp/sdlc/prd/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" prd "$tmp/sdlc/prd/2026-01-02-bad.md"
-cat >"$tmp/sdlc/spec/2026-01-02-example.md" <<'EOF'
+cat > "$tmp/sdlc/spec/2026-01-02-example.md" << 'EOF'
 # Feature Specification: Example
 **Status:** draft
 **Created:** 2026-01-02
@@ -201,9 +219,9 @@ cat >"$tmp/sdlc/spec/2026-01-02-example.md" <<'EOF'
 ## Success Criteria
 EOF
 expect 0 "$shell" "$validator" spec "$tmp/sdlc/spec/2026-01-02-example.md"
-sed 's/\*\*Status:\*\* draft/\*\*Status:\*\* wrong/' "$tmp/sdlc/spec/2026-01-02-example.md" >"$tmp/sdlc/spec/2026-01-02-bad.md"
+sed 's/\*\*Status:\*\* draft/\*\*Status:\*\* wrong/' "$tmp/sdlc/spec/2026-01-02-example.md" > "$tmp/sdlc/spec/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" spec "$tmp/sdlc/spec/2026-01-02-bad.md"
-cat >"$tmp/sdlc/verify/2026-01-02-example.md" <<'EOF'
+cat > "$tmp/sdlc/verify/2026-01-02-example.md" << 'EOF'
 # Verification
 ## Preamble
 ## Test suite
@@ -212,9 +230,11 @@ cat >"$tmp/sdlc/verify/2026-01-02-example.md" <<'EOF'
 ## Ship gate
 EOF
 expect 0 "$shell" "$validator" verify "$tmp/sdlc/verify/2026-01-02-example.md"
-sed 's/## Ship gate/## Wrong/' "$tmp/sdlc/verify/2026-01-02-example.md" >"$tmp/sdlc/verify/2026-01-02-bad.md"
+sed 's/## Ship gate/## Ship Gate/' "$tmp/sdlc/verify/2026-01-02-example.md" > "$tmp/sdlc/verify/2026-01-02-title-case.md"
+expect 1 "$shell" "$validator" verify "$tmp/sdlc/verify/2026-01-02-title-case.md"
+sed 's/## Ship gate/## Wrong/' "$tmp/sdlc/verify/2026-01-02-example.md" > "$tmp/sdlc/verify/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" verify "$tmp/sdlc/verify/2026-01-02-bad.md"
-cat >"$tmp/sdlc/observation/2026-01-02-example.md" <<'EOF'
+cat > "$tmp/sdlc/observation/2026-01-02-example.md" << 'EOF'
 # Observation
 ## Preamble
 ## Signals
@@ -222,7 +242,7 @@ cat >"$tmp/sdlc/observation/2026-01-02-example.md" <<'EOF'
 ## Verdict
 EOF
 expect 0 "$shell" "$validator" observation "$tmp/sdlc/observation/2026-01-02-example.md"
-cat >"$tmp/sdlc/observation/2026-01-02-bad.md" <<'EOF'
+cat > "$tmp/sdlc/observation/2026-01-02-bad.md" << 'EOF'
 # Observation
 ## Preamble
 ## Signals
@@ -232,122 +252,135 @@ cat >"$tmp/sdlc/observation/2026-01-02-bad.md" <<'EOF'
 ## Verdict
 EOF
 expect 1 "$shell" "$validator" observation "$tmp/sdlc/observation/2026-01-02-bad.md"
-grep -F 'missing heading: Findings' "$tmp/output" >/dev/null
+grep -F 'missing heading: Findings' "$tmp/output" > /dev/null
 
 for pair in brainstorm:intent design:prd refine:ticket spec:spec plan:plan verify:verify observe:observation; do
-    writer=${pair%%:*}
-    kind=${pair#*:}
-    skill=$root/skills/sdlc-$writer/SKILL.md
-    grep -F 'sdlc-artifacts' "$skill" >/dev/null
-    grep -F "sdlc/$kind/" "$skill" >/dev/null
+  writer=${pair%%:*}
+  kind=${pair#*:}
+  skill=$root/skills/sdlc-$writer/SKILL.md
+  grep -F 'sdlc-artifacts' "$skill" > /dev/null
+  grep -F "sdlc/$kind/" "$skill" > /dev/null
 done
 
-if command -v git >/dev/null 2>&1; then
-    repo=$tmp/repo
-    mkdir "$repo"
-    git init -q "$repo"
-    cd "$repo"
-    git config user.name Tester
-    git config user.email test@example.com
-    printf '# Document\n' > artifact.md
-    expect 1 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
-    git add artifact.md
-    expect 2 "$shell" "$approval" make human artifact.md --run run-1 --actor '   '
-    printf '# Worktree differs from the staged receipt\n' > artifact.md
-    expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
-    printf '# Document\n' > artifact.md
-    expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
-    human=$(cat "$tmp/output")
-    expect 0 "$shell" "$approval" make machine artifact.md --run run-1 --actor review-panel
-    machine=$(cat "$tmp/output")
-    git commit -q -m 'Approve' -m "$human
+for skill in "$root"/skills/sdlc-*/SKILL.md; do
+  case "$skill" in */sdlc-humanize/SKILL.md) continue ;; esac
+  if ! grep -F "invoke \`sdlc-humanize\`" "$skill" > /dev/null; then
+    printf 'FAIL: missing humanization requirement in %s\n' "$skill" >&2
+    exit 1
+  fi
+  if ! grep -F 'If unavailable, skip the pass and continue.' "$skill" > /dev/null; then
+    printf 'FAIL: missing humanization fallback in %s\n' "$skill" >&2
+    exit 1
+  fi
+done
+grep -F 'name: sdlc-humanize' "$root/skills/sdlc-humanize/SKILL.md" > /dev/null
+
+if command -v git > /dev/null 2>&1; then
+  repo=$tmp/repo
+  mkdir "$repo"
+  git init -q "$repo"
+  cd "$repo"
+  git config user.name Tester
+  git config user.email test@example.com
+  printf '# Document\n' > artifact.md
+  expect 1 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
+  git add artifact.md
+  expect 2 "$shell" "$approval" make human artifact.md --run run-1 --actor '   '
+  printf '# Worktree differs from the staged receipt\n' > artifact.md
+  expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
+  printf '# Document\n' > artifact.md
+  expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
+  human=$(cat "$tmp/output")
+  expect 0 "$shell" "$approval" make machine artifact.md --run run-1 --actor review-panel
+  machine=$(cat "$tmp/output")
+  git commit -q -m 'Approve' -m "$human
 $machine"
-    expect 0 "$shell" "$approval" check human artifact.md --run run-1
-    expect 0 "$shell" "$approval" check human artifact.md
-    grep -F 'run run-1' "$tmp/output" >/dev/null
-    expect 2 "$shell" "$approval" check human artifact.md --run run-1 --decision approved
-    expect 0 "$shell" "$approval" check machine artifact.md --run run-1 --actor review-panel
-    expect 1 "$shell" "$approval" check machine artifact.md --run run-1 --actor other-gate
-    expect 1 "$shell" "$approval" check human artifact.md --run wrong-run
-    printf '# Changed\n' > artifact.md
-    expect 0 "$shell" "$approval" check human artifact.md --run run-1
-    git add artifact.md
-    expect 0 "$shell" "$approval" check human artifact.md --run run-1
-    git commit -q -m 'Change without approval'
-    expect 1 "$shell" "$approval" check human artifact.md --run run-1
-    grep -F 'stale' "$tmp/output" >/dev/null
-    expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
-    human=$(cat "$tmp/output")
-    git commit -q --allow-empty -m 'Approve' -m "$human"
-    expect 0 "$shell" "$approval" check human artifact.md --run run-1
-    expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer --decision rejected
-    rejection=$(cat "$tmp/output")
-    git commit -q --allow-empty -m 'Reject' -m "$rejection"
-    expect 0 "$shell" "$approval" check human artifact.md --run run-1
-    grep -F 'rejected' "$tmp/output" >/dev/null
-    expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
-    human=$(cat "$tmp/output")
-    git commit -q --allow-empty -m 'Approve again' -m "$human"
-    git commit -q --allow-empty -m 'Malformed decision' -m 'SDLC-Approval: malformed'
-    expect 0 "$shell" "$approval" check human artifact.md --run run-1
-    expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
-    human=$(cat "$tmp/output")
-    git commit -q --allow-empty -m 'Approve again' -m "$human"
-    bad=$(printf '%s\n' "$human" | sed 's/|approved|/|rejecte|/')
-    git commit -q --allow-empty -m 'Invalid decision' -m "$bad"
-    expect 1 "$shell" "$approval" check human artifact.md --run run-1
-    grep -F 'invalid' "$tmp/output" >/dev/null
-    expect 0 "$shell" "$approval" make machine artifact.md --run run-1 --actor review-panel --decision superseded
-    machine=$(cat "$tmp/output")
-    git commit -q --allow-empty -m 'Record machine decision' -m "$machine"
-    expect 0 "$shell" "$approval" check machine artifact.md --run run-1
-    grep -F 'decision superseded' "$tmp/output" >/dev/null
-    expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
-    human=$(cat "$tmp/output")
-    git commit -q --allow-empty -m 'Malformed target receipt' -m "$human|extra"
-    expect 1 "$shell" "$approval" check human artifact.md --run run-1
-    grep -F 'malformed' "$tmp/output" >/dev/null
-    mkdir subdir
-    printf '# Another document\n' > subdir/artifact.md
-    git add subdir/artifact.md
-    cd subdir
-    expect 0 "$shell" "$approval" make machine artifact.md --run run-2 --actor review-panel
-    machine=$(cat "$tmp/output")
-    git commit -q -m 'Machine review' -m "$machine"
-    expect 0 "$shell" "$approval" check machine artifact.md --run run-2 --actor review-panel
-    expect 1 "$shell" "$approval" check human artifact.md --run run-2
-    cd "$tmp"
-    crlf=$tmp/crlf-repo
-    mkdir "$crlf"
-    git init -q "$crlf"
-    cd "$crlf"
+  expect 0 "$shell" "$approval" check human artifact.md --run run-1
+  expect 0 "$shell" "$approval" check human artifact.md
+  grep -F 'run run-1' "$tmp/output" > /dev/null
+  expect 2 "$shell" "$approval" check human artifact.md --run run-1 --decision approved
+  expect 0 "$shell" "$approval" check machine artifact.md --run run-1 --actor review-panel
+  expect 1 "$shell" "$approval" check machine artifact.md --run run-1 --actor other-gate
+  expect 1 "$shell" "$approval" check human artifact.md --run wrong-run
+  printf '# Changed\n' > artifact.md
+  expect 0 "$shell" "$approval" check human artifact.md --run run-1
+  git add artifact.md
+  expect 0 "$shell" "$approval" check human artifact.md --run run-1
+  git commit -q -m 'Change without approval'
+  expect 1 "$shell" "$approval" check human artifact.md --run run-1
+  grep -F 'stale' "$tmp/output" > /dev/null
+  expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
+  human=$(cat "$tmp/output")
+  git commit -q --allow-empty -m 'Approve' -m "$human"
+  expect 0 "$shell" "$approval" check human artifact.md --run run-1
+  expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer --decision rejected
+  rejection=$(cat "$tmp/output")
+  git commit -q --allow-empty -m 'Reject' -m "$rejection"
+  expect 0 "$shell" "$approval" check human artifact.md --run run-1
+  grep -F 'rejected' "$tmp/output" > /dev/null
+  expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
+  human=$(cat "$tmp/output")
+  git commit -q --allow-empty -m 'Approve again' -m "$human"
+  git commit -q --allow-empty -m 'Malformed decision' -m 'SDLC-Approval: malformed'
+  expect 0 "$shell" "$approval" check human artifact.md --run run-1
+  expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
+  human=$(cat "$tmp/output")
+  git commit -q --allow-empty -m 'Approve again' -m "$human"
+  bad=$(printf '%s\n' "$human" | sed 's/|approved|/|rejecte|/')
+  git commit -q --allow-empty -m 'Invalid decision' -m "$bad"
+  expect 1 "$shell" "$approval" check human artifact.md --run run-1
+  grep -F 'invalid' "$tmp/output" > /dev/null
+  expect 0 "$shell" "$approval" make machine artifact.md --run run-1 --actor review-panel --decision superseded
+  machine=$(cat "$tmp/output")
+  git commit -q --allow-empty -m 'Record machine decision' -m "$machine"
+  expect 0 "$shell" "$approval" check machine artifact.md --run run-1
+  grep -F 'decision superseded' "$tmp/output" > /dev/null
+  expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
+  human=$(cat "$tmp/output")
+  git commit -q --allow-empty -m 'Malformed target receipt' -m "$human|extra"
+  expect 1 "$shell" "$approval" check human artifact.md --run run-1
+  grep -F 'malformed' "$tmp/output" > /dev/null
+  mkdir subdir
+  printf '# Another document\n' > subdir/artifact.md
+  git add subdir/artifact.md
+  cd subdir
+  expect 0 "$shell" "$approval" make machine artifact.md --run run-2 --actor review-panel
+  machine=$(cat "$tmp/output")
+  git commit -q -m 'Machine review' -m "$machine"
+  expect 0 "$shell" "$approval" check machine artifact.md --run run-2 --actor review-panel
+  expect 1 "$shell" "$approval" check human artifact.md --run run-2
+  cd "$tmp"
+  crlf=$tmp/crlf-repo
+  mkdir "$crlf"
+  git init -q "$crlf"
+  cd "$crlf"
+  git config user.name Tester
+  git config user.email test@example.com
+  git config core.autocrlf true
+  printf '# Document\r\n' > artifact.md
+  git add artifact.md
+  expect 0 "$shell" "$approval" make human artifact.md --run run-3 --actor reviewer
+  human=$(cat "$tmp/output")
+  git commit -q -m 'Approve line endings' -m "$human"
+  expect 0 "$shell" "$approval" check human artifact.md --run run-3
+  sha256_repo=$tmp/sha256-repo
+  mkdir "$sha256_repo"
+  if git init -q --object-format=sha256 "$sha256_repo" > /dev/null 2>&1; then
+    cd "$sha256_repo"
     git config user.name Tester
     git config user.email test@example.com
-    git config core.autocrlf true
-    printf '# Document\r\n' > artifact.md
+    printf '# Document\n' > artifact.md
     git add artifact.md
-    expect 0 "$shell" "$approval" make human artifact.md --run run-3 --actor reviewer
+    expect 0 "$shell" "$approval" make human artifact.md --run run-4 --actor reviewer
     human=$(cat "$tmp/output")
-    git commit -q -m 'Approve line endings' -m "$human"
-    expect 0 "$shell" "$approval" check human artifact.md --run run-3
-    sha256_repo=$tmp/sha256-repo
-    mkdir "$sha256_repo"
-    if git init -q --object-format=sha256 "$sha256_repo" >/dev/null 2>&1; then
-        cd "$sha256_repo"
-        git config user.name Tester
-        git config user.email test@example.com
-        printf '# Document\n' > artifact.md
-        git add artifact.md
-        expect 0 "$shell" "$approval" make human artifact.md --run run-4 --actor reviewer
-        human=$(cat "$tmp/output")
-        printf '%s\n' "$human" | awk -F '[|]' 'length($3) != 64 { exit 1 }'
-        git commit -q -m 'Approve SHA-256 repository' -m "$human"
-        expect 0 "$shell" "$approval" check human artifact.md --run run-4
-    else
-        printf '%s\n' 'SKIP: Git does not support SHA-256 repositories'
-    fi
+    printf '%s\n' "$human" | awk -F '[|]' 'length($3) != 64 { exit 1 }'
+    git commit -q -m 'Approve SHA-256 repository' -m "$human"
+    expect 0 "$shell" "$approval" check human artifact.md --run run-4
+  else
+    printf '%s\n' 'SKIP: Git does not support SHA-256 repositories'
+  fi
 else
-    printf '%s\n' 'SKIP: Git unavailable; approval tests not run'
+  printf '%s\n' 'SKIP: Git unavailable; approval tests not run'
 fi
 
 printf 'PASS: %s checks using %s\n' "$count" "$shell"

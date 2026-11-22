@@ -1,0 +1,12 @@
+{
+  "proseWrap": "never",
+  "embeddedLanguageFormatting": "off",
+  "overrides": [
+    {
+      "files": "*.sh",
+      "options": {
+        "variant": 2
+      }
+    }
+  ]
+}

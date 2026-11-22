@@ -15,6 +15,8 @@ metadata:
     url: https://github.com/obra/superpowers
 ---
 
+When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
+
 ## Overview
 
 Execute a plan task-by-task with a fresh implementer per task, a task review (spec compliance + code quality) after each, and a broad whole-branch review at the end.
@@ -73,7 +75,7 @@ Use the least powerful model that can handle each role to conserve cost and incr
 
 **Turn count beats token price.** Wall-clock and context cost scale with how many turns a delegated unit takes, and the cheapest models routinely take 2-3x the turns on multi-step work - costing more overall. Use a mid-tier model as the floor for reviewers and for implementers working from prose descriptions. When the task's plan text contains the complete code to write, the implementation is transcription plus testing: use the cheapest tier for that implementer.
 
-Every dispatched unit is directed to load and follow `sdlc-senior-engineer` at its default intensity.
+Every dispatched unit is directed to load and follow `sdlc-senior-engineer` at its default intensity and, when available, the `sdlc-humanize` ship-point contract for human-facing prose.
 
 ## Handling Implementer Status
 
@@ -86,6 +88,7 @@ Implementer units report one of four statuses:
 **NEEDS_CONTEXT:** provide the missing context and re-dispatch.
 
 **BLOCKED:** assess the blocker:
+
 1. A context problem - provide more context, re-dispatch with the same model
 2. Needs more reasoning - re-dispatch with a more capable model
 3. Too large - break it into smaller pieces
@@ -137,6 +140,7 @@ Track execution in a durable on-disk ledger, not in ephemeral scratch files or o
 ## Red Flags
 
 **Never:**
+
 - Start implementation on main without explicit user consent
 - Dispatch implementation units in parallel - they conflict
 - Accept a task-review report missing either verdict; spec compliance and task quality are both required, and "close enough" on spec compliance is not compliance
@@ -148,6 +152,7 @@ Track execution in a durable on-disk ledger, not in ephemeral scratch files or o
 ## Integration
 
 **Required workflow skills:**
+
 - **sdlc-worktree** - ensures an isolated workspace (one ticket, one branch, one worktree) before any task runs
 - **sdlc-spec** / **sdlc-plan** - the approved spec and the plan this skill executes
 - **sdlc-tdd** - carried into every implementer dispatch for each task that calls for TDD; if unavailable, enforce equivalent RED-GREEN-REFACTOR discipline and require the same test evidence in the implementer report

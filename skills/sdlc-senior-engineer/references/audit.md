@@ -1,6 +1,7 @@
 # sdlc-senior-engineer: audit
 
 One-shot quality audit of a whole repo: bugs, security holes, what breaks under real load, risky code without tests, slow paths, and what to delete, merge or split. Ranked, each finding explained in plain English. Report only
+
 - apply nothing. Does NOT change the persistent lazy mode or level.
 
 Audit the repo like the senior developer who just inherited it and will be paged when it breaks. Order of importance: correct, safe, holds under load, tested, fast, lean.
@@ -38,6 +39,7 @@ Very simple English: short sentences, everyday words. The reader may never have 
 Start with `What this repo does:` in two or three sentences, and the load you assumed.
 
 Then the findings in three groups, most important first, skip empty groups:
+
 - **Must fix:** bug, security, data loss, breaks at the expected load.
 - **Should fix:** risky code without a test, real slowness, duplication, a function that mixes jobs, code that should not exist.
 - **Nice to have:** small speed-ups, shorter forms.
@@ -45,6 +47,7 @@ Then the findings in three groups, most important first, skip empty groups:
 Number findings across all groups, so the user can say "fix 2 and 5". At most 20 findings; if you left smaller ones out, say how many. Every finding has the same four parts as `references/review.md` (what it is / problem / fix / if we skip it).
 
 End with:
+
 - `Verdict:` one line: healthy, or what to fix first.
 - `Lean: -<N> lines, -<M> dependencies possible.` when lean findings exist.
 - `Not checked:` the parts you did not read or could not run.
