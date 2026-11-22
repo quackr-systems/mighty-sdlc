@@ -73,7 +73,7 @@ A source that is unreachable, or whose output is empty, is reported as **unavail
 
 ## Analyze: correlate against intent and ACs
 
-This is the heart of the skill. For each observed signal, check it against the deployed change's intent and acceptance criteria (the same ACs `sdlc-verify` passed):
+This is the heart of the skill. For each observed signal, check it against the deployed change's intent and acceptance criteria. If `sdlc-verify` ran, use its recorded results without assuming every AC passed:
 
 - Does the signal **confirm** an AC (the intended behavior is observable)?
 - Does the signal **contradict** an AC or the intent (something that was supposed to hold is not holding)?

@@ -5,4 +5,4 @@ argument-hint: "[branch or PR]"
 
 Invoke the `sdlc-verify` skill and follow it. The change to verify, if any: $ARGUMENTS
 
-Phase: Verify. Runs the test suite, reviews the diff against the plan and its acceptance criteria, and reports a verdict. A passing verdict makes the change ready to merge.
+Phase: Verify. Runs the available checks, reviews the diff, and reports a recommendation with the verified head and any gaps. The human decides whether to merge.
