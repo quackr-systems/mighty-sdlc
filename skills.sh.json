@@ -19,14 +19,16 @@
     },
     {
       "title": "Supporting skills",
-      "description": "Skills the phases use: repo scaffolding, TDD discipline, worktrees, the ponytail engine, and the adversarial review panel.",
+      "description": "Supporting and standalone skills for repo scaffolding, decisions, TDD, worktrees, and review.",
       "skills": [
         "sdlc-artifacts",
+        "sdlc-adr",
         "sdlc-humanize",
         "sdlc-init",
         "sdlc-tdd",
         "sdlc-worktree",
         "sdlc-senior-engineer",
+        "sdlc-rfc",
         "sdlc-review"
       ]
     }

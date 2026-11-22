@@ -25,6 +25,28 @@ prd|heading|Assumptions Index
 prd|id|PD
 prd|id|PM
 prd|id|UJ
+rfc|folder|sdlc/rfc
+rfc|title|^# RFC: [^[:space:]]
+rfc|plain-header|Date|date
+rfc|plain-header|Status|Accepted,Rejected,Retired
+rfc|creation-status|Accepted
+rfc|header-pattern|Status|^Superseded by [^[:space:]].*$
+rfc|heading|Summary
+rfc|heading|Problem / Motivation
+rfc|heading|Proposal
+rfc|heading|Alternatives Considered
+rfc|heading|Open Questions
+adr|folder|sdlc/adr
+adr|title-exclude|^# ADR-[0-9][0-9][0-9][0-9][[:space:]]*:
+adr|plain-header|Date|date
+adr|plain-header|Status|Accepted,Rejected,Retired
+adr|creation-status|Accepted
+adr|header-pattern|Status|^Superseded by sdlc/adr/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-[a-z0-9]+(-[a-z0-9]+)*[.]md$
+adr|optional-prefix|Supersedes|^sdlc/adr/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-[a-z0-9]+(-[a-z0-9]+)*[.]md$
+adr|heading|Context
+adr|heading|Decision
+adr|heading|Consequences
+adr|heading|Alternatives Considered
 ticket|folder|sdlc/ticket
 ticket|heading|1. Prerequisite artifacts
 ticket|heading|2. Problem / context

@@ -1,6 +1,6 @@
 ---
 name: sdlc-artifacts
-description: Check artifact structure and record or inspect decision receipts. Use when writing or reviewing an intent, PRD, ticket, spec, plan, verification report, or observation report.
+description: Check artifact structure and record or inspect decision receipts. Use when writing or reviewing an intent, PRD, RFC, ADR, ticket, spec, plan, verification report, or observation report.
 ---
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
@@ -13,7 +13,7 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 At the first artifact, the main session assigns a stable run ID from its dated slug, such as `2026-01-02-example`. Avoid collisions with existing runs. When recording receipts, carry that ID through intent, PRD, tickets, spec, plan, verification, and observation. Tickets created by a PRD fan-out share the originating run ID; their paths distinguish the individual work units. An existing receipt can be inspected without `--run` to discover the ID. A different run must receive a different ID.
 
-An artifact begins as draft. A receipt records the decision as `approved`, `rejected`, or `superseded` and identifies whether it came from a human or a machine. An existing `draft` or `rejected` field retains the values specified by `contract.psv`; do not change document status fields to simulate approval. The main session records decisions only after the actual human decision or machine result. Never infer a human decision from a machine result, silence, or a request to commit.
+An artifact begins with the creation status specified by `contract.psv` or its writer. A receipt records the decision as `approved`, `rejected`, or `superseded` and identifies whether it came from a human or a machine. Do not change document status fields to simulate approval. The main session records decisions only after the actual human decision or machine result. Never infer a human decision from a machine result, silence, or a request to commit.
 
 ## Decision trailers
 
@@ -27,7 +27,7 @@ Receipts are optional records, not access control or proof of identity. A receip
 
 ## Validation
 
-To check an artifact's structure, run `sh "<this skill directory>/scripts/validate.sh" <type> <artifact-path>`, using the actual installed skill directory and one of `intent`, `prd`, `ticket`, `spec`, `plan`, `verify`, or `observation`. For ticket sets, check each ticket separately. The scripts need a POSIX shell and `awk`; receipt commands also need Git. If a tool is unavailable, report that it did not run rather than inventing a passing result.
+To check an artifact's structure, run `sh "<this skill directory>/scripts/validate.sh" <type> <artifact-path>`, using the actual installed skill directory and one of `intent`, `prd`, `rfc`, `adr`, `ticket`, `spec`, `plan`, `verify`, or `observation`. For ticket sets, check each ticket separately. The scripts need a POSIX shell and `awk`; receipt commands also need Git. If a tool is unavailable, report that it did not run rather than inventing a passing result.
 
 Exit 0 means the structural checks passed. Exit 1 lists structural mismatches. Exit 2 means the validator could not run. An explicitly user-selected folder may be checked with `--allow-folder-override`; an explicitly user-selected filename may be checked with `--allow-filename-override`. Use both flags only when both were chosen. Never change the user's chosen location to satisfy the default. Do not change a human-owned decision, status, date, case verdict, or another file merely to make validation pass.
 

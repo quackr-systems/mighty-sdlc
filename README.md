@@ -40,7 +40,7 @@ skills/<skill-name>/SKILL.md   # one directory per skill, nothing else required
 skills/sdlc-init/scripts/init.sh  # creates the sdlc/ tree in a target repo
 commands/<name>.md             # slash commands for SDLC phases and supporting skills
 install.sh                     # installs the commands + skills into your harness(es)
-sdlc/                          # per-target-repo artifact home, one subfolder per phase (intent/, prd/, ticket/, spec/, plan/, verify/, observation/, state/)
+sdlc/                          # per-target-repo artifact home (intent/, prd/, rfc/, adr/, ticket/, spec/, plan/, verify/, observation/, state/)
 skills.sh.json                 # optional: grouping metadata for skills.sh
 package.json                   # metadata; declare `skills` here for npm-packaged skill packs
 skills-lock.json               # created by the CLI when skills are installed from this repo
@@ -57,6 +57,8 @@ The commands form the pipeline; they are the orchestrators that explicitly seque
 - **`/observe`** → `sdlc/observation/` - findings; a confirmed problem becomes a new intent via `/brainstorm`, closing the loop
 
 Use `/humanize` to invoke `sdlc-humanize` directly on text or a file.
+
+Use the optional `sdlc-rfc` and `sdlc-adr` skills to write RFCs and architecture decision records. They create `sdlc/rfc/` and `sdlc/adr/` on demand; neither starts a pipeline phase.
 
 Use `sdlc-review` to review an open pull request by URL, number, or current branch. An explicit review loop can post one terminal conversation comment; human approval and merging remain separate. The model configuration is confirmed once per session and reused until changed.
 
