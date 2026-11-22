@@ -140,3 +140,5 @@ Every report begins with:
 ```
 
 Then the severity sections and verdict, per `common-rules.md`.
+
+For a PR target, the preamble also names the resolved PR URL and the pinned base and head SHAs.
