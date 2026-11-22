@@ -43,13 +43,15 @@ Run `sdlc-review` in **implementation mode** on the landing diff, with its crite
 
 ## Signal 3 - UAT case execution
 
-If a ticket with a UAT case suite is available, execute it (template section 5). Each case receives exactly one verdict: **PASS / FAIL / STALE / BLOCKED**. Otherwise report UAT as not run.
+If a ticket with a UAT case suite is available, assess it (template section 5). Each assessed case receives one verdict: **PASS / FAIL / STALE / BLOCKED**. A case that is neither executed nor assessed as STALE or BLOCKED is **NOT RUN**, an execution status rather than a case verdict. Without a suite, report UAT as not run.
 
 **Channel inventory (once, before any binding).** Inventory what the environment can observe: HTTP/API access (e.g. `curl` or an existing coded suite), DB or application-state access, log access, file/output inspection, and browser observation where the environment provides it. Prefer what already exists; never scaffold a test framework just to run a case. Record the channel inventory in the results artifact preamble.
 
-**Kind→channel binding (once).** Each case declares observation kinds from the fixed taxonomy `[response, state, log, artifact]`. Bind each to a channel: `response` → API client, `state` → DB/app-state access, `log` → log access, `artifact` → file/output inspection. A declared kind with **no accessible channel** makes that case **BLOCKED** - decided at binding time, before execution, never scored FAIL.
+**Kind→channel binding (once).** Each case declares observation kinds from the fixed taxonomy `[response, state, log, artifact]`. Bind each to a channel: `response` → API client, `state` → DB/app-state access, `log` → log access, `artifact` → file/output inspection. A declared kind with **no accessible channel** makes that case **BLOCKED** unless its criterion is confirmed STALE; record the missing channel either way. This is decided before execution and never scored FAIL.
 
-**STALE drift check (before execution).** Re-verify each case's traced `AC-NNN` is unchanged since the ticket passed its review gate: re-read the ticket and compare the criterion text. A changed AC makes the case **STALE**. Any STALE stops case execution before any case runs; report the result for the human to decide whether to re-mint the case or revert the drift.
+**Drift check (before execution).** For each case, compare its current traced `AC-NNN` text with the criterion at the ticket's review gate, using the reviewed baseline when available. Record the baseline source and result per case. A confirmed change makes the case **STALE**. Any STALE stops case execution before any case runs; report the result for the human to decide whether to re-mint the case or revert the drift. Other otherwise runnable cases are NOT RUN, not STALE or PASS.
+
+If a reviewed baseline is unavailable for a case, its drift is **UNKNOWN**: record what was unavailable and which cases are affected. UNKNOWN is a drift-check result, not a UAT case verdict, and is not evidence that the criterion changed or stayed the same. Recommend that the human review the current criteria. If no case is confirmed STALE, let the human choose whether to run otherwise runnable cases with this limitation, provide a baseline, or leave them unrun. When a baseline is provided, repeat the affected comparisons before executing. An explicit prior instruction to run with unknown drift already covers that choice; otherwise ask and wait. Do not invent a baseline or infer the choice from a request to verify.
 
 **Verdict grammar (per case):**
 
@@ -60,7 +62,7 @@ If a ticket with a UAT case suite is available, execute it (template section 5).
 
 Executed verdicts stand even if a channel degrades mid-suite; remaining unbindable cases become BLOCKED, nothing is re-scored.
 
-**Case execution.** STALE stops case execution before the suite runs. FAIL and BLOCKED are reported after the suite is evaluated. **BLOCKED is never silently skipped and never scored FAIL**; the human can grant channel access, amend the case via human edit, or accept the unobserved kind in writing. A FAIL produces the decision-ready report below; the run takes no fix/edit/re-run action unilaterally - the human decides.
+**Case execution.** STALE stops case execution before the suite runs. With UNKNOWN drift, run only the otherwise runnable cases the human chose to run; record the remaining cases as NOT RUN. An executed case is PASS or FAIL according to its observed outcome, while its drift remains UNKNOWN until a reviewed baseline establishes otherwise. A case without an accessible declared channel remains BLOCKED unless it is confirmed STALE, not NOT RUN or FAIL. Report FAIL and BLOCKED after the suite is evaluated. **BLOCKED is never silently skipped and never scored FAIL**; the human can grant channel access, amend the case via human edit, or accept the unobserved kind in writing. A FAIL produces the decision-ready report below; the run takes no fix/edit/re-run action unilaterally - the human decides.
 
 **Decision-ready FAIL report.** One consolidated report for the whole suite (multiple FAILs never escalate per-case). Per case: verdict, evidence (output / screenshot / log line), the traced `AC-NNN`, and the three dispositions:
 
@@ -77,7 +79,7 @@ Combine the three signals into a recommendation. Recommend **READY TO MERGE** on
 - UAT: every case is PASS - zero FAIL, zero STALE, zero BLOCKED; an unrun suite does not satisfy this condition.
 - Verification identity: the results can be associated with the change being assessed; an unknown verified head or relevant uncommitted changes leave that association unproven.
 
-Otherwise recommend **NOT READY**, naming each non-green or unrun signal, identity gap, and affected case. If no ticket or UAT suite was available, report UAT as not run, not as PASS. An identity gap does not turn a passing check into a failure. The recommendation is not a merge decision; the human can choose to proceed with a known gap.
+Otherwise recommend **NOT READY**, naming each non-green or unrun signal, identity gap, and affected case. If no ticket or UAT suite was available, report UAT as not run, not as PASS. If the human ran the cases with UNKNOWN drift, include that limitation and the recommendation to review the criteria alongside either recommendation; passing outcomes do not prove the drift check passed. An identity gap does not turn a passing check into a failure. The recommendation is not a merge decision; the human can choose to proceed with a known gap.
 
 ## Results artifact
 
@@ -87,11 +89,11 @@ Write `sdlc/verify/YYYY-MM-DD-<slug>.md`:
 
 Start with a `# <title>` heading, followed by these `##` headings in order:
 
-- `Preamble`: target branch/PR; `Verified head: <SHA or unknown>`; base revision used by review when available; per-signal identities and working-tree limitations when needed; the channel inventory, the kind→channel binding table, and the drift-check result.
+- `Preamble`: target branch/PR; `Verified head: <SHA or unknown>`; base revision used by review when available; per-signal identities and working-tree limitations when needed; the channel inventory, the kind→channel binding table, and the per-case drift-check result and baseline source or reason it is UNKNOWN.
 - `Test suite`: commands run, pass/fail counts, failure evidence pointers.
 - `Review`: the `sdlc-review` verdict and its model-per-lens table.
-- `UAT`: one row per case - `UAT-NNN`, traced `AC-NNN`, kinds, verdict, evidence pointer. Verdict counts: <p> PASS / <f> FAIL / <s> STALE / <b> BLOCKED.
-- `Ship gate`: recommended `READY TO MERGE` or `NOT READY - <the non-green or unrun signals and identity gaps>`; the heading is retained for the artifact contract, not an enforced merge gate.
+- `UAT`: one row per case - `UAT-NNN`, traced `AC-NNN`, kinds, verdict or NOT RUN status, evidence pointer, and UNKNOWN drift where applicable. Verdict counts: <p> PASS / <f> FAIL / <s> STALE / <b> BLOCKED; also report the number NOT RUN.
+- `Ship gate`: recommended `READY TO MERGE` or `NOT READY - <the non-green or unrun signals and identity gaps>`; include any UNKNOWN drift limitation with either recommendation. The heading is retained for the artifact contract, not an enforced merge gate.
 
 After the final edit, validate the report with `sdlc-artifacts` when available. Report mismatches or an unavailable validator without changing any case verdict; do not claim a check ran when it did not.
 
