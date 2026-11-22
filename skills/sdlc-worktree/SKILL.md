@@ -13,6 +13,8 @@ metadata:
     url: https://github.com/obra/superpowers
 ---
 
+When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
+
 ## Overview
 
 Build work happens in an isolated workspace, never directly on the user's current checkout. Pipeline contract: **one ticket = one branch = one worktree = one PR.**

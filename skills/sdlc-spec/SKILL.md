@@ -13,19 +13,21 @@ metadata:
     url: https://github.com/obra/superpowers
 ---
 
+When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
+
 ## Overview
 
 Turn an approved ticket into a fully formed **implementation spec** through collaborative dialogue.
 
-The ticket owns the *what* and *why* (problem, users, acceptance criteria). The spec owns the *how, in general terms*: which approach, the architecture, the key decisions, and how the pieces fit. It is the design a planner can decompose into a step-by-step plan without going back to the human.
+The ticket owns the _what_ and _why_ (problem, users, acceptance criteria). The spec owns the _how, in general terms_: which approach, the architecture, the key decisions, and how the pieces fit. It is the design a planner can decompose into a step-by-step plan without going back to the human.
 
 Start by understanding the current project context, then ask questions one at a time to refine the approach. Once you understand what you're building, present the design and get user approval.
 
-**Write for a reader with the repo checked out.** The spec's readers - the review gate, `sdlc-plan`, the implementer - can open any file at any revision, so the spec carries the decisions and the *why*, not a tour of code that already exists. Two rules follow:
+**Write for a reader with the repo checked out.** The spec's readers - the review gate, `sdlc-plan`, the implementer - can open any file at any revision, so the spec carries the decisions and the _why_, not a tour of code that already exists. Two rules follow:
 
 - **Point at existing code; do not reproduce it.** Cite it as `<repo>@<commit-sha> <full/path/from/repo/root>:<line>` - for example `myapp@bacd881 src/service/extract.py:112-134`. The sha pins what you actually read, so the reader lands on the same bytes even after the branch moves.
 - **State each fact exactly once.** Every requirement, constraint, and rationale gets one home - an `FR-NNN`, an `SC-NNN`, or a named section - and every later mention is a pointer to that home. One home means one place to correct when it changes.
-- **The rule reaches back to the ticket.** The ticket already states the problem, who has it, and the acceptance criteria. `## Why / Context` says what the spec *adds* to that - the framing the design needs - and cites the ticket for the rest; it is not a second telling. Re-tell the problem only when a run has no ticket and the spec is its first written home.
+- **The rule reaches back to the ticket.** The ticket already states the problem, who has it, and the acceptance criteria. `## Why / Context` says what the spec _adds_ to that - the framing the design needs - and cites the ticket for the rest; it is not a second telling. Re-tell the problem only when a run has no ticket and the spec is its first written home.
 
 **Do NOT write any code, scaffold anything, or take any implementation action until you have presented a design and the user has approved it. This applies to EVERY project regardless of perceived simplicity.**
 
@@ -76,8 +78,8 @@ Two steps loop rather than advance: steps 5-6 repeat until the human rules on th
 **Reviewable-unit check** (when the scope spans multiple PRs):
 
 Before writing the spec, check whether the ticket's scope can ship as one PR-sized reviewable unit: merges independently, leaves the system working after merge, and fits within one review's attention. If it spans multiple PRs
-- multiple independent subsystems, or a change too large for one review -
-propose the decomposition: the independent pieces, their dependency order, and what each piece's acceptance criteria are. Confirm the split with the user, then spec the first unit; each unit gets its own spec, plan, implementation cycle and its own PR. Do not force a multi-PR scope into one spec, and do not decompose a change that fits one review.
+
+- multiple independent subsystems, or a change too large for one review - propose the decomposition: the independent pieces, their dependency order, and what each piece's acceptance criteria are. Confirm the split with the user, then spec the first unit; each unit gets its own spec, plan, implementation cycle and its own PR. Do not force a multi-PR scope into one spec, and do not decompose a change that fits one review.
 
 ## Decision Gate
 
@@ -127,7 +129,7 @@ Write the validated design to `sdlc/spec/YYYY-MM-DD-<slug>.md` using the **Spec 
 
 ### Spec Document Template
 
-````markdown
+```markdown
 # Feature Specification: [Feature Name]
 
 **Status:** draft
@@ -208,7 +210,7 @@ Bounds and dependencies taken as given.
 ## Open Questions
 
 Unresolved `[NEEDS CLARIFICATION]` items pulled up here, or "none."
-````
+```
 
 **Requirement format.** Given/When/Then acceptance scenarios are the default. For a pure system-behavior requirement with no user-facing flow, use EARS: `WHEN [trigger], THE SYSTEM SHALL [response]`. Every FR must be testable; every user story must be independently verifiable.
 

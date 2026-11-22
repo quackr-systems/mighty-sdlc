@@ -41,6 +41,7 @@ Very simple English: short sentences, everyday words. Explain a technical term t
 Start with `What this change does:` in two or three sentences, and the load you assumed.
 
 Then the findings in three groups, most important first, skip empty groups:
+
 - **Must fix:** correct, safe, data loss, breaks at the expected load.
 - **Should fix:** risky code without a test, real slowness, duplication, a function that mixes jobs, code that should not exist.
 - **Nice to have:** small speed-ups, shorter forms.
@@ -54,6 +55,7 @@ Number findings across all groups, so the user can say "fix 2 and 5". Every find
    - **If we skip it:** Late orders show the wrong date, and accounting fixes them by hand.
 
 End with:
+
 - `Verdict: Ship.` or `Verdict: fix 1 and 3 first.`
 - `Lean: -<N> lines possible.` when lean findings exist.
 - `Not checked:` one line, if something mattered and you could not check it.

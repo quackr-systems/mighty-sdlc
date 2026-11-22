@@ -8,6 +8,8 @@ description: >
   deploy".
 ---
 
+When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
+
 ## Overview
 
 The loop-closer. After a change ships, pull the post-deploy signals, see what the change is actually doing in the wild, and report whether it matches the intent and acceptance criteria that were built and verified against. A confirmed problem becomes a new intent via `/brainstorm`, feeding the next cycle.
@@ -50,14 +52,14 @@ A bare invocation uses the configured sources; the user can still override or ad
 
 ## Signal taxonomy (fixed, small)
 
-The skill knows what to *look for*, not where to look. Signals fall into four kinds; a source may cover one or several:
+The skill knows what to _look for_, not where to look. Signals fall into four kinds; a source may cover one or several:
 
 - **Error** - new errors, an error-rate change, unhandled exceptions, error counts.
 - **Performance** - a latency or throughput shift versus the pre-deploy baseline.
 - **Log anomaly** - new log patterns or error messages not seen before the deploy.
 - **User** - user-reported issues, support signals, feedback.
 
-**Baseline.** Where a source supports it, compare the post-deploy window against a pre-deploy baseline (the natural "what changed" signal: new errors, latency shift, new log patterns). A source that only gives current values can still be observed (absolute thresholds, user reports) - it is just less precise at detecting a *delta*.
+**Baseline.** Where a source supports it, compare the post-deploy window against a pre-deploy baseline (the natural "what changed" signal: new errors, latency shift, new log patterns). A source that only gives current values can still be observed (absolute thresholds, user reports) - it is just less precise at detecting a _delta_.
 
 ## Pull and categorize
 
@@ -85,6 +87,7 @@ A signal that is just "there" is not a finding. A finding is a signal with a rel
 Report each finding as: **what the intent/AC said, what the signal shows, the evidence, and a confidence** (confirmed / likely / speculative - based on whether it is post-deploy-only, in the change's area, and reproducible from the signal).
 
 Group findings by severity of implication for the user:
+
 - **Confirmed problem** - a signal that contradicts an AC/intent, post-deploy, in the change's area, with evidence. This is the thing that becomes a new intent.
 - **Watch** - a signal that is a delta but not clearly a regression (speculative or background-ambiguous). Flag for the human, do not treat as a problem.
 - **Healthy signal** - a signal that confirms an AC or shows no change.
@@ -96,6 +99,7 @@ When available, consult `sdlc-artifacts` for the shared contract. The report for
 Write `sdlc/observation/YYYY-MM-DD-<slug>.md`:
 
 Start with a `# <title>` heading, followed by these `##` headings in order:
+
 - `Preamble`: the deployed change (release / merged PR / head SHA), the observation window, the sources pulled (and which were unavailable), and the intent + ACs being correlated against.
 - `Signals`: per kind - what was observed, with evidence pointers. Note any SKIPPED kinds (and why - source unavailable).
 - `Findings`: each finding with its intent/AC correlation, evidence, and confidence; grouped Confirmed / Watch / Healthy.

@@ -6,6 +6,8 @@ description: >
   Triggers: "write a PRD", "product requirements", "success metrics".
 ---
 
+When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
+
 ## Overview
 
 Produces exactly one output: one PRD per invocation at `sdlc/prd/YYYY-MM-DD-<slug>.md`, built from the accepted `intent.md` from the brainstorm phase. The PRD is the **product layer** - WHAT to build and WHY, with measurable success metrics. It is NOT an implementation spec: no architecture, no file paths, no tech stack, no task breakdown. Those live in the build phase. This skill writes only. The main session gathers human approval, stages the exact approved artifact bytes, and owns the commit; delegated phase skills and workers never commit.

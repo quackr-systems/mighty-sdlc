@@ -16,6 +16,8 @@ metadata:
     url: https://github.com/obra/superpowers
 ---
 
+When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
+
 ## Overview
 
 Adversarial review by panel. Given one or more files, decide whether this is a **spec**, **plan**, **ticket**, or **implementation/diff** review, then run the matching lens panel. Each lens is a separate reviewer subagent looking through one perspective; findings are synthesized into a single report and verdict.
@@ -25,7 +27,7 @@ The panel is configured at runtime: the skill selects which lenses apply to the 
 ## Targets
 
 | Target | What it reviews | Consumer (downstream) |
-|--------|----------------|----------------------|
+| --- | --- | --- |
 | **spec** | One spec file (the `sdlc-spec` output) | `sdlc-plan` - will decompose it into tasks |
 | **plan** | One plan file (the `sdlc-plan` output), optionally + its spec | `sdlc-implement` - will execute it task by task |
 | **ticket** | One ticket file (the `sdlc-refine` output) | `sdlc-spec` - will spec it |
@@ -76,7 +78,7 @@ Read `references/dispatch.md` and follow it. It:
 5. Dispatches each lens as a background subagent (or an external command, if configured).
 6. Synthesizes findings, applies the restraint lens, issues the verdict.
 
-Relay the report and verdict unchanged. Do not re-summarize or add a second verdict. Then stop; the disposition loop is loop mode's job.
+When `sdlc-humanize` is available, humanize the synthesized report before it is finalized, preserving findings, severity, and verdict. Relay the final report and verdict unchanged. Do not re-summarize or add a second verdict. Then stop; the disposition loop is loop mode's job.
 
 ## Lens catalog
 
@@ -85,24 +87,28 @@ Each lens is a reviewer perspective with a checklist (the floor, not the ceiling
 ### Document lenses (spec, plan)
 
 **`coverage`** - Does the document cover everything it claims to, and nothing it doesn't?
+
 - Every requirement, metric, and constraint is present and accounted for.
 - No requirement is silently dropped or split without a note.
 - Scope is bounded: non-goals are named, out-of-scope items are explicit.
 - Every cited id (PD-NNN, PR-NNN, AC-NNN, FR-NNN, SC-NNN) resolves to a real definition in the document or its cited upstream artifact.
 
 **`consistency`** - Are there internal contradictions, ambiguous phrases, or conflicts between sections?
+
 - No two sections state incompatible requirements about the same capability.
 - Every cross-reference (id, section name) resolves to a real target.
 - Terminology is used consistently - the same concept is not called two different names.
 - Ordering and dependencies are acyclic and explicitly stated where they exist.
 
 **`underspecification`** - Is anything too vague to implement from?
+
 - A competent reader can act on every statement without guessing.
 - No "TBD", "TODO", "etc.", "similar to", or "as appropriate" without a concrete value.
 - Every conditional ("if X, then Y") names the condition and the consequence.
 - Every constraint is stated, not implied.
 
 **`operability`** - Can this be diagnosed and operated in production?
+
 - Failure modes are named and have a stated response.
 - Metrics and observability points are defined where the document implies runtime behavior.
 - Rollback or mitigation is stated for changes that are hard to undo.
@@ -110,6 +116,7 @@ Each lens is a reviewer perspective with a checklist (the floor, not the ceiling
 ### Ticket lens
 
 **`grounding`** - Are all ids well-formed, uniquely numbered, stably assigned, and properly linked?
+
 - Every `PR-NNN`, `AC-NNN`, `UAT-NNN` follows the `NNN` format, starts at 001, and is unique within the ticket.
 - Every `AC-NNN` references a `PR-NNN` that exists in the same ticket.
 - Every `UAT-NNN` traces to an `AC-NNN` that exists in section 4.
@@ -120,31 +127,36 @@ Each lens is a reviewer perspective with a checklist (the floor, not the ceiling
 ### Code lenses (implementation, diff)
 
 **`correctness`** - Does the code do what the spec/plan promised?
+
 - Build a traceability matrix at review time: each FR/SC in the criteria home mapped against the landing diff's code and tests.
 - A traced criterion with zero landing code AND zero tests is **Critical**, category `Traceability-gap`, marker `[Gap]`, regardless of how clean the other dimensions are.
 - Behavior matches the plan: same status codes, same data shape, same error conditions - not a plausible-looking but different implementation.
 - Undocumented divergence: the diff takes a different approach than the plan specified, without a note saying why.
 
 **`security`** - Does the code introduce or fail to close a security or data-integrity gap?
+
 - New external input is validated before use.
 - AuthN/authZ checks on touched paths are preserved, not bypassed.
 - No hardcoded secrets, no logging of sensitive values.
 - State writes handle partial failure without leaving inconsistent state.
 
 **`test-coverage`** - Does the test suite actually exercise every criterion?
+
 - Each traced criterion has at least one test that would fail if its behavior regressed.
 - Assertions are specific (status code, return value, side effect), not vacuous.
 - Failure paths (invalid input, missing field, rate limit) are covered, not just the happy path.
 - No test-only stubs (`assertTrue(true)` without touching the criterion).
 
 **`quality`** - Is the code clean, appropriately scoped, and free of over-engineering?
+
 - No dead or unreachable code.
 - Scope discipline: the diff stays within the plan's stated task boundaries.
 - Consistent with surrounding code conventions (naming, structure, error handling).
 - Complexity is proportionate to the criterion it implements.
-- Comments explain *why*, not *what*. No project-state narration, decision defenses, or historic archaeology in comments.
+- Comments explain _why_, not _what_. No project-state narration, decision defenses, or historic archaeology in comments.
 
 **`observability`** - Can an operator tell what happened when this code runs?
+
 - Failures are surfaced (logs, metrics, error responses) where a human or alert can see them.
 - Notable state changes are logged.
 - Rate limits and external dependencies have a visible signal when they trip.
@@ -153,7 +165,7 @@ Each lens is a reviewer perspective with a checklist (the floor, not the ceiling
 ## Intensity → lens selection
 
 | Target | Low (1 lens) | Medium (3 lenses) | High (all lenses) |
-|--------|-------------|-------------------|-------------------|
+| --- | --- | --- | --- |
 | **spec** | coverage | coverage, consistency, underspecification | + operability |
 | **plan** | coverage | coverage, consistency, underspecification | + operability |
 | **ticket** | grounding | grounding | grounding |

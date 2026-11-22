@@ -13,6 +13,8 @@ metadata:
     url: https://github.com/obra/superpowers
 ---
 
+When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
+
 ## Overview
 
 Decompose an approved spec into bite-sized TDD tasks. DRY. YAGNI. TDD.
@@ -21,7 +23,7 @@ The reader is `sdlc-implement`: an agent working one task at a time, **with the 
 
 **Citation and one-home discipline.** Follow `sdlc-spec`'s rules: point at existing code instead of reproducing it, and state each fact once with later mentions as pointers. Plan-specific delta: name the symbol alongside the citation when the line may drift, and give each fact a home such as `see Task 3's Interfaces block` or `FR-004`.
 
-**That rule reaches across the run's artifacts, not just within this one.** The ticket owns the problem, the spec owns the requirements and the *why*; a plan that re-tells either is a third copy of a story whose first copy is still being edited. Point at the home instead: name the ticket's `PR-NNN` or the spec's `FR-NNN`. One deliberate exception - **Global Constraints** in the header below.
+**That rule reaches across the run's artifacts, not just within this one.** The ticket owns the problem, the spec owns the requirements and the _why_; a plan that re-tells either is a third copy of a story whose first copy is still being edited. Point at the home instead: name the ticket's `PR-NNN` or the spec's `FR-NNN`. One deliberate exception - **Global Constraints** in the header below.
 
 **A plan longer than the code it produces is a defect.** Length comes from repeated code and restated rationale, never from more decisions.
 
@@ -30,6 +32,7 @@ The reader is `sdlc-implement`: an agent working one task at a time, **with the 
 **Announce at start:** "I'm using the sdlc-plan skill only after verifying the spec is reviewed, human-approved, and committed."
 
 **Save plans to:** `sdlc/plan/YYYY-MM-DD-<slug>.md`
+
 - (User preferences for plan location override this default.)
 
 When available, consult `sdlc-artifacts` for the shared contract. The plan template and self-review below remain usable without the tool.
@@ -56,6 +59,7 @@ A task is the smallest unit that carries its own test cycle and is worth a fresh
 ## Bite-Sized Task Granularity
 
 **Each step is one action (2-5 minutes):**
+
 - "Write the failing test" - step
 - "Run it to make sure it fails" - step
 - "Implement the minimal code to make the test pass" - step
@@ -101,7 +105,7 @@ section.]
 ---
 ```
 
-**Global Constraints is a verbatim copy on purpose.** It is the one place the state-each-fact-once rule is deliberately broken, so do not "fix" it into a pointer to the spec. `sdlc-implement` hands each task's implementer the plan path and a task number and nothing else - the implementer never reads the spec, so a constraint that lives only there is invisible to it. Copy the exact values. Because the implementer reads only its task, include that task's executable constraints and exact check commands in the task itself; a Global-Constraints pointer alone cannot replace task requirements. Everything the implementer does *not* need to execute - the problem statement, rationale, alternatives considered - stays a pointer.
+**Global Constraints is a verbatim copy on purpose.** It is the one place the state-each-fact-once rule is deliberately broken, so do not "fix" it into a pointer to the spec. `sdlc-implement` hands each task's implementer the plan path and a task number and nothing else - the implementer never reads the spec, so a constraint that lives only there is invisible to it. Copy the exact values. Because the implementer reads only its task, include that task's executable constraints and exact check commands in the task itself; a Global-Constraints pointer alone cannot replace task requirements. Everything the implementer does _not_ need to execute - the problem statement, rationale, alternatives considered - stays a pointer.
 
 ## Task Structure
 
@@ -154,6 +158,7 @@ scope escalation, creates the task commit, and records the SHA.
 ## No Placeholders
 
 A step must decide what happens. These are **plan failures** - never write them:
+
 - "TBD", "TODO", "implement later", "fill in details"
 - "Add appropriate error handling" / "add validation" / "handle edge cases" - name the case and the behavior
 - "Write tests for the above" - name the assertions

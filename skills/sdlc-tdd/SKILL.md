@@ -13,6 +13,8 @@ metadata:
     url: https://github.com/obra/superpowers
 ---
 
+When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
+
 ## Overview
 
 Write the test first. Watch it fail. Write minimal code to pass.
@@ -43,6 +45,7 @@ Implement fresh from tests. Period.
 Write one minimal test for one behavior from the ticket.
 
 Requirements:
+
 - One behavior per test
 - Clear name that describes the behavior
 - Real code (no mocks unless unavoidable)
@@ -51,6 +54,7 @@ Requirements:
 ### Verify RED - Watch it fail (mandatory)
 
 Run the test and confirm:
+
 - It fails (not errors)
 - The failure is the expected one (missing feature, not a typo)
 - The failure message matches what you'd say in one sentence
@@ -64,6 +68,7 @@ Write the simplest code that passes. Don't add features, refactor other code, or
 ### Verify GREEN - Watch it pass (mandatory)
 
 Run the new test and the surrounding suite. Confirm:
+
 - The new test passes
 - Other tests still pass
 - Output is pristine (no new warnings or errors)
@@ -83,7 +88,7 @@ Before declaring the build complete, every `AC-NNN` in the ticket's section 4 ha
 ## Rationalizations (all rejected, every time)
 
 | Excuse | Reality |
-|--------|---------|
+| --- | --- |
 | "Too simple to test" | Simple code breaks. The test takes 30 seconds. |
 | "I'll test after" | Tests passing immediately prove nothing. |
 | "Already manually tested" | Ad-hoc is not systematic. No record, can't re-run. |

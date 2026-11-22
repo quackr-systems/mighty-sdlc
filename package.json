@@ -3,5 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "description": "Agent skills for an AI-native SDLC, consumable via npx skills",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "prettier": "3.10.1",
+    "prettier-plugin-sh": "0.20.2"
+  }
 }

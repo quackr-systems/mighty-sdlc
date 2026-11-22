@@ -27,7 +27,7 @@ If no models are dispatchable, STOP and report the empty inventory. Do not attem
 
 ## Step 3 - Configure the panel (human)
 
-The human chooses the model for each lens. The agent selects the lenses (mechanical, from the intensity mapping) and *suggests* models; the human confirms, overrides, and optionally persists. This is the cost gate: the human sees which model runs each lens before anything dispatches, and a premium model only runs if the human names it. No silent default, no autonomous run.
+The human chooses the model for each lens. The agent selects the lenses (mechanical, from the intensity mapping) and _suggests_ models; the human confirms, overrides, and optionally persists. This is the cost gate: the human sees which model runs each lens before anything dispatches, and a premium model only runs if the human names it. No silent default, no autonomous run.
 
 1. **Select lenses** from the intensity mapping. For a Medium panel with a merged lens (e.g. `quality+test-coverage`), the merged lens is one reviewer that checks both dimensions.
 2. **Build the suggested panel.** For each lens, the suggested model is:
@@ -45,9 +45,10 @@ The human chooses the model for each lens. The agent selects the lenses (mechani
    ```
 
    **Wait for the answer. Do not dispatch until the human replies.** Answers:
-   - *use as-is* → run the suggested panel, don't persist.
-   - *name changes* (e.g. "opus for coverage") → apply, run, then offer to save.
-   - *save* → run, then write the chosen lens→model map to `~/.sdlc-config.json` under `sdlc-review.models` (create the file/key if absent). Persisting is optional; confirm the write.
+   - _use as-is_ → run the suggested panel, don't persist.
+   - _name changes_ (e.g. "opus for coverage") → apply, run, then offer to save.
+   - _save_ → run, then write the chosen lens→model map to `~/.sdlc-config.json` under `sdlc-review.models` (create the file/key if absent). Persisting is optional; confirm the write.
+
 4. **Record the assignment.** The report preamble carries the model-per-lens table exactly as the human set it.
 
 ## Step 4 - Assemble the lens prompt

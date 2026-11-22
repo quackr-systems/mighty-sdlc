@@ -40,18 +40,32 @@ WANT_PI=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --dry-run)   DRY_RUN=1 ;;
-    --target)    WANT_ALL=0; [ $# -ge 2 ] || { echo "error: --target needs a name" >&2; exit 2; }
-                 case "$2" in
-                   claude) WANT_CLAUDE=1 ;;
-                   opencode) WANT_OPENCODE=1 ;;
-                   pi) WANT_PI=1 ;;
-                   *) echo "error: unknown target '$2' (see --help)" >&2; exit 2 ;;
-                 esac
-                 shift ;;
-    -h|--help)
-      sed -n '3,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) echo "error: unknown argument '$1' (see --help)" >&2; exit 2 ;;
+    --dry-run) DRY_RUN=1 ;;
+    --target)
+      WANT_ALL=0
+      [ $# -ge 2 ] || {
+        echo "error: --target needs a name" >&2
+        exit 2
+      }
+      case "$2" in
+        claude) WANT_CLAUDE=1 ;;
+        opencode) WANT_OPENCODE=1 ;;
+        pi) WANT_PI=1 ;;
+        *)
+          echo "error: unknown target '$2' (see --help)" >&2
+          exit 2
+          ;;
+      esac
+      shift
+      ;;
+    -h | --help)
+      sed -n '3,28p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    *)
+      echo "error: unknown argument '$1' (see --help)" >&2
+      exit 2
+      ;;
   esac
   shift
 done
@@ -69,8 +83,9 @@ if [ "$WANT_CLAUDE" -eq 0 ] && [ "$WANT_OPENCODE" -eq 0 ] && [ "$WANT_PI" -eq 0 
   exit 1
 fi
 
-run() {  # run <desc> <cmd...>
-  desc="$1"; shift
+run() { # run <desc> <cmd...>
+  desc="$1"
+  shift
   if [ "$DRY_RUN" -eq 1 ]; then
     printf '  [dry-run] %s\n' "$desc"
   else
@@ -80,9 +95,21 @@ run() {  # run <desc> <cmd...>
 
 for name in claude opencode pi; do
   case "$name" in
-    claude) [ "$WANT_CLAUDE" -eq 1 ] || continue; cmd_dest="$HOME/.claude/commands"; skl_dest="$HOME/.claude/skills" ;;
-    opencode) [ "$WANT_OPENCODE" -eq 1 ] || continue; cmd_dest="$HOME/.config/opencode/commands"; skl_dest="$HOME/.config/opencode/skills" ;;
-    pi) [ "$WANT_PI" -eq 1 ] || continue; cmd_dest="$HOME/.pi/agent/prompts"; skl_dest="$HOME/.pi/agent/skills" ;;
+    claude)
+      [ "$WANT_CLAUDE" -eq 1 ] || continue
+      cmd_dest="$HOME/.claude/commands"
+      skl_dest="$HOME/.claude/skills"
+      ;;
+    opencode)
+      [ "$WANT_OPENCODE" -eq 1 ] || continue
+      cmd_dest="$HOME/.config/opencode/commands"
+      skl_dest="$HOME/.config/opencode/skills"
+      ;;
+    pi)
+      [ "$WANT_PI" -eq 1 ] || continue
+      cmd_dest="$HOME/.pi/agent/prompts"
+      skl_dest="$HOME/.pi/agent/skills"
+      ;;
   esac
   echo "==> $name"
   echo "    commands -> $cmd_dest"

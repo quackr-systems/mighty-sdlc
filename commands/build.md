@@ -1,7 +1,8 @@
 ---
-description: Build an approved ticket: spec, plan, then code
+description: "Build an approved ticket: spec, plan, then code"
 argument-hint: "[ticket ref]"
 ---
+
 The ticket to build, if any: $ARGUMENTS
 
 One ticket, one branch, one PR. Run these in order:

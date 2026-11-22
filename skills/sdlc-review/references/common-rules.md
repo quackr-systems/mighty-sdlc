@@ -30,7 +30,7 @@ Then drop a finding you were about to write if it is any of these:
 - **Already-accepted risk** - restated after the artifact acknowledged it.
 - **Test-for-the-test / docs for docs' sake** - coverage or documentation demanded for its own sake rather than for a specific way the artifact can go wrong.
 
-**Enforcement.** Every finding you keep must name **what breaks if this ships as-is, in this context.** State the reachable path in one sentence: who reaches the failure, what action or condition reaches it, and what breaks. A non-Critical finding whose failure path you cannot state is not a finding - drop it. A Critical finding with an unclear path is reported for escalation, never dropped. If the proposed fix crosses the canonical escalation boundary in `sdlc-senior-engineer/references/disposition.md`, name that proposed design or scope change in the finding. Where you dropped a finding a reviewer might expect, add one line under a `Declined` heading with the reason. Under-reporting a real defect is still the worse error: this filter removes findings whose *cost exceeds their consequence*, never findings you are merely unsure about.
+**Enforcement.** Every finding you keep must name **what breaks if this ships as-is, in this context.** State the reachable path in one sentence: who reaches the failure, what action or condition reaches it, and what breaks. A non-Critical finding whose failure path you cannot state is not a finding - drop it. A Critical finding with an unclear path is reported for escalation, never dropped. If the proposed fix crosses the canonical escalation boundary in `sdlc-senior-engineer/references/disposition.md`, name that proposed design or scope change in the finding. Where you dropped a finding a reviewer might expect, add one line under a `Declined` heading with the reason. Under-reporting a real defect is still the worse error: this filter removes findings whose _cost exceeds their consequence_, never findings you are merely unsure about.
 
 **Carve-out.** If your lens is `quality` (the scope/simplicity/operability lens), the YAGNI, scope-creep, speculative-refactor, and style-as-defect items above are your subject matter, not your filter - finding over-engineering is the job. The context tiers, the solve-the-universe item, and the enforcement rule still bind you.
 
@@ -64,21 +64,27 @@ For each finding, one line:
 - **markers** - append any that apply: `[Gap]` (a required thing is absent), `[Ambiguity]` (interpretable two ways), `[Conflict]` (contradicts another part), `[Assumption]` (relies on an unvalidated assumption), or `[Escalate]` (the safe remedy changes an approved design or scope decision).
 
 ## Critical Issues
+
 ...
 
 ## Significant Issues
+
 ...
 
 ## Minor Issues
+
 ...
 
 ## Declined
+
 One line per finding the proportionality filter dropped, with the reason. "None." if there were none.
 
 ## Escalations
+
 Synthesis-only roll-up. Keep the original finding in its severity section with `[Escalate]`, then add one line here for each finding whose safe remedy requires a human design or scope ruling: `- [<severity> / <lens> / <category>] | <location> - <summary>. Path: <actor> -> <action or condition> -> <breakage>, or unclear with what could not be traced. Ruling needed: <decision>.` A one-pass review reports these items and stops. "None." if there are none.
 
 ## Verdict
+
 Output exactly one of: `APPROVED` or `NEEDS REVISION`. Any unresolved escalation makes the verdict `NEEDS REVISION`, regardless of severity. A human ruling does not count as resolved until it is present in the Prior Round Disposition Ledger.
 
 ## Prior Round Disposition Ledger (Rounds 2+)
@@ -94,6 +100,7 @@ When a review loop advances to round N >= 2, the prompt will include a `Prior Ro
 In multi-lens review modes, findings across different lenses may directly contradict each other (for example, a `coverage` lens demanding defensive abstractions or speculative edge-case handling while a `quality` lens demands minimalism and YAGNI).
 
 During synthesis, the Cross-Lens Arbiter resolves the conflict:
+
 - **Default:** `sdlc-senior-engineer` simplicity and minimalism governs by default. The conflicting expansion finding is rejected and documented as `declined (arbiter: simplicity over expansion)` in the disposition ledger.
 - **Bound (never-simplify guard):** Security rules, trust-boundary invariants, and non-declinable Critical findings can never be simplified or arbitrated away.
 - **Single-lens exemption:** Ticket review mode is single-lens, so cross-lens arbitration is N/A.

@@ -22,6 +22,7 @@
       "description": "Skills the phases use: TDD discipline, worktrees, the ponytail engine, and the adversarial review panel.",
       "skills": [
         "sdlc-artifacts",
+        "sdlc-humanize",
         "sdlc-tdd",
         "sdlc-worktree",
         "sdlc-senior-engineer",

@@ -3,6 +3,8 @@ name: sdlc-artifacts
 description: Check artifact structure and record or inspect decision receipts. Use when writing or reviewing an intent, PRD, ticket, spec, plan, verification report, or observation report.
 ---
 
+When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
+
 ## Contract
 
 `contract.psv` in this skill directory is the source of truth for artifact locations, filenames, required headings, headers, creation-state values, and ID namespaces. Its rows are pipe-separated data, not shell code. Existing IDs are append-only: never renumber or reuse them. The structural validator checks duplicate defined IDs in the current document; it cannot detect renumbering across revisions or determine human approval.
