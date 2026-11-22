@@ -62,7 +62,7 @@ In priority order:
 
 1. **Natural-language override.** A standalone PR number, a pull request URL identifying the requested review target, or an explicit request to review a PR with or without a number, → pr, even when a criteria home is supplied. A `PR-NNN` requirement ID or a passing mention of a PR, including its URL, is not a PR target cue. Otherwise, "spec" → spec (requires exactly one file). "plan" → plan. "ticket" → ticket (requires exactly one file). "implementation" or "impl", or a diff-vs-criteria review → implementation (two files: diff + criteria home). "diff" or "review this diff" with no criteria home → diff. An unrecognized cue is not an error: fall through to the file-count rule.
 2. **File count.** No override + two files → implementation (file 1 = diff, file 2 = criteria home). No override + one file → go to step 3.
-3. **Path heuristic.** One file whose path contains `/specs/` → spec; `/plans/` → plan; `/tickets/` → ticket; otherwise → diff (no criteria home).
+3. **Path heuristic.** For one file, recognize the repository's artifact directories, whether the path is repository-relative, `./`-prefixed, or absolute: `sdlc/spec/` → spec; `sdlc/plan/` → plan; `sdlc/ticket/` → ticket. Otherwise → diff (no criteria home).
 
 ## Step 2 - Validate input (fail closed)
 
