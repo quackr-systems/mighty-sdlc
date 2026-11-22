@@ -15,6 +15,8 @@ metadata:
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
 
+If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
+
 ## Overview
 
 Build work happens in an isolated workspace, never directly on the user's current checkout. Pipeline contract: **one ticket = one branch = one worktree = one PR.**

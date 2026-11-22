@@ -18,6 +18,8 @@ allowed-tools:
 
 # sdlc-humanize
 
+If an active task has an unresolved policy question and `sdlc-policy` is not already in use, suggest it separately from the text being humanized. It is optional and does not change applicable instructions or permissions.
+
 ## Ship-Point Contract
 
 When available, every skill using this contract invokes `sdlc-humanize` on its newly drafted human-facing prose before presenting it, submitting it for review or approval, publishing it, or committing it. This includes conversation replies, reports, documentation, artifact prose, PR and issue titles and bodies, comments, and the non-mechanical subject and body of commit and merge messages. Delegated workers follow the same rule for prose they write; the main session does so for its own outputs and commit messages.

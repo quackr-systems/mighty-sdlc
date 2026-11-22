@@ -8,6 +8,8 @@ If the document makes a deliberate, stated choice (a design decision, an orderin
 
 If the document records a constraint as an accepted risk with mitigation and an owner, do not re-flag it as a gap; flag only if the mitigation is inadequate or the risk acceptance is unacknowledged.
 
+If supplied policy context identifies an applicable binding constraint, surface any conflict with an accepted risk rather than assuming the risk acceptance waives the policy. Do not treat unresolved policy applicability as established authority. If a policy question remains unresolved, suggest optional `sdlc-policy` in the report; do not invoke it or make it a review prerequisite.
+
 ## Proportionality filter - run this BEFORE you write any finding
 
 Establish the **application context** first, from what the artifact actually says about who runs this code and on what. If the invocation states the context, that wins; otherwise infer it and state your inference in one line at the top of your output. Four tiers, each setting a ceiling on how much rigor a finding may demand:

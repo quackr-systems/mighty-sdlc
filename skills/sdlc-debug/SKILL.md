@@ -13,6 +13,8 @@ metadata:
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
 
+If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
+
 ## Overview
 
 Investigate a symptom and give the human a portable account of the evidence, impact, conclusions, and uncertainty. This standalone supporting skill accepts an observation finding, a UAT or test failure, a review finding, or an ad hoc report. It is not a mandatory phase and does not require an observation or an existing SDLC artifact.

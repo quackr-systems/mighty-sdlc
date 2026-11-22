@@ -50,6 +50,7 @@ for skills in "$home/.pi/agent/skills" "$home/.claude/skills" "$home/.config/ope
     expect 0 test -f "$skills/sdlc-$writer/SKILL.md"
   done
   expect 0 test -f "$skills/sdlc-debug/SKILL.md"
+  expect 0 test -f "$skills/sdlc-policy/SKILL.md"
 done
 test -f "$home/.claude/commands/brainstorm.md"
 test -f "$home/.config/opencode/commands/brainstorm.md"
