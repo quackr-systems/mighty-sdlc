@@ -10,17 +10,21 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 ## Overview
 
-Decide whether a built change is ready to merge, and produce the verdict `/deploy` requires. It reads three independent signals and combines them into one gate verdict:
+Assess a built change and recommend whether it is ready to merge. Read three independent signals and report the evidence and gaps:
 
 1. **Test suite** - the repo's own local gates pass.
 2. **Review** - `sdlc-review` on the diff (implementation mode) is APPROVED.
 3. **UAT cases** - every UAT case in the ticket passes against its observation channels.
 
-All three are read-only observations of an already-built branch. This skill never edits code, never edits a UAT case, never fixes a FAIL, never re-runs on its own judgment, and never commits. A non-green signal halts the gate and hands the disposition to the human. The human always decides - this is a human-present gate, like `sdlc-review`.
+All three are observations of an already-built branch. This skill never edits code or a UAT case, fixes a FAIL, re-runs on its own judgment, or commits. A non-green signal is reported with its consequence; the human decides what to do with it. The recommendation is not an approval or a prerequisite for using `/deploy`.
 
 ## Entry condition
 
-An approved implementation: `sdlc-implement` has a `final-review` ledger record that is `done` with `review: passed`, the branch is built, and the change is present as a diff against its base. Inputs: the branch (or PR), the ticket (the UAT case suite), and the criteria home (the plan or spec). Without the ticket there is no UAT suite to execute - say so and verify on test-suite + review only, noting the gap.
+A built change on a branch or PR. Use the ticket (the UAT case suite), criteria home (plan or spec), and `sdlc-implement` ledger when available; these inputs are recommended, not required. Without a ticket, report that UAT was not run and assess the available signals. Without a criteria home, review the diff without claiming it was checked against a plan or spec.
+
+## Record Verification Identity
+
+Record the commit SHA and working-tree status immediately before and after each signal that runs. Record the base revision used by review when available. Uncommitted code, tests, configuration, or criteria used by a signal are relevant; a SHA alone does not identify those bytes. When relevance is uncertain, treat the change as relevant. If all executed signals cover the same known SHA with a clean relevant working tree, record it as `Verified head: <SHA>`. If identity is unavailable, the head changes during verification, or relevant uncommitted changes were included, record `Verified head: unknown` and the per-signal identities and limitations instead. Never attribute a result to a commit that did not cover it; a verified head identifies the signals actually run, not missing or skipped signals.
 
 ## Signal 1 - Test suite
 
@@ -28,24 +32,24 @@ Run the repo's own local gates. The commands differ by repo, so discover them ra
 
 Record the commands actually run, the pass/fail counts, and any failure output (distill it - do not paste full transcripts into the report).
 
-A **failing test** is a red signal: it halts the gate (Signal 3's halts apply). A **missing suite** (a repo with no test command) is not a failure - note it and verify on the other two signals, flagging that no local gate ran.
+A **failing test** is a red signal: report it and recommend a fix or further investigation. A **missing suite** (a repo with no test command) is not a failing test - report it as an unrun signal and assess the others.
 
 ## Signal 2 - Review (delegates to `sdlc-review`)
 
-Run `sdlc-review` in **implementation mode** on the landing diff, with its criteria home (the plan or spec) as the second file. This is the adversarial panel over the code: the human configures the model panel (the `sdlc-review` cost gate), the lenses run, and the review returns APPROVED or NEEDS REVISION.
+Run `sdlc-review` in **implementation mode** on the landing diff, with its criteria home (the plan or spec) as the second file. Without a criteria home, use **diff mode** and record that the review has no criteria home. The human configures the model panel, the lenses run, and the review returns APPROVED or NEEDS REVISION.
 
 - **APPROVED** → green signal.
-- **NEEDS REVISION** → red signal. Do not fix the findings here; report them and halt. The fix route is the human's decision (a re-run of `sdlc-implement` on the specific task, or a human-directed fix).
+- **NEEDS REVISION** → red signal. Report the findings without fixing them here; the human chooses the fix route.
 
 ## Signal 3 - UAT case execution
 
-Execute the ticket's UAT case suite (template section 5). Each case receives exactly one verdict: **PASS / FAIL / STALE / BLOCKED**.
+If a ticket with a UAT case suite is available, execute it (template section 5). Each case receives exactly one verdict: **PASS / FAIL / STALE / BLOCKED**. Otherwise report UAT as not run.
 
 **Channel inventory (once, before any binding).** Inventory what the environment can observe: HTTP/API access (e.g. `curl` or an existing coded suite), DB or application-state access, log access, file/output inspection, and browser observation where the environment provides it. Prefer what already exists; never scaffold a test framework just to run a case. Record the channel inventory in the results artifact preamble.
 
 **Kind→channel binding (once).** Each case declares observation kinds from the fixed taxonomy `[response, state, log, artifact]`. Bind each to a channel: `response` → API client, `state` → DB/app-state access, `log` → log access, `artifact` → file/output inspection. A declared kind with **no accessible channel** makes that case **BLOCKED** - decided at binding time, before execution, never scored FAIL.
 
-**STALE drift check (before execution).** Re-verify each case's traced `AC-NNN` is unchanged since the ticket passed its review gate: re-read the ticket and compare the criterion text. A changed AC makes the case **STALE**. Any STALE halts the run immediately, before any case executes (the human re-mints the case or reverts the drift - the human chooses).
+**STALE drift check (before execution).** Re-verify each case's traced `AC-NNN` is unchanged since the ticket passed its review gate: re-read the ticket and compare the criterion text. A changed AC makes the case **STALE**. Any STALE stops case execution before any case runs; report the result for the human to decide whether to re-mint the case or revert the drift.
 
 **Verdict grammar (per case):**
 
@@ -56,7 +60,7 @@ Execute the ticket's UAT case suite (template section 5). Each case receives exa
 
 Executed verdicts stand even if a channel degrades mid-suite; remaining unbindable cases become BLOCKED, nothing is re-scored.
 
-**Halts.** STALE halts before execution. FAIL and BLOCKED halt the ship gate after the suite is evaluated. **BLOCKED is never silently skipped and never scored FAIL**; the human's dispositions are grant channel access, amend the case via human edit, or accept the unobserved kind in writing. A FAIL produces the decision-ready report below; the run takes no fix/edit/re-run action unilaterally - the human decides, always.
+**Case execution.** STALE stops case execution before the suite runs. FAIL and BLOCKED are reported after the suite is evaluated. **BLOCKED is never silently skipped and never scored FAIL**; the human can grant channel access, amend the case via human edit, or accept the unobserved kind in writing. A FAIL produces the decision-ready report below; the run takes no fix/edit/re-run action unilaterally - the human decides.
 
 **Decision-ready FAIL report.** One consolidated report for the whole suite (multiple FAILs never escalate per-case). Per case: verdict, evidence (output / screenshot / log line), the traced `AC-NNN`, and the three dispositions:
 
@@ -66,13 +70,14 @@ Executed verdicts stand even if a channel degrades mid-suite; remaining unbindab
 
 ## Overall verdict
 
-Combine the three signals. The verdict is **READY TO MERGE** only when all hold:
+Combine the three signals into a recommendation. Recommend **READY TO MERGE** only when all hold:
 
-- Test suite: all relevant gates pass (or the repo has no local gate, noted).
+- Test suite: all relevant gates pass; an unrun suite does not satisfy this condition.
 - Review: `sdlc-review` returned APPROVED.
-- UAT: every case is PASS - zero FAIL, zero STALE, zero BLOCKED.
+- UAT: every case is PASS - zero FAIL, zero STALE, zero BLOCKED; an unrun suite does not satisfy this condition.
+- Verification identity: the results can be associated with the change being assessed; an unknown verified head or relevant uncommitted changes leave that association unproven.
 
-Anything else is **NOT READY**, naming each non-green signal and the halting cases. The verdict is the gate `/deploy` trusts; it is a report, not an approval - the human reviews and approves.
+Otherwise recommend **NOT READY**, naming each non-green or unrun signal, identity gap, and affected case. If no ticket or UAT suite was available, report UAT as not run, not as PASS. An identity gap does not turn a passing check into a failure. The recommendation is not a merge decision; the human can choose to proceed with a known gap.
 
 ## Results artifact
 
@@ -82,11 +87,11 @@ Write `sdlc/verify/YYYY-MM-DD-<slug>.md`:
 
 Start with a `# <title>` heading, followed by these `##` headings in order:
 
-- `Preamble`: target branch/PR, the channel inventory, the kind→channel binding table, and the drift-check result.
+- `Preamble`: target branch/PR; `Verified head: <SHA or unknown>`; base revision used by review when available; per-signal identities and working-tree limitations when needed; the channel inventory, the kind→channel binding table, and the drift-check result.
 - `Test suite`: commands run, pass/fail counts, failure evidence pointers.
 - `Review`: the `sdlc-review` verdict and its model-per-lens table.
 - `UAT`: one row per case - `UAT-NNN`, traced `AC-NNN`, kinds, verdict, evidence pointer. Verdict counts: <p> PASS / <f> FAIL / <s> STALE / <b> BLOCKED.
-- `Ship gate`: `READY TO MERGE` or `NOT READY - <the non-green signals>`.
+- `Ship gate`: recommended `READY TO MERGE` or `NOT READY - <the non-green or unrun signals and identity gaps>`; the heading is retained for the artifact contract, not an enforced merge gate.
 
 After the final edit, validate the report with `sdlc-artifacts` when available. Report mismatches or an unavailable validator without changing any case verdict; do not claim a check ran when it did not.
 

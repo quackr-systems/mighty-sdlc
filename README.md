@@ -46,14 +46,14 @@ package.json                   # metadata; declare `skills` here for npm-package
 skills-lock.json               # created by the CLI when skills are installed from this repo
 ```
 
-The commands form the pipeline; they are the orchestrators that explicitly sequence phases. Each phase skill is independently invokeable and ends at its own output. A skill never invokes the next phase automatically. The main session owns all git operations: it gathers any human approval, stages the exact approved artifact bytes, and commits them. Decision trailers from `sdlc-artifacts` may be included as receipts; they are not access control. Delegated phase skills, reviewers, and workers may read or write files, but never stage or commit. A committed, approved artifact triggers the next phase:
+The commands can sequence phases, and each phase skill is independently invokeable and ends at its own output. A skill never invokes the next phase automatically. The main session owns all git operations: it gathers any human approval, stages the exact approved artifact bytes, and commits them. Decision trailers from `sdlc-artifacts` may be included as receipts; they are not access control. Delegated phase skills, reviewers, and workers may read or write files, but never stage or commit. Typical outputs when the human chooses to use the phases:
 
 - **`/brainstorm`** → `sdlc/intent/` - the idea, grounded and written down
 - **`/design`** → `sdlc/prd/` - the product layer: what and why
 - **`/refine`** → `sdlc/ticket/` - the PRD broken into grounded tickets (the fan-out point)
 - **`/build`** → `sdlc/spec/` + `sdlc/plan/` + diff - one ticket at a time
-- **`/verify`** → `sdlc/verify/` - the verdict: ready to merge or not
-- **`/deploy`** → merged PR - shipped to the base branch
+- **`/verify`** → `sdlc/verify/` - a readiness recommendation, verified head, and evidence gaps
+- **`/deploy`** → merged PR - reports verification freshness and ships with human authorization; `/verify` is recommended, not required
 - **`/observe`** → `sdlc/observation/` - findings; the human may start a new intent via `/brainstorm`, closing the loop
 
 Use `/humanize` to invoke `sdlc-humanize` directly on text or a file.

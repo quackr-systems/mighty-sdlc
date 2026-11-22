@@ -12,7 +12,7 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 ## Overview
 
-The loop-closer. After a change ships, pull the post-deploy signals, see what the change is actually doing in the wild, and report whether it matches the intent and acceptance criteria that were built and verified against. The human can use a confirmed problem to start a new intent via `/brainstorm`, feeding the next cycle.
+The loop-closer. After a change ships, pull the post-deploy signals, see what the change is actually doing in the wild, and report whether it matches the intent and acceptance criteria it was built against. The human can use a confirmed problem to start a new intent via `/brainstorm`, feeding the next cycle.
 
 This is a **human-present, manual** phase. The human invokes it; it is never auto-triggered, and it never auto-brainstorms. It reports findings; the human decides which (if any) are real problems and whether to open a new intent.
 
@@ -22,7 +22,7 @@ The skill's value is **correlating signals against intent and ACs** - turning ra
 
 ## Inputs
 
-- **The deployed change** - the release, the merged PR, or a time window. This is how the skill finds the change's chain artifacts (the intent, the ACs it was built and verified against).
+- **The deployed change** - the release, the merged PR, or a time window. This is how the skill finds the change's chain artifacts (the intent and the ACs it was built against, plus verification results if available).
 - **The observation window** - which time range to look at (default: since the deploy, up to now).
 - **The sources** - where to pull signals from. See Sources below.
 
@@ -73,7 +73,7 @@ A source that is unreachable, or whose output is empty, is reported as **unavail
 
 ## Analyze: correlate against intent and ACs
 
-This is the heart of the skill. For each observed signal, check it against the deployed change's intent and acceptance criteria (the same ACs `sdlc-verify` passed):
+This is the heart of the skill. For each observed signal, check it against the deployed change's intent and acceptance criteria. If `sdlc-verify` ran, use its recorded results without assuming every AC passed:
 
 - Does the signal **confirm** an AC (the intended behavior is observable)?
 - Does the signal **contradict** an AC or the intent (something that was supposed to hold is not holding)?
