@@ -225,6 +225,8 @@ sed 's/Status: Accepted/Status: Rejected/' "$tmp/sdlc/rfc/2026-01-02-example.md"
 expect 0 "$shell" "$validator" rfc "$tmp/sdlc/rfc/2026-01-02-bad.md"
 sed 's/Status: Accepted/Status: draft/' "$tmp/sdlc/rfc/2026-01-02-example.md" > "$tmp/sdlc/rfc/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" rfc "$tmp/sdlc/rfc/2026-01-02-bad.md"
+sed 's/Status: Accepted/Status: Accepted,Rejected/' "$tmp/sdlc/rfc/2026-01-02-example.md" > "$tmp/sdlc/rfc/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" rfc "$tmp/sdlc/rfc/2026-01-02-bad.md"
 sed '/^Status:/d' "$tmp/sdlc/rfc/2026-01-02-example.md" > "$tmp/sdlc/rfc/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" rfc "$tmp/sdlc/rfc/2026-01-02-bad.md"
 sed '/Status: Accepted/i\

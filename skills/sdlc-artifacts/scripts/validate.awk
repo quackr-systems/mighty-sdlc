@@ -3,6 +3,7 @@ function trim(value) { sub(/^[ \t]+/, "", value); sub(/[ \t]+$/, "", value); ret
 function valid_value(value, rule) {
     if (rule == "text") return value ~ /[^ \t]/
     if (rule == "date") return value ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/
+    if (index(value, ",")) return 0
     return index("," rule ",", "," value ",") > 0
 }
 function refs(body, prefix, item,    n, ref, scan, matched, nextpos) {
