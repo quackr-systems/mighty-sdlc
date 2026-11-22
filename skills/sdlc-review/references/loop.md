@@ -12,15 +12,17 @@ The same target the single-pass path takes, plus any natural-language target- ty
 
 - **spec / plan / ticket:** the reviewed document is edited **in place** between rounds. For a plan + its spec, only the plan (file 1) is edited; the spec (file 2) is approved context and is not modified here.
 - **implementation / diff:** there is no document to edit - the diff's code is. A disposition means the main session fixes the code (or records a decline), commits the approved change, and regenerates the diff so the next round reviews the new state. Delegated units never commit. The criteria home is never edited here.
+- **pr:** the main session applies and pushes authorized in-scope fixes to the PR head, then refreshes the pinned PR diff for the next full-panel round. Follow `pr.md` for branch safety and the terminal comment. The criteria home is never edited here.
 
 ## The loop
 
 Repeat until an exit condition (below) fires:
 
-1. **Review.** Run the single-pass path (SKILL.md Steps 1-3). It resolves the target type, runs the lens panel, and returns one report + APPROVED / NEEDS REVISION verdict. Re-resolve nothing between rounds: the target type, panel intensity, and the model panel the human configured on round 1 all hold for every later round. Step 3's panel prompt is shown once, on round 1; later rounds reuse the human's round-1 model choices verbatim and do not re-prompt (the human re-confirms only if they ask).
+1. **Review.** Run the single-pass path (SKILL.md Steps 1-3). Resolve the target type on the first round and reuse it, the intensity, and the session-confirmed model panel on later rounds; refresh the target's contents without reinterpreting its scope. The path returns one report + APPROVED / NEEDS REVISION verdict. The panel prompt occurs at most once per session; later rounds reuse those choices unless the human changes them.
 
 2. **Check the verdict.**
-   - **APPROVED** → exit, report success. Note any Minor findings the human may still want to address.
+   - **APPROVED** with every lens also APPROVED → exit and report success. Note any Minor findings the human may still want to address.
+   - **Synthesis APPROVED but a lens did not approve** → record the synthesized declines in the ledger and run the full panel once more on the same snapshot with that ledger. Identify this as a confirmation round in every lens prompt. If dissent persists, stop without claiming convergence and report the verdicts and dispositions.
    - **NEEDS REVISION** → continue to disposition.
    - **Forced NEEDS REVISION from a failed lens dispatch** (the "⚠ Verdict forced by failed lens dispatch" banner) is NOT a content round: do not edit the document for it. Re-run once to try for a clean dispatch; if it forces again, escalate to the human - looping won't fix an infrastructure failure.
 
@@ -43,11 +45,13 @@ Repeat until an exit condition (below) fires:
 
    The re-review is the **full panel** - every lens re-reviews every round, at the round-1 target type and intensity. Verdicts never carry across rounds: a disposition edit can regress a closure another lens approved, so no approved verdict survives an edit that lens did not re-read.
 
-4. **A no-progress round stops the loop.** If every finding is DECLINE and no new human ruling was recorded, stop and hand the declines to the human. If any ESCALATE is unresolved, pause and wait. If a human ruling arrived, record it and run the full panel again, even when the ruling changed no bytes, so the verdict evaluates the settled decision.
+4. **A no-progress round stops the loop.** If every finding is DECLINE and no new human ruling was recorded, stop and hand the declines to the human, except for the one confirmation round in Step 2. If any ESCALATE is unresolved, pause and wait. If a human ruling arrived, record it and run the full panel again, even when the ruling changed no bytes, so the verdict evaluates the settled decision.
 
 ## Back-edge protocol (upstream-tracing findings)
 
 When a finding's root cause is an upstream chain artifact (a ticket, spec, or plan the reviewed artifact grounds in), follow this protocol instead of editing the reviewed artifact:
+
+For a PR target, do not edit the supplied criteria home inside this loop. Pause and hand the upstream issue to the main session; resume only after the human authorizes the upstream change and its own review and approval are complete. The numbered protocol below applies to other targets.
 
 1. **Disposition the round's other findings normally** so they are not lost to the pause.
 2. **Pause the loop rather than exit** - the no-progress stop condition does not fire; the loop is suspended mid-round, not concluded.
@@ -88,13 +92,15 @@ While the ledger provides reviewers visibility into settled decisions, reviewers
 
 ## Exit conditions
 
-- **APPROVED** (or a forced-failure escalation) → stop.
-- **Convergence:** zero unresolved escalations, zero Critical, and zero undispositioned Significant findings ends the loop APPROVED, at whatever round count that took - and only when every lens returned APPROVED on the same artifact state (same round, same bytes). A gate converges on all lenses approving, never on a subset.
+- **APPROVED** (or a forced-failure escalation) → stop, subject to the confirmation round in Step 2.
+- **Convergence:** zero unresolved escalations, zero Critical, and zero undispositioned Significant findings ends the loop APPROVED only when every lens also returns APPROVED on the same artifact state (same round, same bytes).
 - **Explicit human override** at any point → stop.
 - **Persistent re-raise:** an issue re-raised on the round immediately after you confirmed the document already addresses it → stop and escalate to the human rather than burning rounds on it. One re-raise is the threshold.
 - **A no-progress round** (every finding is DECLINE and no new ruling arrived) → stop, per step 4. Unresolved ESCALATE items pause; newly ruled escalations require a full re-review.
 
-When the loop stops, report: the final verdict, how many rounds ran, what was fixed, what was declined with reasoning, which escalations the human ruled, and any rulings still open.
+When the loop stops, report: the final verdict, how many rounds ran, what was fixed, what was declined with reasoning, which escalations the human ruled, and any rulings still open. A terminal stop without convergence has the verdict `NEEDS REVISION`, even if synthesis approved.
+
+For a PR loop, when the full panel reaches APPROVED or the loop stops without convergence, follow `pr.md`'s Terminal Comment step before reporting. A paused escalation, a PR that closed or merged, or a fix safety stop in `pr.md` is not a terminal comment opportunity.
 
 ## What loop mode does NOT do
 
