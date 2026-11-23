@@ -434,6 +434,88 @@ for pair in brainstorm:intent design:prd refine:ticket spec:spec plan:plan verif
   grep -F "sdlc/$kind/" "$skill" > /dev/null
 done
 
+# Check each skill as an isolated installation, not through its sibling skill.
+for name in sdlc-spec sdlc-plan sdlc-review sdlc-senior-engineer; do
+  mkdir -p "$tmp/isolated/$name"
+  cp -R "$root/skills/$name" "$tmp/isolated/$name/"
+done
+
+section() {
+  awk -v heading="$1" '
+    $0 == heading { found++; active = 1 }
+    active && $0 ~ /^## / && $0 != heading { active = 0 }
+    active && $0 ~ /^<!-- Keep in sync with / { next }
+    active { print }
+    END { if (found != 1) exit 1 }
+  ' "$2"
+}
+
+comment_above() {
+  awk -v heading="$1" -v comment="$2" '
+    $0 == heading { found++; if (previous != comment) exit 1 }
+    NF { previous = $0 }
+    END { if (found != 1) exit 1 }
+  ' "$3"
+}
+
+spec=$tmp/isolated/sdlc-spec/sdlc-spec/SKILL.md
+plan_skill=$tmp/isolated/sdlc-plan/sdlc-plan/SKILL.md
+pr=$tmp/isolated/sdlc-review/sdlc-review/references/pr.md
+review=$tmp/isolated/sdlc-senior-engineer/sdlc-senior-engineer/references/review.md
+senior=$tmp/isolated/sdlc-senior-engineer/sdlc-senior-engineer/SKILL.md
+expect 0 section '## Citation Rules' "$spec"
+cp "$tmp/output" "$tmp/spec-citations"
+expect 0 section '## Citation Rules' "$plan_skill"
+cp "$tmp/output" "$tmp/plan-citations"
+expect 0 cmp "$tmp/spec-citations" "$tmp/plan-citations"
+expect 0 comment_above '## Citation Rules' '<!-- Keep in sync with skills/sdlc-plan/SKILL.md: Citation Rules. -->' "$spec"
+expect 0 comment_above '## Citation Rules' '<!-- Keep in sync with skills/sdlc-spec/SKILL.md: Citation Rules. -->' "$plan_skill"
+expect 0 awk '/sdlc-spec/ && $0 !~ /^<!--/ { exit 1 }' "$plan_skill"
+expect 0 section '## Resolve and Pin the Target' "$pr"
+cp "$tmp/output" "$tmp/pr-target"
+expect 0 section '## Resolve and Pin the Target' "$review"
+cp "$tmp/output" "$tmp/review-target"
+expect 0 cmp "$tmp/pr-target" "$tmp/review-target"
+expect 0 comment_above '## Resolve and Pin the Target' '<!-- Keep in sync with skills/sdlc-senior-engineer/references/review.md: Resolve and Pin the Target. -->' "$pr"
+expect 0 comment_above '## Resolve and Pin the Target' '<!-- Keep in sync with skills/sdlc-review/references/pr.md: Resolve and Pin the Target. -->' "$review"
+expect 1 grep -F 'follow `sdlc-review/references/pr.md`' "$review"
+expect 0 grep -F 'base branch name' "$tmp/review-target"
+expect 0 grep -F 'source digest before and after copying' "$tmp/review-target"
+expect 0 grep -F 'PR title and body' "$tmp/review-target"
+expect 0 grep -F 'If the base branch name, either SHA, title, body, or criteria changed' "$tmp/review-target"
+expect 0 grep -F 'Check criteria independently of PR SHAs' "$tmp/review-target"
+expect 0 grep -F 'If read-only access cannot be enforced or a copy changes or cannot be verified' "$tmp/review-target"
+expect 0 grep -F 'before applying findings or posting' "$tmp/review-target"
+expect 0 grep -F 'after fix edits have begun' "$tmp/review-target"
+expect 0 grep -F 'three consecutive' "$tmp/review-target"
+expect 0 grep -F 'Do not execute PR code during review.' "$tmp/review-target"
+expect 0 section '## Output Path Collisions' "$spec"
+cp "$tmp/output" "$tmp/spec-collision"
+expect 0 section '## Output Path Collisions' "$plan_skill"
+cp "$tmp/output" "$tmp/plan-collision"
+expect 0 cmp "$tmp/spec-collision" "$tmp/plan-collision"
+expect 0 comment_above '## Output Path Collisions' '<!-- Keep in sync with skills/sdlc-plan/SKILL.md: Output Path Collisions. -->' "$spec"
+expect 0 comment_above '## Output Path Collisions' '<!-- Keep in sync with skills/sdlc-spec/SKILL.md: Output Path Collisions. -->' "$plan_skill"
+expect 0 grep -F 'ask whether to revise it or choose another name and wait' "$tmp/spec-collision"
+expect 0 grep -F 'explicitly authorized revision of that exact file' "$tmp/spec-collision"
+expect 0 grep -F 'a path alone is not authorization' "$tmp/spec-collision"
+expect 0 grep -F 'dangling symlinks' "$tmp/spec-collision"
+expect 0 grep -F 'explicit human authorization of its target' "$tmp/spec-collision"
+expect 0 grep -F 'If the target changes, stop and ask again' "$tmp/spec-collision"
+expect 0 grep -F 'Recheck the chosen path' "$tmp/spec-collision"
+expect 0 grep -F 'Do not require new consent merely because an ancestor directory is symlinked' "$tmp/spec-collision"
+expect 1 grep -F 'including a parent component' "$tmp/spec-collision"
+expect 0 grep -F 'read and identify its exact bytes' "$tmp/spec-collision"
+expect 0 grep -F 'If those bytes change or become unreadable before writing, stop and ask' "$tmp/spec-collision"
+expect 0 grep -F 'do not claim it approves changed bytes' "$tmp/spec-collision"
+dependency_rule='Before adding a dependency, use the first option that fully works: an existing codebase helper or pattern; the standard library or a platform feature; then an installed dependency. Never add a dependency for a few lines.'
+for skill in "$spec" "$plan_skill" "$senior"; do
+  expect 0 grep -F "$dependency_rule" "$skill"
+done
+expect 0 comment_above '## Spec Self-Review' '<!-- Keep the dependency scope challenge in sync with skills/sdlc-plan/SKILL.md: Self-Review, and skills/sdlc-senior-engineer/SKILL.md: The smallest complete change. -->' "$spec"
+expect 0 comment_above '## Self-Review' '<!-- Keep the dependency scope challenge in sync with skills/sdlc-spec/SKILL.md: Spec Self-Review, and skills/sdlc-senior-engineer/SKILL.md: The smallest complete change. -->' "$plan_skill"
+expect 0 comment_above '## The smallest complete change' '<!-- Keep the dependency scope challenge in sync with skills/sdlc-spec/SKILL.md: Spec Self-Review, and skills/sdlc-plan/SKILL.md: Self-Review. -->' "$senior"
+
 for kind in spec plan ticket; do
   expect 0 grep -F "\`sdlc/$kind/\` → $kind" "$root/skills/sdlc-review/SKILL.md"
   expect 1 grep -F "\`/${kind}s/\` → $kind" "$root/skills/sdlc-review/SKILL.md"

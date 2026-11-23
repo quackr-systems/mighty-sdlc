@@ -124,6 +124,10 @@ for phase in check install; do
           echo "error: refusing to overwrite symlink: $dest" >&2
           exit 1
         fi
+        if [ -e "$dest" ] && [ ! -f "$dest" ]; then
+          echo "error: refusing to overwrite non-regular file: $dest" >&2
+          exit 1
+        fi
       done
       if [ -L "$skl_dest" ]; then
         echo "error: refusing to overwrite symlink: $skl_dest" >&2

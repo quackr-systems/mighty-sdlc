@@ -100,7 +100,11 @@ Group findings by severity of implication for the user:
 
 When available, consult `sdlc-artifacts` for the shared contract. The report format below remains usable without the tool.
 
-Write `sdlc/observation/YYYY-MM-DD-<slug>.md`:
+Before writing `sdlc/observation/YYYY-MM-DD-<slug>.md`, or the human's explicitly selected path, inspect the destination entry without following symlinks. Treat any entry as occupied, including a dangling symlink or another nonregular destination. For an existing regular file, proceed with a revision only when the human has explicitly instructed you to revise that exact file. Naming an output path alone is not permission to overwrite it. Otherwise, stop before changing it and ask the human to choose between revising that exact file and using a distinct name; wait for the answer.
+
+For a symlink, inspect the link itself without following it; do not follow it or write through it without explicit human authorization identifying the link and its target. If authorization is absent, ask the human to authorize that link and target or choose a distinct name; wait for the answer. Apply the same checks to the authorized target, including any further links and any existing regular file. Do not write to other nonregular destinations; ask for a distinct name. Recheck the chosen destination before writing and apply the same rules if it is occupied. Read any file authorized for revision and preserve unrelated user work and source and approval state accurately; do not infer renewed approval. If the file changes after it is read, stop and ask before writing. Report that any prior approval or receipt applies to its recorded bytes, not automatically to the revision. Follow the artifact contract and any explicit path override.
+
+After the collision check, write the report using this format:
 
 Start with a `# <title>` heading, followed by these `##` headings in order:
 

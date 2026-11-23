@@ -81,8 +81,8 @@ For a PR target, first follow `references/pr.md` to prepare the diff and context
 2. Probes which models you can dispatch as subagents right now.
 3. Selects lenses from the intensity mapping below.
 4. On the first review in the session, presents the panel and **waits for the human's confirmation**. Later reviews reuse the session configuration unless the human changes it.
-5. Dispatches each lens as a background subagent (or an external command, if configured).
-6. Synthesizes findings, applies the restraint lens, issues the verdict.
+5. Captures every input and needed referenced artifact as an identified read-only copy and dispatches each lens against those same bytes as a background subagent (or an external command, if configured). Unavailable required references make the review incomplete.
+6. Checks input and source freshness, including live PR context and criteria separately from base/head SHAs, then synthesizes findings, applies the restraint lens, and issues the verdict. A stale round is discarded under `dispatch.md`'s limit; it cannot authorize a fix, current approval, or PR comment.
 
 When `sdlc-humanize` is available, humanize the synthesized report before it is finalized, preserving findings, severity, and verdict. Relay the final report and verdict unchanged. Do not re-summarize or add a second verdict. Then stop; the disposition loop is loop mode's job.
 

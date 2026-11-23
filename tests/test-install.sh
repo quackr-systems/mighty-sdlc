@@ -79,6 +79,70 @@ for target in claude opencode pi; do
   cmp "$root/skills/sdlc-artifacts/SKILL.md" "$skills/sdlc-artifacts/SKILL.md" || fail 'regular skill was not updated'
 done
 
+command_failures=0
+for target in claude opencode pi; do
+  for kind in directory nested-symlink fifo; do
+    home="$tmp/command-$target-$kind"
+    case "$target" in
+      claude) cmd_dir=$home/.claude/commands ;;
+      opencode) cmd_dir=$home/.config/opencode/commands ;;
+      pi) cmd_dir=$home/.pi/agent/prompts ;;
+    esac
+    mkdir -p "$cmd_dir"
+    printf 'existing command\n' > "$cmd_dir/brainstorm.md"
+    sentinel="$tmp/sentinel-$target-$kind"
+    printf 'unrelated content\n' > "$sentinel"
+    case "$kind" in
+      directory) mkdir "$cmd_dir/verify.md" ;;
+      nested-symlink)
+        mkdir "$cmd_dir/verify.md"
+        ln -s "$sentinel" "$cmd_dir/verify.md/verify.md"
+        ;;
+      fifo) mkfifo "$cmd_dir/verify.md" ;;
+    esac
+    for mode in dry-run install; do
+      [ "$kind" != fifo ] || [ "$mode" != install ] || continue
+      actual=0
+      if [ "$mode" = dry-run ]; then
+        env HOME="$home" "$shell" "$root/install.sh" --target "$target" --dry-run > "$tmp/output" 2>&1 || actual=$?
+      else
+        env HOME="$home" "$shell" "$root/install.sh" --target "$target" > "$tmp/output" 2>&1 || actual=$?
+      fi
+      if [ "$actual" -eq 0 ] || [ "$(cat "$cmd_dir/brainstorm.md")" != 'existing command' ] \
+        || [ "$(cat "$sentinel")" != 'unrelated content' ] \
+        || ! grep -F "error: refusing to overwrite non-regular file: $cmd_dir/verify.md" "$tmp/output" > /dev/null; then
+        printf 'FAIL: %s %s %s command destination was not refused before writes\n' "$target" "$kind" "$mode" >&2
+        command_failures=$((command_failures + 1))
+      fi
+      count=$((count + 1))
+    done
+  done
+done
+
+home="$tmp/multiple non-regular command targets"
+mkdir -p "$home/.claude/commands" "$home/.config/opencode/commands/verify.md"
+printf 'existing command\n' > "$home/.claude/commands/brainstorm.md"
+printf 'unrelated content\n' > "$tmp/multiple-command-sentinel"
+ln -s "$tmp/multiple-command-sentinel" "$home/.config/opencode/commands/verify.md/verify.md"
+actual=0
+env HOME="$home" "$shell" "$root/install.sh" --target claude --target opencode > "$tmp/output" 2>&1 || actual=$?
+if [ "$actual" -eq 0 ] || [ "$(cat "$home/.claude/commands/brainstorm.md")" != 'existing command' ] \
+  || [ "$(cat "$tmp/multiple-command-sentinel")" != 'unrelated content' ] || [ -e "$home/.claude/skills" ]; then
+  printf '%s\n' 'FAIL: later non-regular command destination was not refused before earlier target writes' >&2
+  command_failures=$((command_failures + 1))
+fi
+count=$((count + 1))
+[ "$command_failures" -eq 0 ] || exit 1
+
+home="$tmp/symlinked harness ancestor"
+mkdir -p "$home" "$tmp/ancestor-target/commands"
+ln -s "$tmp/ancestor-target" "$home/.claude"
+printf 'existing command\n' > "$tmp/ancestor-target/commands/brainstorm.md"
+expect 0 env HOME="$home" "$shell" "$root/install.sh" --target claude --dry-run
+[ "$(cat "$tmp/ancestor-target/commands/brainstorm.md")" = 'existing command' ] || fail 'dry run wrote through a symlinked harness ancestor'
+expect 0 env HOME="$home" "$shell" "$root/install.sh" --target claude
+cmp "$root/commands/brainstorm.md" "$tmp/ancestor-target/commands/brainstorm.md" || fail 'symlinked harness ancestor prevented an ordinary update'
+
 root_failures=0
 for target in claude opencode pi; do
   for kind in existing dangling; do
