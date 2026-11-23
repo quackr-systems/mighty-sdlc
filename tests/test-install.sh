@@ -134,6 +134,65 @@ fi
 count=$((count + 1))
 [ "$command_failures" -eq 0 ] || exit 1
 
+type_failures=0
+for kind in command-root skill-root skill-file skill-dir skill-subdir; do
+  for mode in dry-run install; do
+    home="$tmp/type-$kind-$mode"
+    earlier=$home/.claude
+    later=$home/.config/opencode
+    mkdir -p "$earlier/commands" "$later"
+    printf 'earlier command\n' > "$earlier/commands/brainstorm.md"
+    case "$kind" in
+      command-root)
+        bad=$later/commands
+        printf 'existing root\n' > "$bad"
+        ;;
+      *)
+        mkdir "$later/commands"
+        printf 'later command\n' > "$later/commands/brainstorm.md"
+        case "$kind" in
+          skill-root) bad=$later/skills ;;
+          skill-file) bad=$later/skills/sdlc-artifacts/SKILL.md ;;
+          skill-dir) bad=$later/skills/sdlc-artifacts ;;
+          skill-subdir) bad=$later/skills/sdlc-artifacts/references ;;
+        esac
+        mkdir -p "$(dirname "$bad")"
+        if [ "$kind" = skill-file ]; then
+          mkdir "$bad"
+        else
+          printf 'existing destination\n' > "$bad"
+        fi
+        ;;
+    esac
+    actual=0
+    if [ "$mode" = dry-run ]; then
+      env HOME="$home" "$shell" "$root/install.sh" --target claude --target opencode --dry-run > "$tmp/output" 2>&1 || actual=$?
+    else
+      env HOME="$home" "$shell" "$root/install.sh" --target claude --target opencode > "$tmp/output" 2>&1 || actual=$?
+    fi
+    case "$kind" in
+      skill-file) error="error: expected regular file: $bad" ;;
+      *) error="error: expected directory: $bad" ;;
+    esac
+    if [ "$actual" -eq 0 ] || [ "$(cat "$earlier/commands/brainstorm.md")" != 'earlier command' ] \
+      || [ -e "$earlier/skills" ] || ! grep -F "$error" "$tmp/output" > /dev/null; then
+      printf 'FAIL: %s %s type mismatch was not refused before earlier target writes\n' "$kind" "$mode" >&2
+      type_failures=$((type_failures + 1))
+    fi
+    if [ "$kind" != command-root ] && [ "$(cat "$later/commands/brainstorm.md")" != 'later command' ]; then
+      printf 'FAIL: %s %s type mismatch was not refused before later target commands\n' "$kind" "$mode" >&2
+      type_failures=$((type_failures + 1))
+    fi
+    case "$kind" in
+      command-root) [ "$(cat "$bad")" = 'existing root' ] || fail 'command root was changed' ;;
+      skill-file) [ -d "$bad" ] || fail 'skill file destination directory was changed' ;;
+      *) [ "$(cat "$bad")" = 'existing destination' ] || fail 'skill destination was changed' ;;
+    esac
+    count=$((count + 1))
+  done
+done
+[ "$type_failures" -eq 0 ] || exit 1
+
 home="$tmp/symlinked harness ancestor"
 mkdir -p "$home" "$tmp/ancestor-target/commands"
 ln -s "$tmp/ancestor-target" "$home/.claude"

@@ -89,6 +89,12 @@ Combine the three signals into a recommendation. Recommend **READY TO MERGE** on
 
 Otherwise recommend **NOT READY**, naming each non-green or unrun signal, NOT RUN case, identity gap, and affected case. If no ticket or UAT suite was available, report UAT as not run, not as PASS. If any case has UNKNOWN drift, include that limitation and the recommendation to review the affected criteria and cases alongside either recommendation; passing outcomes do not prove the drift check passed. An identity gap does not turn a passing check into a failure. The recommendation is not a merge decision; the human can choose to proceed with a known gap.
 
+<!-- Keep in sync with skills/sdlc-spec/SKILL.md and skills/sdlc-plan/SKILL.md: Output Path Collisions. -->
+
+## Output Path Collisions
+
+Treat the human-selected repository or harness path as context. Do not require new consent merely because an ancestor directory is symlinked. Treat existing files, existing or dangling symlinks, and other nonregular destinations as occupied. When an existing regular file may be revised, read and identify its exact bytes before asking for or relying on revision authorization; compare those bytes immediately before writing. If those bytes change or become unreadable before writing, stop and ask. If the output path is occupied, ask whether to revise it or choose another name and wait, unless the human has already explicitly authorized revision of that exact file; a path alone is not authorization. Recheck the chosen path immediately before writing; if a new or unauthorized occupant appears, ask again and wait. Never write through a destination symlink or another link explicitly being revised without explicit human authorization of its target; recheck the resolved target before writing. If the target changes, stop and ask again. Never write to another nonregular destination. If a different path is chosen, leave the existing artifact and its approvals intact. If a revision is authorized, preserve the prior approval record but do not claim it approves changed bytes; report the revised artifact's known review and approval state and seek fresh approval before describing it as approved.
+
 ## Results artifact
 
 When available, consult `sdlc-artifacts` for the shared contract. The results format below remains usable without the tool.

@@ -435,7 +435,7 @@ for pair in brainstorm:intent design:prd refine:ticket spec:spec plan:plan verif
 done
 
 # Check each skill as an isolated installation, not through its sibling skill.
-for name in sdlc-spec sdlc-plan sdlc-review sdlc-senior-engineer; do
+for name in sdlc-spec sdlc-plan sdlc-review sdlc-senior-engineer sdlc-verify; do
   mkdir -p "$tmp/isolated/$name"
   cp -R "$root/skills/$name" "$tmp/isolated/$name/"
 done
@@ -463,6 +463,7 @@ plan_skill=$tmp/isolated/sdlc-plan/sdlc-plan/SKILL.md
 pr=$tmp/isolated/sdlc-review/sdlc-review/references/pr.md
 review=$tmp/isolated/sdlc-senior-engineer/sdlc-senior-engineer/references/review.md
 senior=$tmp/isolated/sdlc-senior-engineer/sdlc-senior-engineer/SKILL.md
+verify_skill=$tmp/isolated/sdlc-verify/sdlc-verify/SKILL.md
 expect 0 section '## Citation Rules' "$spec"
 cp "$tmp/output" "$tmp/spec-citations"
 expect 0 section '## Citation Rules' "$plan_skill"
@@ -482,20 +483,25 @@ expect 1 grep -F 'follow `sdlc-review/references/pr.md`' "$review"
 expect 0 grep -F 'base branch name' "$tmp/review-target"
 expect 0 grep -F 'source digest before and after copying' "$tmp/review-target"
 expect 0 grep -F 'PR title and body' "$tmp/review-target"
-expect 0 grep -F 'If the base branch name, either SHA, title, body, or criteria changed' "$tmp/review-target"
-expect 0 grep -F 'Check criteria independently of PR SHAs' "$tmp/review-target"
+expect 0 grep -F 'If the base branch name, either SHA, title, or body changed, a captured source is stale' "$tmp/review-target"
+expect 0 grep -F 'Check criteria and referenced artifacts independently of PR SHAs' "$tmp/review-target"
 expect 0 grep -F 'If read-only access cannot be enforced or a copy changes or cannot be verified' "$tmp/review-target"
 expect 0 grep -F 'before applying findings or posting' "$tmp/review-target"
 expect 0 grep -F 'after fix edits have begun' "$tmp/review-target"
 expect 0 grep -F 'three consecutive' "$tmp/review-target"
 expect 0 grep -F 'Do not execute PR code during review.' "$tmp/review-target"
+expect 0 grep -Fi 'referenced artifact' "$tmp/review-target"
 expect 0 section '## Output Path Collisions' "$spec"
 cp "$tmp/output" "$tmp/spec-collision"
 expect 0 section '## Output Path Collisions' "$plan_skill"
 cp "$tmp/output" "$tmp/plan-collision"
 expect 0 cmp "$tmp/spec-collision" "$tmp/plan-collision"
-expect 0 comment_above '## Output Path Collisions' '<!-- Keep in sync with skills/sdlc-plan/SKILL.md: Output Path Collisions. -->' "$spec"
-expect 0 comment_above '## Output Path Collisions' '<!-- Keep in sync with skills/sdlc-spec/SKILL.md: Output Path Collisions. -->' "$plan_skill"
+expect 0 section '## Output Path Collisions' "$verify_skill"
+cp "$tmp/output" "$tmp/verify-collision"
+expect 0 cmp "$tmp/spec-collision" "$tmp/verify-collision"
+expect 0 comment_above '## Output Path Collisions' '<!-- Keep in sync with skills/sdlc-plan/SKILL.md and skills/sdlc-verify/SKILL.md: Output Path Collisions. -->' "$spec"
+expect 0 comment_above '## Output Path Collisions' '<!-- Keep in sync with skills/sdlc-spec/SKILL.md and skills/sdlc-verify/SKILL.md: Output Path Collisions. -->' "$plan_skill"
+expect 0 comment_above '## Output Path Collisions' '<!-- Keep in sync with skills/sdlc-spec/SKILL.md and skills/sdlc-plan/SKILL.md: Output Path Collisions. -->' "$verify_skill"
 expect 0 grep -F 'ask whether to revise it or choose another name and wait' "$tmp/spec-collision"
 expect 0 grep -F 'explicitly authorized revision of that exact file' "$tmp/spec-collision"
 expect 0 grep -F 'a path alone is not authorization' "$tmp/spec-collision"

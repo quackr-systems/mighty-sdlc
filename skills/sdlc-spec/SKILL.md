@@ -45,7 +45,7 @@ This skill writes a spec, not implementation code. Design review and approval be
 - **Point at existing code; do not reproduce it.** Cite committed bytes actually read as `<repo>@<commit-sha> <full/path/from/repo/root>:<line>` - for example `myapp@bacd881 src/service/extract.py:112-134`. Verify that the cited file bytes match that revision; a checkout's HEAD alone does not establish this.
 - **Cite modified or untracked bytes honestly.** When the file read differs from the commit or is untracked, identify the working-tree path and lines, its modified or untracked state, and a SHA-256 digest of the bytes read; for a tracked file also identify the base commit as context, not as the revision containing those bytes. A digest identifies bytes but does not make them retrievable: cite an available durable snapshot when one exists, otherwise say the working-tree evidence may change and is not reproducible from the base commit. Do not create a commit or claim approval to make a citation stable.
 
-<!-- Keep in sync with skills/sdlc-plan/SKILL.md: Output Path Collisions. -->
+<!-- Keep in sync with skills/sdlc-plan/SKILL.md and skills/sdlc-verify/SKILL.md: Output Path Collisions. -->
 
 ## Output Path Collisions
 
