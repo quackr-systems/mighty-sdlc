@@ -78,7 +78,7 @@ On fail, report which part is missing and stop - do not write an invalid ticket.
 
 ## Coverage check (the refine gate)
 
-After all tickets are drafted, check coverage against the selected source. When a PRD is supplied, verify every `PD-NNN` is claimed by at least one ticket's section 3. Otherwise check the agreed scope without inventing PRD IDs. Report gaps and either draft the missing ticket or surface an open question; do not hand a partial set forward silently.
+Before drafting, establish the human-selected scope from the invocation or an explicit human decision; if it is unclear which requirements are in scope, ask rather than assuming the entire PRD or choosing priorities. After all tickets are drafted, check coverage against that scope. When a PRD is supplied, verify every selected `PD-NNN` is claimed by at least one ticket's section 3 and that the tickets together substantively cover all selected parts of the requirement. A citation alone is not coverage; report missing or partially covered parts as selected gaps. List the unselected `PD-NNN` items as deferred or out of scope, distinct from selected coverage gaps; do not create tickets for them without the human's direction. Otherwise check the agreed scope without inventing PRD IDs. Report selected gaps and either draft the missing ticket or surface an open question; do not hand a partial set forward silently.
 
 ## Sizing
 
@@ -88,4 +88,4 @@ Split the scope into independently deliverable tickets. When one source requirem
 
 After the final edit, validate each ticket with `sdlc-artifacts` when available. Report mismatches or an unavailable validator; do not claim a check ran when it did not.
 
-Write each ticket to `sdlc/ticket/YYYY-MM-DD-<slug>.md` (create the folder if absent). Close by listing the ticket set, its coverage of the supplied source, and any gaps. Review, human approval, and a commit of the exact ticket bytes are strongly recommended before downstream work; the main session owns any authorized staging and commit and may add a receipt per ticket as defined by `sdlc-artifacts`. The human chooses the next step.
+Write each ticket to `sdlc/ticket/YYYY-MM-DD-<slug>.md` (create the folder if absent). Close by listing the ticket set, selected scope and its coverage, selected gaps, and deferred or out-of-scope source items. Review, human approval, and a commit of the exact ticket bytes are strongly recommended before downstream work; the main session owns any authorized staging and commit and may add a receipt per ticket as defined by `sdlc-artifacts`. The human chooses the next step.

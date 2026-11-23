@@ -171,6 +171,39 @@ awk '$0 == "- **PR-001:** Work" { print "PR-001 is only a reference."; next } { 
 expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
 grep -F 'missing defined ID: PR' "$tmp/output" > /dev/null
 
+# Definitions may be plain, bold, or inline code, with the colon inside or outside formatting.
+for definition in 'PR-001: Work' '**PR-001:** Work' '**PR-001**: Work' '`PR-001:` Work' '`PR-001`: Work'; do
+  awk -v definition="$definition" '$0 == "- **PR-001:** Work" { print "- " definition; next } { print }' "$ticket" > "$tmp/sdlc/ticket/2026-01-02-forms.md"
+  expect 0 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-forms.md"
+  sed '/^## 4\. Acceptance/i\
+- `PR-001`: Duplicate' "$tmp/sdlc/ticket/2026-01-02-forms.md" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
+  expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
+  grep -F 'duplicate ID: PR-001' "$tmp/output" > /dev/null
+done
+for id in PR AC UAT; do
+  awk -v id="$id" '$0 ~ "^- \\*\\*" id "-001" { saved = $0; next } $0 == "## 6. Out of scope" { print; print saved; next } { print }' "$ticket" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
+  expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
+  grep -F "missing defined ID: $id" "$tmp/output" > /dev/null
+done
+sed 's/\*\*AC-001:\*\*/`AC-001`:/; s/\*\*UAT-001\*\*/`UAT-001`/' "$ticket" > "$tmp/sdlc/ticket/2026-01-02-forms.md"
+expect 0 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-forms.md"
+awk '$0 == "## 6. Out of scope" { print; print "- `PR-001` remains unchanged."; print "- `AC-001` remains unchanged."; print "- `UAT-001` remains unchanged."; print "- `UAT-001` (traces AC-001) remains unchanged."; print "- **PR-001** remains unchanged."; print "- **AC-001** remains unchanged."; print "- **UAT-001** (traces AC-001) remains unchanged."; next } { print }' "$tmp/sdlc/ticket/2026-01-02-forms.md" > "$tmp/sdlc/ticket/2026-01-02-references.md"
+expect 0 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-references.md"
+sed '/^## 6\. Out of scope/i\
+- `UAT-001` (traces AC-001; kinds: response): Duplicate.' "$tmp/sdlc/ticket/2026-01-02-forms.md" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
+grep -F 'duplicate ID: UAT-001' "$tmp/output" > /dev/null
+sed '/^## 6\. Out of scope/i\
+- **UAT-001** (traces AC-001; kinds: response): Duplicate.' "$ticket" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
+grep -F 'duplicate ID: UAT-001' "$tmp/output" > /dev/null
+sed 's/traces AC-001/traces AC-999/' "$tmp/sdlc/ticket/2026-01-02-forms.md" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
+grep -F 'undefined AC-999' "$tmp/output" > /dev/null
+awk '$0 == "## 6. Out of scope" { print; print "- **PR-002:** misplaced"; next } { print }' "$ticket" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
+grep -F 'PR-002 defined outside' "$tmp/output" > /dev/null
+
 plan=$tmp/sdlc/plan/2026-01-02-example.md
 cat > "$plan" << 'EOF'
 # Plan
@@ -327,6 +360,16 @@ cat > "$tmp/sdlc/prd/2026-01-02-example.md" << 'EOF'
 ## Assumptions Index
 EOF
 expect 0 "$shell" "$validator" prd "$tmp/sdlc/prd/2026-01-02-example.md"
+sed '/^## Features/a\
+- `PD-001`: One.\
+- `PD-001` remains unchanged.\
+- **PD-001** remains unchanged.' "$tmp/sdlc/prd/2026-01-02-example.md" > "$tmp/sdlc/prd/2026-01-02-references.md"
+expect 0 "$shell" "$validator" prd "$tmp/sdlc/prd/2026-01-02-references.md"
+sed '/^## Features/a\
+- `PD-001`: One.\
+- **PD-001:** Duplicate.' "$tmp/sdlc/prd/2026-01-02-example.md" > "$tmp/sdlc/prd/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" prd "$tmp/sdlc/prd/2026-01-02-bad.md"
+grep -F 'duplicate ID: PD-001' "$tmp/output" > /dev/null
 sed 's/## Vision/## Wrong/' "$tmp/sdlc/prd/2026-01-02-example.md" > "$tmp/sdlc/prd/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" prd "$tmp/sdlc/prd/2026-01-02-bad.md"
 cat > "$tmp/sdlc/spec/2026-01-02-example.md" << 'EOF'
@@ -486,6 +529,30 @@ $machine"
   git commit -q -m 'Machine review' -m "$machine"
   expect 0 "$shell" "$approval" check machine artifact.md --run run-2 --actor review-panel
   expect 1 "$shell" "$approval" check human artifact.md --run run-2
+  rm artifact.md
+  expect 0 "$shell" "$approval" check machine artifact.md --run run-2 --actor review-panel
+  expect 2 "$shell" "$approval" make machine artifact.md --run run-2 --actor review-panel
+  cd "$repo"
+  rmdir subdir
+  expect 0 "$shell" "$approval" check machine subdir/artifact.md --run run-2 --actor review-panel
+  expect 0 "$shell" "$approval" check machine "$repo/subdir/artifact.md" --run run-2
+  expect 2 "$shell" "$approval" make machine subdir/artifact.md --run run-2 --actor review-panel
+  expect 2 "$shell" "$approval" check machine "$repo/../outside/artifact.md" --run run-2
+  expect 2 "$shell" "$approval" check machine "$repo/missing/../../outside/artifact.md" --run run-2
+  ln -s "$tmp" subdir
+  expect 2 "$shell" "$approval" check machine subdir/artifact.md --run run-2
+  rm subdir
+  mkdir subdir
+  ln -s "$tmp/missing" subdir/artifact.md
+  expect 2 "$shell" "$approval" check machine subdir/artifact.md --run run-2
+  rm subdir/artifact.md
+  expect 1 "$shell" "$approval" check machine subdir/not-at-head.md --run run-2
+  ln -s target.md link.md
+  git add link.md
+  link_object=$(git rev-parse --verify :link.md)
+  git commit -q -m 'Record symlink' -m "SDLC-Approval: human|run-link|$link_object|reviewer|approved|link.md"
+  rm link.md
+  expect 2 "$shell" "$approval" check human link.md --run run-link
   cd "$tmp"
   crlf=$tmp/crlf-repo
   mkdir "$crlf"

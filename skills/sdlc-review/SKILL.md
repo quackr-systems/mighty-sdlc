@@ -134,8 +134,8 @@ Each lens is a reviewer perspective with a checklist (the floor, not the ceiling
 
 **`correctness`** - Does the code do what its available requirements promise?
 
-- When a criteria home exists, build a traceability matrix mapping its actual requirements and tasks, including any FR/SC IDs, against the landing diff's code and tests. Without one, assess observable behavior and concrete defects without inventing criteria.
-- A traced criterion with zero landing code AND zero tests is **Critical**, category `Traceability-gap`, marker `[Gap]`, regardless of how clean the other dimensions are.
+- When a criteria home exists, build a traceability matrix mapping its actual requirements and tasks, including any FR/SC IDs, to evidence in the resulting snapshot's code and tests, including relevant unchanged files. Without one, assess observable behavior and concrete defects without inventing criteria.
+- A traced criterion with zero landing code AND zero tests in the resulting snapshot is **Critical**, category `Traceability-gap`, marker `[Gap]`, regardless of how clean the other dimensions are. Establish absence from the resulting code and tests, not merely from the diff. If the relevant snapshot or evidence cannot be verified, report that limitation rather than claiming either absence or coverage.
 - When a plan is supplied, check behavior and approach against it without assuming it was approved.
 
 **`security`** - Does the code introduce or fail to close a security or data-integrity gap?

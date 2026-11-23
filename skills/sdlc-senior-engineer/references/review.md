@@ -7,6 +7,7 @@ Order of importance: correct, safe, holds under load, tested, fast, lean. Lean s
 ## 1. Understand first
 
 - Review what the user names: uncommitted or staged changes, a branch, a PR link, or files. Nothing named: the uncommitted changes, or the last commit if there are none.
+- For a PR link, follow `sdlc-review/references/pr.md`'s Resolve and Pin the Target procedure, including the complete diff, read-only confined pinned-head source, untrusted-content and Git safety rules, and state/base/head checks after capture and after the review. Apply its stale-round retry limit and stop conditions; never report a mixed-revision verdict. Use this one-shot review's own checklist and output, not the panel or loop. Report the PR URL and pinned base/head with the result; if the snapshot or checks cannot be established, stop and report the blocker instead of a verdict.
 - Read the diff, then the code it touches: callers of every changed function, the functions it calls, the tests, the README.
 - Trace the real flow: where data comes in, what is stored, what goes out.
 - A change can break code it does not touch. When a signature, return value or behavior changes, grep every caller.
