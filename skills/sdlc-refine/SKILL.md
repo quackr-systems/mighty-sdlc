@@ -2,7 +2,7 @@
 name: sdlc-refine
 description: >
   Use when product requirements need decomposition. Breaks them into grounded
-  tickets with acceptance criteria and UAT cases, one per branch.
+  tickets with acceptance criteria and UAT cases.
   Triggers: "split the PRD", "write tickets", "work items".
 ---
 
@@ -21,7 +21,7 @@ Decompose product requirements into one or more ticket files at `sdlc/ticket/YYY
 
 For each supplied PRD, record in each derived ticket's prerequisite artifacts the PRD path or locator, the actual revision or content identity used, and its known approval and working-copy state. A `PD-NNN` alone identifies a capability, not a particular requirement text: a later reversal can retain the same id. For a committed Git source, record the commit and path only after verifying that its bytes match the source used. For a dirty, staged, unstaged, or untracked source, identify that state, calculate and record the SHA-256 of the exact bytes used when possible, and cite an existing durable, retrievable snapshot of those bytes if one is available and verified. If the digest cannot be calculated, mark the content identity unknown. Do not cite `HEAD` as the revision of different working-copy bytes or treat a content hash alone as a retrievable snapshot. If no durable snapshot exists, mark the provenance non-reproducible; do not invent a hash, snapshot, or approval. Keep the `PD-NNN` citations alongside this source identity. Other named sources remain valid without a PRD.
 
-## What a ticket must be
+## What a Ticket Must Be
 
 When available, consult `sdlc-artifacts` for the shared contract. The ticket template and ticket floor below remain usable without the tool.
 
@@ -69,7 +69,7 @@ Optional; omit if empty.
 
 **Stable ids.** `PR-NNN` and `AC-NNN` are immutable once assigned: append new ids, never renumber. Downstream artifacts cite them, so renumbering breaks links already written.
 
-## The ticket floor
+## The Ticket Floor
 
 A reusable AND predicate, applied to each candidate ticket. A ticket is invalid until ALL three hold:
 
@@ -81,7 +81,7 @@ On fail, report which part is missing and stop - do not write an invalid ticket.
 
 **Linkage check** (per ticket, in addition to presence): every `AC-NNN` must reference a `PR-NNN` that exists in the same ticket, and every `UAT-NNN` must trace to an `AC-NNN` that exists in section 4. A dangling id - an AC that points at a PR that isn't there, or a UAT case tracing to a missing AC - is an invalid ticket even if all three sections are non-empty, because the chain that `sdlc-plan` and `sdlc-implement` execute against is broken. Fix the link or remove the dangling id.
 
-## Coverage check (the refine gate)
+## Coverage Check (the Refine Gate)
 
 Before drafting, establish the human-selected scope from the invocation or an explicit human decision; if it is unclear which requirements are in scope, ask rather than assuming the entire PRD or choosing priorities. When multiple PRDs are supplied, identify every selected and unselected requirement by its PRD locator and revision or content identity together with its `PD-NNN`; the same id in different PRDs is a different coverage item. If the selection or which source a citation refers to is ambiguous, report the ambiguity and ask the human rather than inventing an identity or counting coverage. After all tickets are drafted, check coverage against that scope. When a PRD is supplied, verify every selected requirement is claimed by at least one ticket's section 3 with the appropriate source-qualified citation and that the tickets together substantively cover all selected parts of the requirement. A citation alone is not coverage; report missing or partially covered parts as selected gaps. List the unselected requirements as deferred or out of scope, distinct from selected coverage gaps; do not create tickets for them without the human's direction. Otherwise check the agreed scope without inventing PRD IDs. Report selected gaps and either draft the missing ticket or surface an open question; do not hand a partial set forward silently.
 
@@ -89,7 +89,7 @@ Before drafting, establish the human-selected scope from the invocation or an ex
 
 Split the scope into independently deliverable tickets. When one source requirement is too large for one ticket, split it and note the shared provenance on both. Order the output by priority (P1 first).
 
-## Output and hand-off
+## Output and Hand-Off
 
 Before writing each ticket to `sdlc/ticket/YYYY-MM-DD-<slug>.md`, or to the human's explicitly selected path, inspect the destination entry without following symlinks. Treat any entry as occupied, including a dangling symlink or another nonregular destination. For an existing regular file, proceed with a revision only when the human has explicitly instructed you to revise that exact file. Naming an output path alone is not permission to overwrite it. Otherwise, stop before changing it and ask the human to choose between revising that exact file and using a distinct name; wait for the answer.
 

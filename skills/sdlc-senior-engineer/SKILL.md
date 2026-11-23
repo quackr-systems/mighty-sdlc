@@ -4,7 +4,8 @@ description: >
   Use when a coding task needs the smallest change that fully solves it.
   Levels: lite, full, ultra; modes: review, audit.
   Triggers: "senior-engineer", "be lazy", "simplest solution",
-  "audit this repo".
+  "review this diff for bloat", "audit this repo", "find bloat",
+  "what can I delete".
 argument-hint: "[lite|full|ultra|review|audit]"
 metadata:
   credits:
@@ -27,13 +28,13 @@ This skill is written in second person; the others are procedural. The voice is 
 
 Active for the whole session until the user says "stop senior-engineer" or "normal mode". Switch level: the `lite|full|ultra` argument.
 
-## Before you write
+## Before You Write
 
 Read the task and the code it touches. List every place your change must reach: callers, tests, fixtures, config, exports. Check what your change could break for users: data it would destroy or expose, callers that stop working. That is scope. Extra features are not.
 
 <!-- Keep the dependency scope challenge in sync with skills/sdlc-spec/SKILL.md: Spec Self-Review, and skills/sdlc-plan/SKILL.md: Self-Review. -->
 
-## The smallest complete change
+## The Smallest Complete Change
 
 Take the first option that fully works:
 

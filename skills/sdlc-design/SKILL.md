@@ -21,7 +21,7 @@ If a policy question remains unresolved, suggest optional `sdlc-policy`; it is n
 
 Produces one PRD per invocation at `sdlc/prd/YYYY-MM-DD-<slug>.md`. An approved intent is strongly recommended; the human's request, an issue, a draft, or another identified source can also ground the PRD. The PRD is the **product layer** - WHAT to build and WHY, with measurable success metrics. It is NOT an implementation spec: no architecture, no file paths, no tech stack, no task breakdown. This skill writes only. The main session owns any authorized staging and commit; delegated phase skills and workers never commit.
 
-## Inputs and boundary
+## Inputs and Boundary
 
 - **Input:** use a human-approved intent when available, or the source the human names. Record whether a supplied artifact is draft, rejected, modified, committed, or of unknown approval where known; do not infer approval from status or fabricate a receipt. If a specifically named source is unavailable, report it and ask for an alternative rather than silently substituting. With no prior artifact, gather the missing product context from the human and available evidence.
 - **Boundary:** the PRD stays at the product layer. Engineering decisions belong to the build phase, decomposition to `/refine`. Keep the PRD to WHAT and WHY with measurable success.
@@ -38,18 +38,20 @@ Before drafting, identify the consequential product choices not already settled 
 
 Before writing the PRD, present the product direction and wait for the human's confirmation if it has not already been explicitly approved. On re-invocation, revisit the dialogue when the human requests a consequential change; apply the Conflict Rule to incompatible requirement claims.
 
-## Output and re-invocation
+## Output and Re-invocation
 
 When available, consult `sdlc-artifacts` for the shared contract. The PRD instructions below remain usable without the tool.
 
 - One PRD per invocation at `sdlc/prd/YYYY-MM-DD-<slug>.md`; create `sdlc/prd/` if absent.
 - The filename date is the date of FIRST creation and never changes, even when the PRD is re-written later.
-- To find an existing PRD for the initiative, parse candidates as `YYYY-MM-DD-<slug>.md` and compare the slug by exact equality - never a suffix-glob match. A slug that merely ends another file's slug is a different initiative.
-- If multiple files match the same slug, ask the human which one to revise; never choose one silently.
-- When a same-slug file exists, edit it in place: revise text under existing ids; an assigned id is never changed, reused, or renumbered - new ids append. Never write a second file for the same slug.
+- If the human explicitly requests revision of an exact PRD file, use that file even if the requested title normalizes to a different slug. Apply the destination and symlink checks below before reading it, and the byte check before writing. If it is unavailable, report it and ask rather than substituting or creating another file.
+- To find an existing PRD for the initiative, parse directory entries as `YYYY-MM-DD-<slug>.md` and compare the slug by exact equality - never a suffix-glob match. A slug that merely ends another file's slug is a different initiative. Treat every matching entry as occupied, including a dangling symlink; inspect the final path component without following it.
+- If a same-slug entry exists, a new PRD request alone does not authorize revising it. Unless the human has explicitly authorized revision of an exact file, ask whether to revise an existing file or use another initiative title. Only if the human chooses revision and multiple entries match without an authorized exact target, ask which file to revise; honor an already authorized exact target without asking again. If the human chooses another title, check its slug for collisions without requiring a selection from the old matches. Never write a second file for the same slug.
+- For an authorized revision, edit the exact file in place, preserving content outside the requested changes and any existing status unless the human explicitly directs a change. Revise text under existing ids; an assigned id is never changed, reused, or renumbered - new ids append. Approval of earlier bytes does not approve the revision; do not present revised content as approved without fresh approval of those bytes.
+- For a revision, inspect the final path component without following it; symlinked parent directories are allowed. If the destination is a symlink, identify the link and its resolved target and obtain explicit human authorization to write through that link to that target; honor authorization already given. Proceed only when the target exists and is a regular file. For a dangling link or any other nonregular destination, stop and ask. Read the actual file bytes and identify the file; immediately before writing, recheck the destination, target identity, and bytes. If any changed, stop and ask before writing. For a new PRD, recheck the slug before writing and resolve any collision without overwriting an existing entry.
 - Slug normalization is stable: lowercase; collapse each run outside ASCII `a-z` and `0-9` to one hyphen; strip leading/trailing hyphens. If the slug is empty, ask for a different title. Same title, same slug.
 
-## Mandatory spine
+## Mandatory Spine
 
 Start the PRD with a `# <title>` heading. When available, `sdlc-artifacts` provides the shared document contract.
 
@@ -70,18 +72,18 @@ Eight sections, exact, in this order:
 - Every inline `[ASSUMPTION: ...]` marker in the body surfaces in the Assumptions Index.
 - Every user journey under Target User / jobs-to-be-done carries a `UJ-NNN` id, numbered from `UJ-001`.
 
-## Ids (PD / PM / UJ)
+## IDs (PD / PM / UJ)
 
 - Three namespaces, each numbered independently from `001`: `PD-NNN` for every product-level requirement, `PM-NNN` for every Success Metrics entry, `UJ-NNN` for user journeys.
 - Immutable once assigned: append-only, never renumbered, never reused.
 - Namespace isolation: `PD`/`PM`/`UJ` are never reused as prefixes by downstream `PR`/`FR`/`SC`/`AC`/`VP` ids.
 - A PRD's `PD-NNN` ids are the anchor `/refine` cites when it breaks the PRD into tickets - they must be stable and complete.
 
-## Policy as constraints
+## Policy as Constraints
 
 Use applicable organizational guidance and policies when available, including brand, security, compliance, and UX constraints. Record the sources and surface conflicts or unavailable information in Open Questions without assuming a missing policy does not exist or inventing an owner. The human chooses how to proceed within applicable instructions, permissions, and independently binding policies; a policy summary is optional and is not an approval or a prerequisite.
 
-## Conflict rule
+## Conflict Rule
 
 Incompatible requirement-level claims about one capability are recorded in Open Questions naming both positions until the human explicitly resolves them - never silently merged, and never resolved by splitting into two PRDs. A reword is an edit in place under its own id. When the human explicitly selects a reversal, apply the chosen requirement in place under the same `PD-NNN` for that capability, record the resolution and its human source, and reconcile affected metrics and references without renumbering or reusing ids. Surface consequential metric changes to the human rather than choosing them silently. Do not treat a draft, silence, or an instruction to proceed as a resolution. If claims remain unresolved, preserve the existing requirement, record the competing positions and consequence, and do not present either as a newly settled decision.
 

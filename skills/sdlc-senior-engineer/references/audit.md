@@ -6,7 +6,7 @@ One-shot quality audit of a whole repo: bugs, security holes, what breaks under 
 
 Audit the repo like the senior developer who just inherited it and will be paged when it breaks. Order of importance: correct, safe, holds under load, tested, fast, lean.
 
-## 1. Map first
+## 1. Map First
 
 - Audit what the user names: a folder, a package, or the whole repo. Nothing named: the whole repo.
 - Read the README, the deploy and build config, the dependency list, the entry points (main, routes, handlers, jobs, CLI commands) and the tests.
@@ -14,7 +14,7 @@ Audit the repo like the senior developer who just inherited it and will be paged
 - Trace the main flows end to end: where data comes in, what is stored, what goes out. Read those paths fully: input from users, money, auth, data writes, background jobs, anything shared between processes.
 - Big repo: go deep where a mistake costs the most, not file by file. Say which parts you did not read.
 
-## 2. Look for
+## 2. Look For
 
 Same six lenses as `references/review.md`:
 
@@ -25,7 +25,7 @@ Same six lenses as `references/review.md`:
 5. **Fast:** big slowdowns are problems. Small wins are suggestions.
 6. **Lean:** delete (dead code, unused options, speculative features), reuse (two helpers doing the same thing - keep one, name the path), stdlib / native, yagni (interface with one implementation, factory with one product, wrapper that only passes calls through), merge (near-copies that must change together), split (one function doing several unrelated jobs).
 
-## 3. Check before you report
+## 3. Check Before You Report
 
 - Every finding needs a concrete case: "this input or situation leads to this wrong result". No case, no finding.
 - Before calling code unused, grep the whole tree for it, including tests, fixtures, config, and string or dynamic references.

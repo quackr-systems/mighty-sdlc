@@ -1,9 +1,9 @@
 ---
 name: sdlc-implement
 description: >
-  Use when a plan or clear task needs execution. Runs it task-by-task with a
-  fresh implementer per task and a two-stage review gate, tracked in an
-  on-disk ledger.
+  Execute a plan or clear task with task reviews and an on-disk ledger.
+  Use when a plan or clear task needs execution, including when delegation
+  is unavailable.
   Triggers: "execute the plan", "implement the plan", "run the plan".
 argument-hint: "[full|standard|fallback]"
 metadata:
@@ -102,7 +102,7 @@ Implementer units report one of four statuses:
 
 Never ignore an escalation or force the same model to retry without changes.
 
-## Handling Reviewer "cannot verify" items
+## Handling Reviewer "cannot verify" Items
 
 A task reviewer may report items it cannot verify from the diff - requirements that live in unchanged code or span tasks. These do not block the rest of the review, but you must resolve each one yourself before marking the task complete: you hold the plan and cross-task context the reviewer lacks. If you confirm an item is a real gap, treat it as a failed spec review - send it back to the implementer and re-review.
 
@@ -122,7 +122,7 @@ A task reviewer may report items it cannot verify from the diff - requirements t
 
 **Fallback mode:** when you cannot delegate, conduct a separate review pass against the actual task and attributable diff, distinct from the implementation report. Run any fix in the current session, execute the named covering tests, record evidence in the ledger, then re-run that review before proceeding.
 
-## Delegated Handoffs (message-passing, no scratch files)
+## Delegated Handoffs (Message-Passing, No Scratch Files)
 
 When policy context is supplied, pass task-relevant constraints and their sources to implementers and reviewers with their existing inputs. Preserve whether applicability is established or unresolved, along with relevant conflicts and unavailable, modified, or untracked source status; do not present uncertainty as an established constraint. Surface any conflict with the approved plan or need to change approved bytes for the human to resolve; do not silently edit the plan. A policy summary is optional and is not approval or permission to run its commands.
 
@@ -133,7 +133,7 @@ Keep bulk text out of your own context, but do NOT route work through scratch fi
 - **Reviewer inputs:** the task reviewer gets the actual task and source, the implementer's report, the attributable diff, applicable constraints, policy context and source status, and ledger rulings or declines. A fresh reviewer treats rulings as settled decisions, not instructions to skip real regressions.
 - Fix units return their changes and test results as their final message. The main session reviews the output, records any authorized commit SHA, and re-reviews the full attributable change. If a human ruling settles a finding without an edit, record the ruling and set `review: passed` when no other findings remain; otherwise keep `review: findings` and continue the remaining disposition work.
 
-## Progress ledger
+## Progress Ledger
 
 Track execution in a durable on-disk ledger, not in ephemeral scratch files or only in todos - conversation memory does not survive compaction, and a controller that lost its place has re-dispatched entire completed task sequences, the single most expensive failure.
 

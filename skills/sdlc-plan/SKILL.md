@@ -1,8 +1,7 @@
 ---
 name: sdlc-plan
 description: >
-  Use when a change needs a step-by-step plan. Decomposes it into
-  bite-sized TDD tasks with exact paths, interfaces, and commands.
+  Use when a change needs a step-by-step plan, with TDD where chosen.
   Triggers: "write the plan", "plan this out", "break it into tasks".
 metadata:
   credits:
@@ -180,7 +179,7 @@ A step must decide what happens. These are **plan failures** - never write them:
 - Steps that leave the implementer to guess which file or which symbol
 - References to types, functions, or methods no task defines
 
-## How much code to write
+## How Much Code to Write
 
 Show code where the exact text is the decision and getting it wrong is silent: a signature other tasks call, the assertion under test, a config value, a regex, a migration. Elsewhere name the file and the change and let the implementer write it.
 
@@ -194,11 +193,11 @@ Never restate another task's code. Name the task and the interface it produces -
 - Exact commands with expected output
 - DRY, YAGNI, TDD
 
-<!-- Keep the dependency scope challenge in sync with skills/sdlc-spec/SKILL.md: Spec Self-Review, and skills/sdlc-senior-engineer/SKILL.md: The smallest complete change. -->
+<!-- Keep the dependency scope challenge in sync with skills/sdlc-spec/SKILL.md: Spec Self-Review, and skills/sdlc-senior-engineer/SKILL.md: The Smallest Complete Change. -->
 
 ## Self-Review
 
-After writing the complete plan, look at the spec with fresh eyes and check the plan against it. This is a checklist you run yourself.
+After writing the complete plan, check it against the actual supplied source and project evidence with fresh eyes. Use the spec when one was supplied; otherwise use the ticket, issue, draft, or human request that grounds the plan. This is a checklist you run yourself.
 
 **1. Source coverage:** Check the supplied requirements and any human Decision Record rulings against the tasks. List gaps without inventing a spec or approval. Surface new consequential technology or design choices to the human rather than silently selecting them; the human chooses whether to resolve or proceed with a recorded uncertainty.
 

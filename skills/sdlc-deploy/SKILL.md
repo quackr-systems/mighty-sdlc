@@ -45,7 +45,7 @@ Gather and report the PR state and check results against the current head:
 
 If the human chooses to proceed with red, in-flight, missing, stale, or unknown evidence, report the gap as such. Do not claim the branch meets a forge requirement unless the forge confirms it.
 
-## Step 2 - Human merge approval
+## Step 2 - Human Merge Approval
 
 Present the PR state, branch, current head, exact base branch and its current remote tip SHA, check results, verify recommendation and freshness, known gaps, suggested follow-up, and merge method. Report an unavailable base SHA or check status as unknown. Retain the decision-time state, base branch and SHA, head, and full available check rollup, including unavailable portions, and note which checks were shown to the human. If the forge cannot condition the merge on the head SHA, report the remaining race between the final check and merge. If it cannot atomically condition the merge on the base target, disclose the residual base-target race: the PR can be retargeted after the final refresh and before the merge. The human decides whether to proceed, including with a known gap. Merge only with explicit human authorization covering that state; an earlier explicit authorization still applies within its stated scope. If the head, base target, or material evidence changes after authorization, refresh the report and obtain a new decision unless the existing authorization explicitly covers that kind of change. A condition such as "once CI is green" alone does not authorize an unseen head or base target change. Never treat silence or a recommendation as authorization.
 
@@ -57,14 +57,14 @@ Report new, removed, and changed checks, identifying any that were not shown at 
 
 Merge through the forge's PR merge, using a **merge commit** unless the base branch's first-parent history contains no merge commits at all (a squash-only repo), in which case **squash**. Where supported, include the expected head SHA so a changed head cannot be merged silently, and an atomic expected base target condition so a retargeted PR cannot be merged silently. If no atomic base target condition is supported, disclose the residual base-target race to the human before merging. Proceed past this step only after the forge confirms the merged result on the base branch of the remote. If the confirmed target differs from the authorized target, report the discrepancy; do not claim the merge matched the authorization. If the forge blocks the merge or the head changes, report it; do not bypass protections.
 
-## Step 4 - Confirm the pipeline + report deployed state
+## Step 4 - Confirm the Pipeline + Report Deployed State
 
 After the merge, confirm the change is actually live:
 
 - **Post-merge deploy signal.** If the base branch runs a post-merge CI/deploy workflow (or an equivalent deploy mechanism), wait (bounded, responsive) for it to reach a terminal state and report it. If it is red, report it - do not hide it. If no post-merge signal is available, say so; do not infer deployment from the merge alone.
 - **Deployed state.** Report the merged head SHA and the deployed version/build if established by a live source. If live state is unavailable, report the merge SHA and say the deployment is unverified against live.
 
-## Step 5 - Teardown + final report
+## Step 5 - Teardown + Final Report
 
 Best-effort; a step that fails is reported and the sequence proceeds to the remaining steps (no retry - the human decides on anything reported):
 
@@ -80,7 +80,7 @@ Best-effort; a step that fails is reported and the sequence proceeds to the rema
 - **In-flight is not a verdict.** A check still running is not a pass. Bounded, responsive waits: keep the human able to steer, correct, or stop while a check suite or a deploy pipeline is in flight. A blind blocking sleep/poll loop is a violation; when a wait budget is exhausted with work still in flight, stop and report the elapsed wall clock and the head SHA.
 - **Merge is durable, teardown is cautious.** The merge is confirmed on the remote base before anything is torn down; teardown never force-deletes a dirty or mismatched workspace.
 
-## What deploy does NOT do
+## What Deploy Does NOT Do
 
 - It does not re-review the code solely because verification is stale or unknown; it recommends the relevant checks for the human to choose.
 - It does not merge without the human's explicit authorization.
