@@ -44,13 +44,15 @@ REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null)
 
 For every route, identify the actual selected task source, its bytes and mode, and its staged, unstaged, untracked, or ignored state before switching worktrees. Once the destination is available, compare it with that source before Step 3; a different worktree may contain different or missing bytes. If the selected file's bytes or mode differ or it is absent in the destination, ask the human before copying the exact source; preserve the original and its index state, and never stash, stage, commit, or overwrite unrelated work. If copying is declined or cannot be done without overwriting existing work, stop and ask for another source. After any copy, verify the destination bytes and mode match the selected source. Pass the destination path, source status, and created or reused resource evidence to the executor; report that evidence to the main session if there is no ledger. A direct task supplied as text remains the source; do not invent a file for it.
 
+For a requested resume, locate the matching run ledger before switching, including in the original checkout's `sdlc/state/`. Identify any unfinished staged, unstaged, or untracked work recorded by that run. Preserve and verify the ledger and unfinished work across the worktree boundary using the same no-overwrite and authorization rules as the task source, including staged state where applicable; obtain explicit staging authorization before recreating index entries. If any required bytes or index state cannot be located, attributed, or preserved safely, report the gap and ask for direction; do not silently start a new run or continue from incomplete work.
+
 ## Step 1: Branch naming
 
 - Name: `sdlc-<work-slug>`, derived from the ticket filename when available, otherwise the plan or task, or use the human's chosen name.
 - Allowed characters: `[A-Za-z0-9._-]` only. **No `/` in branch names.**
 - If the branch already exists, ask: resume it or pick a fresh suffix. If the human chooses an existing worktree for that branch, record its path and branch as reused, perform Source Verification before switching to it, skip Step 2, then go directly to Step 3. If the branch has no worktree, continue to Step 2. Never silently force-push or delete.
 
-Before Step 2, perform Source Verification and assign `BRANCH` to the chosen name, not `CURRENT_BRANCH`. For example, replace the placeholder in `BRANCH='sdlc-<work-slug>'` with the actual name; validate it with `git check-ref-format --branch "$BRANCH"` and the character rule above.
+Before Step 2, identify the source and any resume ledger as described in Source Verification, and assign `BRANCH` to the chosen name, not `CURRENT_BRANCH`. For example, replace the placeholder in `BRANCH='sdlc-<work-slug>'` with the actual name; validate it with `git check-ref-format --branch "$BRANCH"` and the character rule above.
 
 ## Step 2: Create the worktree
 
@@ -71,6 +73,8 @@ cd "$REPO_ROOT/$LOCATION/$BRANCH"
 ```
 
 That command is for a new branch. If the human chose to resume an existing branch with no worktree, use `git worktree add "$REPO_ROOT/$LOCATION/$BRANCH" "$BRANCH"` without `-b`, then switch to it. Never overwrite an occupied location.
+
+After the destination exists, complete Source Verification before Step 3.
 
 Record the exact worktree path and local branch created by this run, and whether each was created or reused. Pass that evidence to `sdlc-implement` for its run ledger; if there is no ledger, report it to the main session. Do not claim ownership of a reused resource.
 
