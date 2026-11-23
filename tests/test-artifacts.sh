@@ -187,10 +187,14 @@ for id in PR AC UAT; do
 done
 sed 's/\*\*AC-001:\*\*/`AC-001`:/; s/\*\*UAT-001\*\*/`UAT-001`/' "$ticket" > "$tmp/sdlc/ticket/2026-01-02-forms.md"
 expect 0 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-forms.md"
-awk '$0 == "## 6. Out of scope" { print; print "- `PR-001` remains unchanged."; print "- `AC-001` remains unchanged."; print "- `UAT-001` remains unchanged."; print "- `UAT-001` (traces AC-001) remains unchanged."; next } { print }' "$tmp/sdlc/ticket/2026-01-02-forms.md" > "$tmp/sdlc/ticket/2026-01-02-references.md"
+awk '$0 == "## 6. Out of scope" { print; print "- `PR-001` remains unchanged."; print "- `AC-001` remains unchanged."; print "- `UAT-001` remains unchanged."; print "- `UAT-001` (traces AC-001) remains unchanged."; print "- **PR-001** remains unchanged."; print "- **AC-001** remains unchanged."; print "- **UAT-001** (traces AC-001) remains unchanged."; next } { print }' "$tmp/sdlc/ticket/2026-01-02-forms.md" > "$tmp/sdlc/ticket/2026-01-02-references.md"
 expect 0 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-references.md"
 sed '/^## 6\. Out of scope/i\
 - `UAT-001` (traces AC-001; kinds: response): Duplicate.' "$tmp/sdlc/ticket/2026-01-02-forms.md" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
+expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
+grep -F 'duplicate ID: UAT-001' "$tmp/output" > /dev/null
+sed '/^## 6\. Out of scope/i\
+- **UAT-001** (traces AC-001; kinds: response): Duplicate.' "$ticket" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
 expect 1 "$shell" "$validator" ticket "$tmp/sdlc/ticket/2026-01-02-bad.md"
 grep -F 'duplicate ID: UAT-001' "$tmp/output" > /dev/null
 sed 's/traces AC-001/traces AC-999/' "$tmp/sdlc/ticket/2026-01-02-forms.md" > "$tmp/sdlc/ticket/2026-01-02-bad.md"
@@ -358,7 +362,8 @@ EOF
 expect 0 "$shell" "$validator" prd "$tmp/sdlc/prd/2026-01-02-example.md"
 sed '/^## Features/a\
 - `PD-001`: One.\
-- `PD-001` remains unchanged.' "$tmp/sdlc/prd/2026-01-02-example.md" > "$tmp/sdlc/prd/2026-01-02-references.md"
+- `PD-001` remains unchanged.\
+- **PD-001** remains unchanged.' "$tmp/sdlc/prd/2026-01-02-example.md" > "$tmp/sdlc/prd/2026-01-02-references.md"
 expect 0 "$shell" "$validator" prd "$tmp/sdlc/prd/2026-01-02-references.md"
 sed '/^## Features/a\
 - `PD-001`: One.\

@@ -79,7 +79,7 @@ NR == FNR {
     found = ""
     for (i = 1; i <= prefix_count; i++) {
         p = prefix[i]
-        suffix = style == "bold" ? "(:\\*\\*|\\*\\*)" : style == "code" ? "(:`|`:" (p == "UAT" ? "|`[ \t]*\\([^)]*\\)[ \t]*:" : "") ")" : ":"
+        suffix = style == "bold" ? "(:\\*\\*|\\*\\*:" (p == "UAT" ? "|\\*\\*[ \t]*\\([^)]*\\)[ \t]*:" : "") ")" : style == "code" ? "(:`|`:" (p == "UAT" ? "|`[ \t]*\\([^)]*\\)[ \t]*:" : "") ")" : ":"
         if (stripped ~ ("^" p "-[0-9][0-9][0-9]" suffix)) {
             found = substr(stripped, 1, length(p) + 4)
             if (++ids[found] == 2) error("duplicate ID: " found)

@@ -36,19 +36,19 @@ CURRENT_BRANCH=$(git branch --show-current 2>/dev/null)
 REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null)
 ```
 
-- `GIT_DIR != GIT_COMMON` (and not a submodule - check `git rev-parse --show-superproject-working-tree`): already in a linked worktree. If `CURRENT_BRANCH` matches this work unit's branch, reuse it: skip Steps 1 and 2, perform Source Verification below, then go directly to Step 3. Otherwise stop and report - do not nest worktrees.
+- `GIT_DIR != GIT_COMMON` (and not a submodule - check `git rev-parse --show-superproject-working-tree`): already in a linked worktree. If `CURRENT_BRANCH` matches this work unit's branch, reuse it: record its path and branch as reused, skip Steps 1 and 2, perform Source Verification below, then go directly to Step 3. Otherwise stop and report - do not nest worktrees.
 - `GIT_DIR == GIT_COMMON`: normal checkout, continue to Step 1.
 - Not a git repo at all: report the blocker and stop. Do not `git init` on the user's folder without asking.
 
 ## Source Verification
 
-For every route, identify the actual selected task source, its bytes and mode, and its staged, unstaged, untracked, or ignored state before switching worktrees. Once the destination is available, compare it with that source before Step 3; a different worktree may contain different or missing bytes. If the selected file's bytes or mode differ or it is absent in the destination, ask the human before copying the exact source; preserve the original and its index state, and never stash, stage, commit, or overwrite unrelated work. If copying is declined or cannot be done without overwriting existing work, stop and ask for another source. After any copy, verify the destination bytes and mode match the selected source. Pass the destination path and source status to the executor. A direct task supplied as text remains the source; do not invent a file for it.
+For every route, identify the actual selected task source, its bytes and mode, and its staged, unstaged, untracked, or ignored state before switching worktrees. Once the destination is available, compare it with that source before Step 3; a different worktree may contain different or missing bytes. If the selected file's bytes or mode differ or it is absent in the destination, ask the human before copying the exact source; preserve the original and its index state, and never stash, stage, commit, or overwrite unrelated work. If copying is declined or cannot be done without overwriting existing work, stop and ask for another source. After any copy, verify the destination bytes and mode match the selected source. Pass the destination path, source status, and created or reused resource evidence to the executor; report that evidence to the main session if there is no ledger. A direct task supplied as text remains the source; do not invent a file for it.
 
 ## Step 1: Branch naming
 
 - Name: `sdlc-<work-slug>`, derived from the ticket filename when available, otherwise the plan or task, or use the human's chosen name.
 - Allowed characters: `[A-Za-z0-9._-]` only. **No `/` in branch names.**
-- If the branch already exists, ask: resume it or pick a fresh suffix. If the human chooses an existing worktree for that branch, perform Source Verification before switching to it, skip Step 2, then go directly to Step 3. If the branch has no worktree, continue to Step 2. Never silently force-push or delete.
+- If the branch already exists, ask: resume it or pick a fresh suffix. If the human chooses an existing worktree for that branch, record its path and branch as reused, perform Source Verification before switching to it, skip Step 2, then go directly to Step 3. If the branch has no worktree, continue to Step 2. Never silently force-push or delete.
 
 Before Step 2, perform Source Verification and assign `BRANCH` to the chosen name, not `CURRENT_BRANCH`. For example, replace the placeholder in `BRANCH='sdlc-<work-slug>'` with the actual name; validate it with `git check-ref-format --branch "$BRANCH"` and the character rule above.
 
@@ -71,6 +71,8 @@ cd "$REPO_ROOT/$LOCATION/$BRANCH"
 ```
 
 That command is for a new branch. If the human chose to resume an existing branch with no worktree, use `git worktree add "$REPO_ROOT/$LOCATION/$BRANCH" "$BRANCH"` without `-b`, then switch to it. Never overwrite an occupied location.
+
+Record the exact worktree path and local branch created by this run, and whether each was created or reused. Pass that evidence to `sdlc-implement` for its run ledger; if there is no ledger, report it to the main session. Do not claim ownership of a reused resource.
 
 Permission error on create: report the blocker and stop. Do not fall back to working in place without explicit user confirmation.
 
