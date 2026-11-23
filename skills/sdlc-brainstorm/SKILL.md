@@ -41,7 +41,7 @@ Interrogates a concrete idea's assumptions in 1-3 question batches. Gather repo 
 
 Structures an already-formed idea into the intent artifact. Ask only the clarifications that missing required fields need, then run the grounding floor, then offer the correction pass: a read-back of the artifact so the originator can fix wording, emphasis, or substance before it lands.
 
-## The intent artifact
+## The Intent Artifact
 
 When available, consult `sdlc-artifacts` for the shared contract. The intent template and intent floor below remain usable without the tool.
 
@@ -101,7 +101,7 @@ Rules:
 - Any point that is ambiguous or unspecified gets an inline `[NEEDS CLARIFICATION: <what and why>]` marker where it occurs, and also lands in Open questions. Silent assumption of an ambiguous point is a defect; guessing into a field without the marker is a defect.
 - `status` is one of `draft`, `rejected`. An abandoned idea gets `status: rejected` and the file persists - never delete an intent file; a rejected idea is recorded thinking, not a mistake.
 
-## The intent floor
+## The Intent Floor
 
 A reusable AND predicate for assessing a candidate intent (draft or committed):
 
@@ -109,7 +109,7 @@ A reusable AND predicate for assessing a candidate intent (draft or committed):
 
 The intent floor is strongly recommended before using an intent as design input. On a failure, report the missing parts and recommend a focused collection conversation; the human chooses whether to continue with the gap. Do not describe an incomplete or rejected intent as approved.
 
-## Interview method
+## Interview Method
 
 First turn terse: the scoping question plus at most one alternative. After that, batch questions 1-3 at a time, and offer options without prescribing the choice. Gather repo evidence before asking what the repo can answer.
 

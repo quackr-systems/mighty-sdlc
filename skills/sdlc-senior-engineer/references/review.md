@@ -4,7 +4,7 @@ One-shot quality review of a change. This is the verify-phase gate in the SDLC: 
 
 Order of importance: correct, safe, holds under load, tested, fast, lean. Lean still matters: every extra line must be read, tested and fixed later.
 
-## 1. Understand first
+## 1. Understand First
 
 - Review what the user names: uncommitted or staged changes, a branch, a PR link, or files. Nothing named: the uncommitted changes, or the last commit if there are none.
 - For a PR, follow Resolve and Pin the Target below. Use this one-shot review's own checklist and output, not the panel or loop. Report the PR URL and pinned base/head with the result; if the snapshot or checks cannot be established, stop and report the blocker instead of a verdict.
@@ -27,7 +27,7 @@ Identify each unavailable, unresolvable, or unauthorized needed reference to rev
 
 Re-read the PR state, base branch name, both SHAs, PR title and body, and every supplied criteria and captured referenced artifact's source digest after capture and after the review returns. Repeat these freshness checks immediately before delivering a final report or current approval, before applying findings or posting, and at pre-commit and pre-push checks. Check criteria and referenced artifacts independently of PR SHAs; a captured source that is missing, unreadable, or changed is stale. If PR state or metadata cannot be verified, preserve any local edits or commit and stop without further edits, committing, pushing, posting, or a current verdict. If the PR closed or merged, stop without posting or modifying it. If the base branch name, either SHA, title, or body changed, a captured source is stale, or a source was unstable during capture, discard the stale round before any fix has begun and recapture all inputs before reviewing again with the same panel and intensity, or the same one-shot review; this remains the same invocation, so do not prompt for the panel again. If an input changes or becomes unavailable after fix edits have begun, preserve any local edits or commit and stop without further edits, committing, pushing, or posting; report the stale input for human disposition. A discarded stale round is not a completed single pass. After three consecutive stale discards, stop without posting and report the changing inputs rather than reviewing again. Reset the discard count only after delivering an unchanged final report or comment, or successfully pushing an in-scope fix. Never apply findings from a stale round.
 
-## 2. Look for
+## 2. Look For
 
 1. **Correct:** wrong result, crash, missed edge case (empty, zero, last item, rounding, time zones), a caller broken by the change, a fix applied in one caller while the shared function stays broken.
 2. **Safe:** security holes (injection, weak randomness, secrets, missing checks on input from users), data loss (errors swallowed, writes in the wrong order, no transaction).
@@ -42,7 +42,7 @@ Re-read the PR state, base branch name, both SHAs, PR title and body, and every 
    - merge: near-copies that must change together
    - split: one function doing several unrelated jobs, so it is hard to read or test. Split by job, never by line count, and never into helpers that exist only to make a function shorter.
 
-## 3. Check before you report
+## 3. Check Before You Report
 
 - Every finding needs a concrete case: "this input or situation leads to this wrong result". No case, no finding.
 - Re-read the lines and confirm: the caller exists, the value can really be empty, the code really is unused.

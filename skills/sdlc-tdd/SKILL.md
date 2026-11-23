@@ -35,7 +35,7 @@ If code predates the test, preserve existing and unowned work. Do not delete, re
 
 ## Red-Green-Refactor
 
-### RED - Write the failing test
+### RED - Write the Failing Test
 
 Write one minimal test for one grounded behavior.
 
@@ -46,7 +46,7 @@ Requirements:
 - Real code (no mocks unless unavoidable)
 - Trace it to a real ticket criterion when available; otherwise identify the behavior and its actual source without inventing an ID
 
-### Verify RED - Watch it fail (mandatory)
+### Verify RED - Watch It Fail (Mandatory)
 
 Run the test and confirm:
 
@@ -56,11 +56,11 @@ Run the test and confirm:
 
 Test passes? You're testing existing behavior - fix the test. Test errors? Fix the error, re-run until it fails for the right reason.
 
-### GREEN - Minimal code
+### GREEN - Minimal Code
 
 Write the simplest code that passes. Don't add features, refactor other code, or "improve" beyond the test.
 
-### Verify GREEN - Watch it pass (mandatory)
+### Verify GREEN - Watch It Pass (Mandatory)
 
 Run the new test and the surrounding suite. Confirm:
 
@@ -70,7 +70,7 @@ Run the new test and the surrounding suite. Confirm:
 
 Test fails? Fix the code, not the test (unless the test itself is wrong). Other tests fail? Fix them now.
 
-### REFACTOR - Clean up, still green
+### REFACTOR - Clean Up, Still Green
 
 Only after green: remove duplication, improve names, extract helpers. Keep the suite green. Don't add behavior here.
 
@@ -80,7 +80,7 @@ Then take the next acceptance criterion and repeat.
 
 When a ticket exists, check that each applicable `AC-NNN` has a named test and that extras are justified. Otherwise check coverage of the grounded behaviors. Report untested behavior and missing evidence instead of inventing coverage.
 
-## Rationalizations (all rejected, every time)
+## Rationalizations (All Rejected, Every Time)
 
 | Excuse | Reality |
 | --- | --- |
@@ -91,7 +91,7 @@ When a ticket exists, check that each applicable `AC-NNN` has a named test and t
 | "Need to explore first" | Exploration is not RED evidence; preserve work unless its removal is authorized. |
 | "Hard to test" | The design is too coupled. Simplify the interface, or inject dependencies. |
 
-## Verification checklist
+## Verification Checklist
 
 Before handing the diff to `/verify`:
 

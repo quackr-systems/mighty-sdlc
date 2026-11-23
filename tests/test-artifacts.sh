@@ -518,9 +518,9 @@ dependency_rule='Before adding a dependency, use the first option that fully wor
 for skill in "$spec" "$plan_skill" "$senior"; do
   expect 0 grep -F "$dependency_rule" "$skill"
 done
-expect 0 comment_above '## Spec Self-Review' '<!-- Keep the dependency scope challenge in sync with skills/sdlc-plan/SKILL.md: Self-Review, and skills/sdlc-senior-engineer/SKILL.md: The smallest complete change. -->' "$spec"
-expect 0 comment_above '## Self-Review' '<!-- Keep the dependency scope challenge in sync with skills/sdlc-spec/SKILL.md: Spec Self-Review, and skills/sdlc-senior-engineer/SKILL.md: The smallest complete change. -->' "$plan_skill"
-expect 0 comment_above '## The smallest complete change' '<!-- Keep the dependency scope challenge in sync with skills/sdlc-spec/SKILL.md: Spec Self-Review, and skills/sdlc-plan/SKILL.md: Self-Review. -->' "$senior"
+expect 0 comment_above '## Spec Self-Review' '<!-- Keep the dependency scope challenge in sync with skills/sdlc-plan/SKILL.md: Self-Review, and skills/sdlc-senior-engineer/SKILL.md: The Smallest Complete Change. -->' "$spec"
+expect 0 comment_above '## Self-Review' '<!-- Keep the dependency scope challenge in sync with skills/sdlc-spec/SKILL.md: Spec Self-Review, and skills/sdlc-senior-engineer/SKILL.md: The Smallest Complete Change. -->' "$plan_skill"
+expect 0 comment_above '## The Smallest Complete Change' '<!-- Keep the dependency scope challenge in sync with skills/sdlc-spec/SKILL.md: Spec Self-Review, and skills/sdlc-plan/SKILL.md: Self-Review. -->' "$senior"
 
 for kind in spec plan ticket; do
   expect 0 grep -F "\`sdlc/$kind/\` → $kind" "$root/skills/sdlc-review/SKILL.md"

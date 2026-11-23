@@ -23,7 +23,7 @@ Build work normally happens in an isolated workspace, not directly on the user's
 
 Announce at start: "Setting up an isolated worktree for this work."
 
-## Step 0: Detect existing isolation
+## Step 0: Detect Existing Isolation
 
 Check before creating anything:
 
@@ -48,7 +48,7 @@ For a requested resume, locate the matching run ledger before switching, includi
 
 Before skipping completed tasks in the destination, verify each recorded completed commit is an ancestor of destination HEAD, or has an unambiguous, verified recorded rebase mapping to a corresponding commit that is an ancestor of destination HEAD. If a commit, mapping, or its correspondence is missing or ambiguous, stop and ask for direction; copying the ledger alone does not establish completed commit ancestry. Do not discard work or rewrite history to make the check pass.
 
-## Step 1: Branch naming
+## Step 1: Branch Naming
 
 - Name: `sdlc-<work-slug>`, derived from the ticket filename when available, otherwise the plan or task, or use the human's chosen name.
 - Allowed characters: `[A-Za-z0-9._-]` only. **No `/` in branch names.**
@@ -56,7 +56,7 @@ Before skipping completed tasks in the destination, verify each recorded complet
 
 Before Step 2, identify the source and any resume ledger as described in Source Verification, and assign `BRANCH` to the chosen name, not `CURRENT_BRANCH`. For example, replace the placeholder in `BRANCH='sdlc-<work-slug>'` with the actual name; validate it with `git check-ref-format --branch "$BRANCH"` and the character rule above.
 
-## Step 2: Create the worktree
+## Step 2: Create the Worktree
 
 Preferred location: `<repo-root>/.worktrees/<branch>`.
 
@@ -82,7 +82,7 @@ Record the exact worktree path and local branch created by this run, and whether
 
 Permission error on create: report the blocker and stop. Do not fall back to working in place without explicit user confirmation.
 
-## Step 3: Clean baseline
+## Step 3: Clean Baseline
 
 Before writing any code, check for a matching execution ledger and distinguish a new run from a resume. On resume, use the recorded original baseline and follow `sdlc-implement`'s resume procedure; unfinished task changes may intentionally fail tests and are not a new baseline. If the original baseline is missing or cannot be identified, report the missing evidence and ask for direction. Do not overwrite the ledger or label current failures as pre-existing baseline failures.
 
@@ -100,7 +100,7 @@ Baseline: <passing (N tests) | failing (reported) | no test setup>
 Ready to implement <work unit>.
 ```
 
-## Red flags
+## Red Flags
 
 - Creating a worktree inside an existing worktree
 - Working on the user's active branch "because it's faster"

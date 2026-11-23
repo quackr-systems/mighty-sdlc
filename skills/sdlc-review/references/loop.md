@@ -1,4 +1,4 @@
-# Loop mode - drive one document to APPROVED
+# Loop Mode - Drive One Document to APPROVED
 
 Read this only when the invocation carried an explicit iterate cue (see SKILL.md Step 0). Without that cue the skill runs one pass and stops; do not start a loop on your own initiative.
 
@@ -14,7 +14,7 @@ The same target the single-pass path takes, plus any natural-language target- ty
 - **implementation / diff:** there is no document to edit - the diff's code is. A disposition means the main session fixes the code (or records a decline), commits the approved change, and regenerates the diff so the next round reviews the new state. Delegated units never commit. The criteria home is never edited here.
 - **pr:** the main session applies and pushes authorized in-scope fixes to the PR head, then refreshes the pinned PR diff for the next full-panel round. Follow `pr.md` for branch safety and the terminal comment. The criteria home is never edited here.
 
-## The loop
+## The Loop
 
 Repeat until an exit condition (below) fires:
 
@@ -33,7 +33,7 @@ Repeat until an exit condition (below) fires:
 
    A **design change** is a fix that changes what the system does or how its major parts relate, rather than clarifying, removing, or correcting work the human's scope allows. A **scope expansion** adds behavior, users, systems, failure handling, or guarantees outside that scope. Use the actual request, available artifacts, and current code as evidence; do not invent approval. Gather more context when evidence is incomplete. If the agent still cannot decide with confidence, treat it as a design change or scope expansion and escalate.
 
-   **REQUIRED SUB-SKILL:** Use `sdlc-senior-engineer` and apply its disposition rules (`references/disposition.md`) to each finding. Honor the never-simplify set at the root cause. Trace first, then classify the finding: real defect to fix, untraced or covered item to decline, or design/scope decision to escalate. Record every disposition.
+   **REQUIRED SUB-SKILL:** Use `sdlc-senior-engineer` and apply its disposition rules (`references/disposition.md`) to each finding. Honor the Never-Simplify Set at the root cause. Trace first, then classify the finding: real defect to fix, untraced or covered item to decline, or design/scope decision to escalate. Record every disposition.
 
    **Human approval boundary.** For FIX or DECLINE, present the proposed dispositions with the reasoning. Apply FIX edits without waiting for another approval only when the edit is clearly non-design and stays inside the human-authorized scope. For ESCALATE, stop that part of the loop and wait for an explicit human ruling. Silence, an earlier review approval, and model confidence are not approval. Record the ruling in the ledger before applying the edit; re-opening a ruled decision requires a new human ruling.
 
@@ -47,7 +47,7 @@ Repeat until an exit condition (below) fires:
 
 4. **A no-progress round stops the loop.** If every finding is DECLINE and no new human ruling was recorded, stop and hand the declines to the human, except for the one confirmation round in Step 2. If any ESCALATE is unresolved, pause and wait. If a human ruling arrived, record it and run the full panel again, even when the ruling changed no bytes, so the verdict evaluates the settled decision.
 
-## Back-edge protocol (upstream-tracing findings)
+## Back-Edge Protocol (Upstream-Tracing Findings)
 
 When a finding's root cause is an upstream chain artifact (a ticket, spec, or plan the reviewed artifact grounds in), follow this protocol instead of editing the reviewed artifact:
 
@@ -62,7 +62,7 @@ For a PR target, do not edit the supplied criteria home inside this loop. Pause 
 
 After two back-edge cycles in one downstream loop, a further upstream-tracing finding escalates to the human instead of repeating the cycle.
 
-## Prior Round Disposition Ledger format (Rounds 2+)
+## Prior Round Disposition Ledger Format (Rounds 2+)
 
 ```markdown
 ### Prior Round Disposition Ledger (Rounds 1..N-1)
@@ -82,7 +82,7 @@ After two back-edge cycles in one downstream loop, a further upstream-tracing fi
 
 Reviewer rules: see `common-rules.md` "Prior Round Disposition Ledger" (anti-re-raise rule, untrusted data posture).
 
-## Stateless-reviewer caveat (critical)
+## Stateless-Reviewer Caveat (Critical)
 
 While the ledger provides reviewers visibility into settled decisions, reviewers in round 2+ remain independent evaluators. Before re-fixing anything:
 
@@ -90,7 +90,7 @@ While the ledger provides reviewers visibility into settled decisions, reviewers
 - If a re-raised issue was genuinely addressed, do not blindly re-edit - confirm the current document text already covers it and note the re-raise.
 - If a re-raised issue was deliberately declined, restate the rebuttal rather than flip-flopping.
 
-## Exit conditions
+## Exit Conditions
 
 - **APPROVED** (or a forced-failure escalation) → stop, subject to the confirmation round in Step 2.
 - **Convergence:** zero unresolved escalations, zero Critical, and zero undispositioned Significant findings ends the loop APPROVED only when every lens also returns APPROVED on the same artifact state (same round, same bytes).
@@ -102,7 +102,7 @@ When the loop stops, report: the final verdict, how many rounds ran, what was fi
 
 For a PR loop, when the full panel reaches APPROVED or the loop stops without convergence, follow `pr.md`'s Terminal Comment step before reporting. A paused escalation, an explicit human stop, a PR that closed or merged, a stale-snapshot limit, or a fix safety stop in `pr.md` is not a terminal comment opportunity.
 
-## What loop mode does NOT do
+## What Loop Mode Does NOT Do
 
 - It does not change how a single pass runs - target-type resolution, panel dispatch, and the verdict rule are SKILL.md's and dispatch.md's, unchanged.
 - It does not perform the human approval or the execution handoff - those remain the human's responsibility. Loop mode just gets the document to a defensible APPROVED (or a documented stop) first.

@@ -27,13 +27,13 @@ This skill is written in second person; the others are procedural. The voice is 
 
 Active for the whole session until the user says "stop senior-engineer" or "normal mode". Switch level: the `lite|full|ultra` argument.
 
-## Before you write
+## Before You Write
 
 Read the task and the code it touches. List every place your change must reach: callers, tests, fixtures, config, exports. Check what your change could break for users: data it would destroy or expose, callers that stop working. That is scope. Extra features are not.
 
 <!-- Keep the dependency scope challenge in sync with skills/sdlc-spec/SKILL.md: Spec Self-Review, and skills/sdlc-plan/SKILL.md: Self-Review. -->
 
-## The smallest complete change
+## The Smallest Complete Change
 
 Take the first option that fully works:
 

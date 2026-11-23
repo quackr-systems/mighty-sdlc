@@ -51,7 +51,7 @@ This skill writes a spec, not implementation code. Design review and approval be
 
 Treat the human-selected repository or harness path as context. Do not require new consent merely because an ancestor directory is symlinked. Treat existing files, existing or dangling symlinks, and other nonregular destinations as occupied. When an existing regular file may be revised, read and identify its exact bytes before asking for or relying on revision authorization; compare those bytes immediately before writing. If those bytes change or become unreadable before writing, stop and ask. If the output path is occupied, ask whether to revise it or choose another name and wait, unless the human has already explicitly authorized revision of that exact file; a path alone is not authorization. Recheck the chosen path immediately before writing; if a new or unauthorized occupant appears, ask again and wait. Never write through a destination symlink or another link explicitly being revised without explicit human authorization of its target; recheck the resolved target before writing. If the target changes, stop and ask again. Never write to another nonregular destination. If a different path is chosen, leave the existing artifact and its approvals intact. If a revision is authorized, preserve the prior approval record but do not claim it approves changed bytes; report the revised artifact's known review and approval state and seek fresh approval before describing it as approved.
 
-## Anti-Pattern: "This Is Too Simple To Need A Design"
+## Anti-Pattern: "This Is Too Simple to Need a Design"
 
 Scale the design discussion to the change. Even a small change can have an important assumption; keep the discussion short when the decision is already clear and let the human choose the level of review.
 
@@ -259,7 +259,7 @@ An unsupported FR/SC is scope creep: cut it; do not invent a tag to make it pass
 
 **WHAT / WHY only.** State behavior, constraints, architecture, and the chosen approach - not step-by-step implementation (that belongs in `sdlc-plan`). Include technology choices approved or explicitly delegated by the human, and cite their Decision Record entries; established or mandated technology constraints are also allowed. Do not add unrelated libraries, function designs, code, or runbooks.
 
-<!-- Keep the dependency scope challenge in sync with skills/sdlc-plan/SKILL.md: Self-Review, and skills/sdlc-senior-engineer/SKILL.md: The smallest complete change. -->
+<!-- Keep the dependency scope challenge in sync with skills/sdlc-plan/SKILL.md: Self-Review, and skills/sdlc-senior-engineer/SKILL.md: The Smallest Complete Change. -->
 
 ## Spec Self-Review
 
