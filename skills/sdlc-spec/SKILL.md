@@ -33,12 +33,23 @@ Start by understanding the current project context, then ask questions one at a 
 
 **Write for a reader with the repo checked out.** The spec's readers - the review gate, `sdlc-plan`, the implementer - can open committed files at a given revision, so the spec carries the decisions and the _why_, not a tour of code that already exists. Follow these rules:
 
-- **Point at existing code; do not reproduce it.** Cite committed bytes actually read as `<repo>@<commit-sha> <full/path/from/repo/root>:<line>` - for example `myapp@bacd881 src/service/extract.py:112-134`. Verify that the cited file bytes match that revision; a checkout's HEAD alone does not establish this.
-- **Cite modified or untracked bytes honestly.** When the file read differs from the commit or is untracked, identify the working-tree path and lines, its modified or untracked state, and a SHA-256 digest of the bytes read; for a tracked file also identify the base commit as context, not as the revision containing those bytes. A digest identifies bytes but does not make them retrievable: cite an available durable snapshot when one exists, otherwise say the working-tree evidence may change and is not reproducible from the base commit. Do not create a commit or claim approval to make a citation stable.
 - **State each fact exactly once.** Every requirement, constraint, and rationale gets one home - an `FR-NNN`, an `SC-NNN`, or a named section - and every later mention is a pointer to that home. One home means one place to correct when it changes.
 - **The rule reaches back to the source.** When a ticket or other source states the problem, users, and acceptance criteria, `## Why / Context` says what the spec _adds_ and cites the source for the rest. When there is no prior source, the spec is their first written home.
 
 This skill writes a spec, not implementation code. Design review and approval before implementation are strongly recommended; the human chooses the next step. Do not infer approval of a consequential decision from a draft, silence, or a request to proceed.
+
+<!-- Keep in sync with skills/sdlc-plan/SKILL.md: Citation Rules. -->
+
+## Citation Rules
+
+- **Point at existing code; do not reproduce it.** Cite committed bytes actually read as `<repo>@<commit-sha> <full/path/from/repo/root>:<line>` - for example `myapp@bacd881 src/service/extract.py:112-134`. Verify that the cited file bytes match that revision; a checkout's HEAD alone does not establish this.
+- **Cite modified or untracked bytes honestly.** When the file read differs from the commit or is untracked, identify the working-tree path and lines, its modified or untracked state, and a SHA-256 digest of the bytes read; for a tracked file also identify the base commit as context, not as the revision containing those bytes. A digest identifies bytes but does not make them retrievable: cite an available durable snapshot when one exists, otherwise say the working-tree evidence may change and is not reproducible from the base commit. Do not create a commit or claim approval to make a citation stable.
+
+<!-- Keep in sync with skills/sdlc-plan/SKILL.md and skills/sdlc-verify/SKILL.md: Output Path Collisions. -->
+
+## Output Path Collisions
+
+Treat the human-selected repository or harness path as context. Do not require new consent merely because an ancestor directory is symlinked. Treat existing files, existing or dangling symlinks, and other nonregular destinations as occupied. When an existing regular file may be revised, read and identify its exact bytes before asking for or relying on revision authorization; compare those bytes immediately before writing. If those bytes change or become unreadable before writing, stop and ask. If the output path is occupied, ask whether to revise it or choose another name and wait, unless the human has already explicitly authorized revision of that exact file; a path alone is not authorization. Recheck the chosen path immediately before writing; if a new or unauthorized occupant appears, ask again and wait. Never write through a destination symlink or another link explicitly being revised without explicit human authorization of its target; recheck the resolved target before writing. If the target changes, stop and ask again. Never write to another nonregular destination. If a different path is chosen, leave the existing artifact and its approvals intact. If a revision is authorized, preserve the prior approval record but do not claim it approves changed bytes; report the revised artifact's known review and approval state and seek fresh approval before describing it as approved.
 
 ## Anti-Pattern: "This Is Too Simple To Need A Design"
 
@@ -248,6 +259,8 @@ An unsupported FR/SC is scope creep: cut it; do not invent a tag to make it pass
 
 **WHAT / WHY only.** State behavior, constraints, architecture, and the chosen approach - not step-by-step implementation (that belongs in `sdlc-plan`). Include technology choices approved or explicitly delegated by the human, and cite their Decision Record entries; established or mandated technology constraints are also allowed. Do not add unrelated libraries, function designs, code, or runbooks.
 
+<!-- Keep the dependency scope challenge in sync with skills/sdlc-plan/SKILL.md: Self-Review, and skills/sdlc-senior-engineer/SKILL.md: The smallest complete change. -->
+
 ## Spec Self-Review
 
 After writing the spec, look at it with fresh eyes:
@@ -258,7 +271,7 @@ After writing the spec, look at it with fresh eyes:
 4. **WHAT-not-HOW check:** Any unmandated function names, procedural detail, or code leaked in? Move it to the plan. Preserve source citations and technology choices approved, delegated, or mandated by the ticket or repository.
 5. **Scope check:** Is this focused enough for a single implementation plan, or does it need decomposition?
 6. **Ambiguity check:** Could any requirement be read two ways? Clarify it using established evidence or an existing human decision. If a consequential choice remains unsettled, ask the human under the Decision Gate; otherwise record the uncertainty in Open Questions rather than choosing an interpretation silently.
-7. **Scope challenge (`sdlc-senior-engineer`):** For each requirement, ask whether it needs to exist at all (YAGNI); cut or justify speculative ones. Flag any new dependency `sdlc-senior-engineer`'s ladder would reject (reuse an existing helper, the stdlib, or an already-installed dependency before adding one). This removes scope only; it never removes a mandatory section.
+7. **Scope challenge:** For each requirement, ask whether it needs to exist at all (YAGNI); cut or justify speculative ones. Before adding a dependency, use the first option that fully works: an existing codebase helper or pattern; the standard library or a platform feature; then an installed dependency. Never add a dependency for a few lines. This removes scope only; it never removes a mandatory section.
 8. **Check every source tag.** Every `FR-NNN` and `SC-NNN` must carry a `(source: ...)` tag in an accepted form. Check every cited ticket `PR-NNN`/`AC-NNN` exists. When a ticket is used, every relevant `PR-NNN` should reach some `FR` and every relevant `AC-NNN` some `SC`; otherwise check the supplied scope without inventing ticket IDs.
 
 Fix issues supported by evidence or human rulings inline; preserve unresolved questions and seek a ruling as required by the Decision Gate.

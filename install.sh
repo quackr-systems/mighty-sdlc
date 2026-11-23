@@ -117,6 +117,10 @@ for phase in check install; do
         echo "error: refusing to overwrite symlink: $cmd_dest" >&2
         exit 1
       fi
+      if [ -e "$cmd_dest" ] && [ ! -d "$cmd_dest" ]; then
+        echo "error: expected directory: $cmd_dest" >&2
+        exit 1
+      fi
       for f in "$COMMANDS_SRC"/*.md; do
         [ -e "$f" ] || continue
         dest="$cmd_dest/$(basename "$f")"
@@ -124,9 +128,17 @@ for phase in check install; do
           echo "error: refusing to overwrite symlink: $dest" >&2
           exit 1
         fi
+        if [ -e "$dest" ] && [ ! -f "$dest" ]; then
+          echo "error: refusing to overwrite non-regular file: $dest" >&2
+          exit 1
+        fi
       done
       if [ -L "$skl_dest" ]; then
         echo "error: refusing to overwrite symlink: $skl_dest" >&2
+        exit 1
+      fi
+      if [ -e "$skl_dest" ] && [ ! -d "$skl_dest" ]; then
+        echo "error: expected directory: $skl_dest" >&2
         exit 1
       fi
       for d in "$SKILLS_SRC"/sdlc-*/; do
@@ -140,6 +152,15 @@ for phase in check install; do
             if [ -L "$dest" ]; then
               echo "error: refusing to overwrite symlink: $dest" >&2
               exit 1
+            fi
+            if [ -e "$dest" ]; then
+              if [ -d "$path" ] && [ ! -d "$dest" ]; then
+                echo "error: expected directory: $dest" >&2
+                exit 1
+              elif [ -f "$path" ] && [ ! -f "$dest" ]; then
+                echo "error: expected regular file: $dest" >&2
+                exit 1
+              fi
             fi
           done
         ' sh "$d" "$skl_dest/$(basename "$d")" {} +
