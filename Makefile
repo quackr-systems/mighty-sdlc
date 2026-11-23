@@ -21,4 +21,4 @@ lint:
 	docker run --rm -v "$$(pwd -P):/repo:ro" -w /repo alpine:latest sh -ec 'apk add --no-cache make dash yq-go >/dev/null; sh scripts/lint.sh'
 
 test:
-	docker run --rm -v "$$(pwd -P):/repo:ro" -w /repo alpine:latest sh -ec 'apk add --no-cache git bash dash zsh make yq-go >/dev/null; for interpreter in ash bash dash zsh; do SDLC_TEST_SHELL="$$interpreter" "$$interpreter" tests/test-artifacts.sh; SDLC_TEST_SHELL="$$interpreter" "$$interpreter" tests/test-init.sh; done; sh tests/test-lint.sh'
+	docker run --rm -v "$$(pwd -P):/repo:ro" -w /repo alpine:latest sh -ec 'apk add --no-cache git bash dash zsh make yq-go >/dev/null; for interpreter in ash bash dash zsh; do SDLC_TEST_SHELL="$$interpreter" "$$interpreter" tests/test-artifacts.sh; SDLC_TEST_SHELL="$$interpreter" "$$interpreter" tests/test-init.sh; SDLC_TEST_SHELL="$$interpreter" "$$interpreter" tests/test-install.sh; done; sh tests/test-lint.sh'

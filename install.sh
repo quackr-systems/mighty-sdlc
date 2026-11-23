@@ -93,48 +93,84 @@ run() { # run <desc> <cmd...>
   fi
 }
 
-for name in claude opencode pi; do
-  case "$name" in
-    claude)
-      [ "$WANT_CLAUDE" -eq 1 ] || continue
-      cmd_dest="$HOME/.claude/commands"
-      skl_dest="$HOME/.claude/skills"
-      ;;
-    opencode)
-      [ "$WANT_OPENCODE" -eq 1 ] || continue
-      cmd_dest="$HOME/.config/opencode/commands"
-      skl_dest="$HOME/.config/opencode/skills"
-      ;;
-    pi)
-      [ "$WANT_PI" -eq 1 ] || continue
-      cmd_dest="$HOME/.pi/agent/prompts"
-      skl_dest="$HOME/.pi/agent/skills"
-      ;;
-  esac
-  echo "==> $name"
-  echo "    commands -> $cmd_dest"
-  echo "    skills   -> $skl_dest"
-
-  run "create destination directories" mkdir -p "$cmd_dest" "$skl_dest"
-
-  # Commands: copy every commands/*.md into the harness command dir.
-  for f in "$COMMANDS_SRC"/*.md; do
-    [ -e "$f" ] || continue
-    base="$(basename "$f")"
-    run "copy command $base" cp -f "$f" "$cmd_dest/$base"
-  done
-
-  # Skills: copy each skills/sdlc-*/ directory (with references/) into the
-  # harness skill dir.
-  for d in "$SKILLS_SRC"/sdlc-*/; do
-    [ -d "$d" ] || continue
-    base="$(basename "$d")"
-    if [ "$DRY_RUN" -eq 1 ]; then
-      printf '  [dry-run] copy skill  %s\n' "$base"
-    else
-      mkdir -p "$skl_dest/$base"
-      cp -Rf "$d/." "$skl_dest/$base/"
+for phase in check install; do
+  for name in claude opencode pi; do
+    case "$name" in
+      claude)
+        [ "$WANT_CLAUDE" -eq 1 ] || continue
+        cmd_dest="$HOME/.claude/commands"
+        skl_dest="$HOME/.claude/skills"
+        ;;
+      opencode)
+        [ "$WANT_OPENCODE" -eq 1 ] || continue
+        cmd_dest="$HOME/.config/opencode/commands"
+        skl_dest="$HOME/.config/opencode/skills"
+        ;;
+      pi)
+        [ "$WANT_PI" -eq 1 ] || continue
+        cmd_dest="$HOME/.pi/agent/prompts"
+        skl_dest="$HOME/.pi/agent/skills"
+        ;;
+    esac
+    if [ "$phase" = check ]; then
+      if [ -L "$cmd_dest" ]; then
+        echo "error: refusing to overwrite symlink: $cmd_dest" >&2
+        exit 1
+      fi
+      for f in "$COMMANDS_SRC"/*.md; do
+        [ -e "$f" ] || continue
+        dest="$cmd_dest/$(basename "$f")"
+        if [ -L "$dest" ]; then
+          echo "error: refusing to overwrite symlink: $dest" >&2
+          exit 1
+        fi
+      done
+      if [ -L "$skl_dest" ]; then
+        echo "error: refusing to overwrite symlink: $skl_dest" >&2
+        exit 1
+      fi
+      for d in "$SKILLS_SRC"/sdlc-*/; do
+        [ -d "$d" ] || continue
+        d=${d%/}
+        find "$d" -exec sh -c '
+          source=$1 destination=$2
+          shift 2
+          for path do
+            dest=$destination${path#"$source"}
+            if [ -L "$dest" ]; then
+              echo "error: refusing to overwrite symlink: $dest" >&2
+              exit 1
+            fi
+          done
+        ' sh "$d" "$skl_dest/$(basename "$d")" {} +
+      done
+      continue
     fi
+    echo "==> $name"
+    echo "    commands -> $cmd_dest"
+    echo "    skills   -> $skl_dest"
+
+    run "create destination directories" mkdir -p "$cmd_dest" "$skl_dest"
+
+    # Commands: copy every commands/*.md into the harness command dir.
+    for f in "$COMMANDS_SRC"/*.md; do
+      [ -e "$f" ] || continue
+      base="$(basename "$f")"
+      run "copy command $base" cp -f "$f" "$cmd_dest/$base"
+    done
+
+    # Skills: copy each skills/sdlc-*/ directory (with references/) into the
+    # harness skill dir.
+    for d in "$SKILLS_SRC"/sdlc-*/; do
+      [ -d "$d" ] || continue
+      base="$(basename "$d")"
+      if [ "$DRY_RUN" -eq 1 ]; then
+        printf '  [dry-run] copy skill  %s\n' "$base"
+      else
+        mkdir -p "$skl_dest/$base"
+        cp -Rf "$d/." "$skl_dest/$base/"
+      fi
+    done
   done
 done
 

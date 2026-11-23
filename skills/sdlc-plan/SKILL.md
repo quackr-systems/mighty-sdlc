@@ -175,7 +175,7 @@ Never restate another task's code. Name the task and the interface it produces -
 
 ## Remember
 
-- The reader has the repo checked out - cite `<repo>@<sha> <path>:<line>`, never a copy
+- The reader has the repo checked out - cite committed or modified/untracked code using `sdlc-spec`'s citation rules, never a copy
 - Each fact stated once, everything else a pointer to it
 - Exact file paths always
 - Exact commands with expected output

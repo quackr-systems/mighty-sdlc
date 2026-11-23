@@ -32,18 +32,25 @@ GIT_DIR=$(git rev-parse --git-dir 2>/dev/null)
 [ -n "$GIT_DIR" ] && GIT_DIR=$(cd "$GIT_DIR" && pwd -P)
 GIT_COMMON=$(git rev-parse --git-common-dir 2>/dev/null)
 [ -n "$GIT_COMMON" ] && GIT_COMMON=$(cd "$GIT_COMMON" && pwd -P)
-BRANCH=$(git branch --show-current 2>/dev/null)
+CURRENT_BRANCH=$(git branch --show-current 2>/dev/null)
+REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null)
 ```
 
-- `GIT_DIR != GIT_COMMON` (and not a submodule - check `git rev-parse --show-superproject-working-tree`): already in a linked worktree. Reuse it if it matches this work unit's branch; otherwise stop and report - do not nest worktrees.
+- `GIT_DIR != GIT_COMMON` (and not a submodule - check `git rev-parse --show-superproject-working-tree`): already in a linked worktree. If `CURRENT_BRANCH` matches this work unit's branch, reuse it: skip Steps 1 and 2, perform Source Verification below, then go directly to Step 3. Otherwise stop and report - do not nest worktrees.
 - `GIT_DIR == GIT_COMMON`: normal checkout, continue to Step 1.
 - Not a git repo at all: report the blocker and stop. Do not `git init` on the user's folder without asking.
+
+## Source Verification
+
+For every route, identify the actual selected task source, its bytes and mode, and its staged, unstaged, untracked, or ignored state before switching worktrees. Once the destination is available, compare it with that source before Step 3; a different worktree may contain different or missing bytes. If the selected file's bytes or mode differ or it is absent in the destination, ask the human before copying the exact source; preserve the original and its index state, and never stash, stage, commit, or overwrite unrelated work. If copying is declined or cannot be done without overwriting existing work, stop and ask for another source. After any copy, verify the destination bytes and mode match the selected source. Pass the destination path and source status to the executor. A direct task supplied as text remains the source; do not invent a file for it.
 
 ## Step 1: Branch naming
 
 - Name: `sdlc-<work-slug>`, derived from the ticket filename when available, otherwise the plan or task, or use the human's chosen name.
 - Allowed characters: `[A-Za-z0-9._-]` only. **No `/` in branch names.**
-- If the branch already exists, ask: resume it (check out its worktree) or pick a fresh suffix. Never silently force-push or delete.
+- If the branch already exists, ask: resume it or pick a fresh suffix. If the human chooses an existing worktree for that branch, perform Source Verification before switching to it, skip Step 2, then go directly to Step 3. If the branch has no worktree, continue to Step 2. Never silently force-push or delete.
+
+Before Step 2, perform Source Verification and assign `BRANCH` to the chosen name, not `CURRENT_BRANCH`. For example, replace the placeholder in `BRANCH='sdlc-<work-slug>'` with the actual name; validate it with `git check-ref-format --branch "$BRANCH"` and the character rule above.
 
 ## Step 2: Create the worktree
 
@@ -53,7 +60,7 @@ Before creating a project-local worktree, verify the location is ignored:
 
 ```bash
 LOCATION=".worktrees"
-git check-ignore -q "$LOCATION/"
+git -C "$REPO_ROOT" check-ignore -q "$LOCATION/"
 ```
 
 If it is not ignored, report the issue and ask before changing ignore rules; never silently edit or commit `.gitignore`. Honor applicable location instructions and do not overwrite existing work.
@@ -63,11 +70,15 @@ git worktree add -b "$BRANCH" "$REPO_ROOT/$LOCATION/$BRANCH"
 cd "$REPO_ROOT/$LOCATION/$BRANCH"
 ```
 
+That command is for a new branch. If the human chose to resume an existing branch with no worktree, use `git worktree add "$REPO_ROOT/$LOCATION/$BRANCH" "$BRANCH"` without `-b`, then switch to it. Never overwrite an occupied location.
+
 Permission error on create: report the blocker and stop. Do not fall back to working in place without explicit user confirmation.
 
 ## Step 3: Clean baseline
 
-Before writing any code, run the project's test suite once (project-appropriate command: `npm test`, `pytest`, `cargo test`, ...). Report what actually ran:
+Before writing any code, check for a matching execution ledger and distinguish a new run from a resume. On resume, use the recorded original baseline and follow `sdlc-implement`'s resume procedure; unfinished task changes may intentionally fail tests and are not a new baseline. If the original baseline is missing or cannot be identified, report the missing evidence and ask for direction. Do not overwrite the ledger or label current failures as pre-existing baseline failures.
+
+For a new run, run the project's test suite once (project-appropriate command: `npm test`, `pytest`, `cargo test`, ...). Record and report what actually ran:
 
 - **Green baseline:** report "baseline passing (N tests)" and proceed.
 - **Red baseline:** report the failures and stop for direction - you cannot tell new bugs from old ones without a clean baseline.

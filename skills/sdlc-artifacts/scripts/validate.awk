@@ -72,14 +72,20 @@ NR == FNR {
         else if (index(line, key) == 1) { optional_seen[optional[i]]++; optional_value[optional[i]] = trim(substr(line, length(key) + 1)) }
     }
     stripped = line
-    sub(/^[ \t]*([-*+][ \t]+|[0-9]+[.][ \t]+)?(\*\*)?/, "", stripped)
+    sub(/^[ \t]*([-*+][ \t]+|[0-9]+[.][ \t]+)?/, "", stripped)
+    style = ""
+    if (substr(stripped, 1, 2) == "**") { style = "bold"; stripped = substr(stripped, 3) }
+    else if (substr(stripped, 1, 1) == "`") { style = "code"; stripped = substr(stripped, 2) }
     found = ""
     for (i = 1; i <= prefix_count; i++) {
         p = prefix[i]
-        if (stripped ~ ("^" p "-[0-9][0-9][0-9](:|\\*\\*)")) {
+        suffix = style == "bold" ? "(:\\*\\*|\\*\\*)" : style == "code" ? "(:`|`:" (p == "UAT" ? "|`[ \t]*\\([^)]*\\)[ \t]*:" : "") ")" : ":"
+        if (stripped ~ ("^" p "-[0-9][0-9][0-9]" suffix)) {
             found = substr(stripped, 1, length(p) + 4)
             if (++ids[found] == 2) error("duplicate ID: " found)
-            defined[p]++
+            expected = p == "PR" ? "3. Product requirements" : p == "AC" ? "4. Acceptance criteria - Given/When/Then" : "5. UAT cases"
+            if (kind == "ticket" && heading != expected) error(found " defined outside " expected)
+            else defined[p]++
             break
         }
     }

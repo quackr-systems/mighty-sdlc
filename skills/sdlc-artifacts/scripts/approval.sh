@@ -85,12 +85,44 @@ case $artifact_path in /*) absolute=$artifact_path ;; *) absolute=$PWD/$artifact
 parent=${absolute%/*}
 [ -n "$parent" ] || parent=/
 base=${absolute##*/}
-parent=$(CDPATH='' cd -P "$parent" && pwd -P) || {
-  printf '%s\n' 'approval error: artifact directory unavailable' >&2
+case $base in '' | . | ..)
+  printf '%s\n' 'approval error: artifact must be a regular file' >&2
   exit 2
-}
+  ;;
+esac
+if [ "$action" = make ]; then
+  parent=$(CDPATH='' cd -P "$parent" && pwd -P) || {
+    printf '%s\n' 'approval error: artifact directory unavailable' >&2
+    exit 2
+  }
+else
+  # Resolve existing directories physically, while retaining missing components.
+  remaining=${parent#/}
+  parent=/
+  while [ -n "$remaining" ]; do
+    component=${remaining%%/*}
+    case $remaining in */*) remaining=${remaining#*/} ;; *) remaining= ;; esac
+    case $component in
+      '' | .) continue ;;
+      ..)
+        parent=${parent%/*}
+        [ -n "$parent" ] || parent=/
+        continue
+        ;;
+    esac
+    candidate=${parent%/}/$component
+    if [ -d "$candidate" ]; then
+      parent=$(CDPATH='' cd -P "$candidate" && pwd -P) || exit 2
+    elif [ -L "$candidate" ] || ls -d "$candidate" > /dev/null 2>&1; then
+      printf '%s\n' 'approval error: artifact directory unavailable' >&2
+      exit 2
+    else
+      parent=$candidate
+    fi
+  done
+fi
 absolute=$parent/$base
-if [ ! -f "$absolute" ] || [ -L "$absolute" ]; then
+if [ -L "$absolute" ] || { [ ! -f "$absolute" ] && { [ "$action" = make ] || ls -d "$absolute" > /dev/null 2>&1; }; }; then
   printf '%s\n' 'approval error: artifact must be a regular file' >&2
   exit 2
 fi
@@ -119,6 +151,17 @@ object=$(git -C "$root" rev-parse --verify "HEAD:$relative" 2> /dev/null) || {
   printf 'FAIL: artifact is not committed at HEAD: %s\n' "$relative"
   exit 1
 }
+entry=$(git -C "$root" --literal-pathspecs ls-tree HEAD -- "$relative") || {
+  printf '%s\n' 'approval error: cannot inspect artifact at HEAD' >&2
+  exit 2
+}
+case $entry in
+  '100644 blob '* | '100755 blob '*) ;;
+  *)
+    printf '%s\n' 'approval error: artifact at HEAD must be a regular file' >&2
+    exit 2
+    ;;
+esac
 commits=$(git -C "$root" log --format=%H --fixed-strings -i --all-match --grep='SDLC-Approval:' --grep="$relative" HEAD) || {
   printf '%s\n' 'approval error: git log failed' >&2
   exit 2

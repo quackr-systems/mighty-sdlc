@@ -83,7 +83,7 @@ Use applicable organizational guidance and policies when available, including br
 
 ## Conflict rule
 
-Incompatible requirement-level claims about one capability are recorded in Open Questions naming both positions - never silently merged, and never resolved by splitting into two PRDs. A reword is an edit in place under its own id; a reversal (the incompatible opposite) is a conflict, recorded not applied.
+Incompatible requirement-level claims about one capability are recorded in Open Questions naming both positions until the human explicitly resolves them - never silently merged, and never resolved by splitting into two PRDs. A reword is an edit in place under its own id. When the human explicitly selects a reversal, apply the chosen requirement in place under the same `PD-NNN` for that capability, record the resolution and its human source, and reconcile affected metrics and references without renumbering or reusing ids. Surface consequential metric changes to the human rather than choosing them silently. Do not treat a draft, silence, or an instruction to proceed as a resolution. If claims remain unresolved, preserve the existing requirement, record the competing positions and consequence, and do not present either as a newly settled decision.
 
 ## Self-Review
 
