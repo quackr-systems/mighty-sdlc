@@ -1,6 +1,6 @@
 ---
 name: sdlc-artifacts
-description: Check artifact structure and record or inspect decision receipts. Use when writing or reviewing an intent, PRD, RFC, ADR, ticket, spec, plan, verification report, or observation report.
+description: Check artifact structure and record or inspect decision receipts. Use when writing or reviewing an intent, PRD, RFC, ADR, ticket, spec, plan, verification report, or observation report, or when asked to validate an artifact or check its approval receipt.
 ---
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.

@@ -2,7 +2,7 @@
 name: sdlc-refine
 description: >
   Use when product requirements need decomposition. Breaks them into grounded
-  tickets with acceptance criteria and UAT cases, one per branch.
+  tickets with acceptance criteria and UAT cases.
   Triggers: "split the PRD", "write tickets", "work items".
 ---
 

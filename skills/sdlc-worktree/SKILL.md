@@ -1,8 +1,8 @@
 ---
 name: sdlc-worktree
 description: >
-  Use when starting build work. Ensures one work unit, one branch, one worktree,
-  one PR, with a clean test baseline.
+  Prepare an isolated workspace and check the test baseline. Use when
+  starting build work.
   Triggers: "set up a worktree", "isolate this branch", "start the build".
 metadata:
   credits:

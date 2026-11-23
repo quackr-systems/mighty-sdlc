@@ -1,11 +1,11 @@
 ---
 name: sdlc-review
 description: >
-  Use when a change needs adversarial review before approval or handoff. Runs
-  a panel of reviewer subagents, one lens each, and returns findings with a
-  verdict. Triggers: "adversarial review", "review this spec",
+  Use when a change needs adversarial review before approval or handoff, using
+  a reviewer panel dispatched as subagents or a configured external command.
+  Triggers: "adversarial review", "review this spec",
   "review this diff", "review my plan", "review this ticket",
-  "review this implementation", "review my PR".
+  "review this implementation", "review my PR", "loop the review".
 argument-hint: "[low|medium|high]"
 metadata:
   credits:
@@ -46,7 +46,7 @@ One or more file paths, or a pull request URL or number, plus two optional cues:
 - A **target-type cue** in natural language ("review this as a spec", "this is a plan", "review this implementation diff against its plan"). If absent, the target type is resolved by file count and path heuristic (Step 1).
 - An **intensity cue**: **Low** (`low`/`1-lens`), **Medium** (`medium`/`3-lens`, the default), or **High** (`high`/`5-lens`/`full`). High selects all lenses for the target, whose count may be less than five. Never infer intensity from the artifact.
 
-For implementation/diff targets, two files: the landing diff (file 1) and its criteria home (file 2, the spec or plan). A single file with no criteria home is the **diff** target.
+For an **implementation** target, supply two files: the landing diff (file 1) and its criteria home (file 2, the spec or plan). For a **diff** target, supply the landing diff alone; it has no criteria home.
 
 For a PR target, an explicit URL identifies its repository; a number uses the current repository. With a PR cue and no identifier, resolve the open PR for the current branch. A spec or plan path may be supplied as the criteria home.
 

@@ -1,9 +1,9 @@
 ---
 name: sdlc-implement
 description: >
-  Use when a plan or clear task needs execution. Runs it task-by-task with a
-  fresh implementer per task and a two-stage review gate, tracked in an
-  on-disk ledger.
+  Execute a plan or clear task with task reviews and an on-disk ledger.
+  Use when a plan or clear task needs execution, including when delegation
+  is unavailable.
   Triggers: "execute the plan", "implement the plan", "run the plan".
 argument-hint: "[full|standard|fallback]"
 metadata:
