@@ -87,8 +87,8 @@ flowchart TD
     S -->|human reviews spec| P["/build: sdlc-plan"]
     P -->|human approves plan, authorizes execution| I["/build: implementation<br/>diff in a worktree"]
     I --> V["/verify<br/>sdlc/verify"]
-    V -->|human chooses dispositions| DP["/deploy<br/>merged PR"]
-    DP -->|human authorizes merge| O["/observe<br/>sdlc/observation"]
+    V -->|human chooses dispositions, authorizes merge| DP["/deploy<br/>merged PR"]
+    DP -->|human invokes /observe| O["/observe<br/>sdlc/observation"]
     O -.->|human accepts findings, starts a new intent| B
 ```
 
