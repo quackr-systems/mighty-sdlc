@@ -49,7 +49,7 @@ main() {
 
   seeded=0
   missing=0
-  for dir in intent prd ticket spec plan verify observation state; do
+  for dir in intent prd rfc adr ticket spec plan verify observation state; do
     target=$root/sdlc/$dir
     if [ -e "$target" ] && [ ! -d "$target" ]; then
       printf 'error: %s is not a directory\n' "$target" >&2

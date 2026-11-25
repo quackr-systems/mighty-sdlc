@@ -24,7 +24,7 @@ expect() { # expect <exit> <command...>
 }
 
 tree() { # tree <root>
-  for dir in intent prd ticket spec plan verify observation state; do
+  for dir in intent prd rfc adr ticket spec plan verify observation state; do
     [ -d "$1/sdlc/$dir" ] && [ -f "$1/sdlc/$dir/.gitkeep" ] || fail "incomplete $1/sdlc/$dir"
   done
   count=$((count + 1))
@@ -35,6 +35,8 @@ printf 'x\n' > "$tmp/conflict/sdlc/intent"
 
 expect 0 "$shell" "$target" "$tmp/repo"
 tree "$tmp/repo"
+grep -Fq '(10 seeded)' "$tmp/output" || fail 'seed count is not 10'
+count=$((count + 1))
 expect 0 "$shell" "$target" "$tmp/repo"
 grep -Fq '(0 seeded)' "$tmp/output" || fail 're-run seeded again'
 count=$((count + 1))

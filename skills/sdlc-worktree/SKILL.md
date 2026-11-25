@@ -110,4 +110,4 @@ Ready to implement <work unit>.
 
 ## Cleanup
 
-Cleanup is not this skill's job - the PR phase owns merge and worktree removal. If a run is abandoned, say so in the run report so the branch and worktree are left as an explicit, findable state (named, branch, path), not silently.
+Cleanup is not this skill's job - `sdlc-deploy` owns merge and worktree removal. If a run is abandoned, say so in the run report so the branch and worktree are left as an explicit, findable state (named, branch, path), not silently.

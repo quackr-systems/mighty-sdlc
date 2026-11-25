@@ -1,6 +1,21 @@
 # mighty-sdlc
 
-Agent skills for Mighty SDLC. Each skill is a directory under [`skills/`](./skills/) containing a `SKILL.md` with YAML frontmatter and markdown instructions.
+Agent skills for Mighty SDLC. Each skill is a directory named `sdlc-*` under [`skills/`](./skills/) containing a `SKILL.md` with YAML frontmatter and markdown instructions. `install.sh` copies only top-level `sdlc-*` directories, so a skill with another name or a nested location is not installed by it.
+
+## Prerequisites
+
+### Using the Skills
+
+- A supported harness (Claude Code, OpenCode, or Pi) for `install.sh`.
+- `npx skills` for the CLI path. It installs skills without the commands and needs Node.js and npm.
+- Git for decision receipts.
+- A POSIX shell and `awk` for artifact validation.
+- `gh` or a GitHub integration with read access for PR review. Deploy needs forge access to merge and read checks. `sdlc-review` also needs a model inventory the harness can dispatch.
+
+### Developing This Repository
+
+- Docker with network access for `make test` and `make lint`.
+- Node.js 24 for `npm ci`, `make format`, and `make format-check`. `.nvmrc` pins 24.
 
 ## Install
 
@@ -18,7 +33,7 @@ Run `make test` to test `ash`, `bash`, `dash`, and `zsh` in one Alpine container
 
 Run `make lint` to check command and skill frontmatter, YAML, JSON, shell syntax, and the Makefile without formatting files. It requires Docker and network access to install the check's packages. GitHub Actions runs the syntax check when its inputs change.
 
-Run `npm ci` with Node.js 24, then `make format` to format Markdown, JSON, YAML, and shell scripts. Markdown prose uses one line per paragraph or list item; code fences are not reformatted. Shell scripts use POSIX syntax.
+Run `npm ci` with Node.js 24, then `make format` to format Markdown, JSON, YAML, and shell scripts. Run `make format-check` to report drift without writing; GitHub Actions runs the check when formatting inputs change. Markdown prose uses one line per paragraph or list item; code fences are not reformatted. Shell scripts use POSIX syntax.
 
 **`npx skills`** - discovery + updates via the `skills` CLI (`skills.sh`):
 
@@ -43,7 +58,7 @@ install.sh                     # installs the commands + skills into your harnes
 sdlc/                          # per-target-repo artifact home (intent/, prd/, rfc/, adr/, ticket/, spec/, plan/, verify/, observation/, state/)
 skills.sh.json                 # optional: grouping metadata for skills.sh
 package.json                   # metadata; declare `skills` here for npm-packaged skill packs
-skills-lock.json               # created by the CLI when skills are installed from this repo
+skills-lock.json               # created locally by the CLI; ignored by Git
 ```
 
 The commands can sequence phases, and each phase skill is independently invokeable and ends at its own output. A skill never invokes the next phase automatically. The main session owns all git operations: it gathers any human approval, stages the exact approved artifact bytes, and commits them. Decision trailers from `sdlc-artifacts` may be included as receipts; they are not access control. Delegated phase skills, reviewers, and workers may read or write files, but never stage or commit. Typical outputs when the human chooses to use the phases:
@@ -56,6 +71,56 @@ The commands can sequence phases, and each phase skill is independently invokeab
 - **`/deploy`** → merged PR - reports verification freshness and ships with human authorization; `/verify` is recommended, not required
 - **`/observe`** → `sdlc/observation/` - findings; the human may start a new intent via `/brainstorm`, closing the loop
 
+## Workflow
+
+<details>
+<summary>Phase flow and supporting-skill map</summary>
+
+The phase commands chain through artifacts. Supporting skills attach around the phases.
+
+```mermaid
+flowchart TD
+    IN(["Idea or request"]) --> B["/brainstorm<br/>sdlc/intent"]
+    B["/brainstorm<br/>sdlc/intent"] -->|human approves intent| D["/design<br/>sdlc/prd"]
+    D -->|human confirms direction| R["/refine<br/>sdlc/ticket"]
+    R -->|human selects scope| S["/build: sdlc-spec"]
+    S -->|human reviews spec| P["/build: sdlc-plan"]
+    P -->|human approves plan, authorizes execution| I["/build: implementation<br/>diff in a worktree"]
+    I --> V["/verify<br/>sdlc/verify"]
+    V -->|human chooses dispositions, authorizes merge| DP["/deploy<br/>merged PR"]
+    DP -->|human invokes /observe| O["/observe<br/>sdlc/observation"]
+    O -.->|human accepts findings, starts a new intent| B
+```
+
+Arrow labels mark human decisions. Review and approval are strongly recommended at each stage; execution and merge authorization are required.
+
+Supporting skills attach around that flow.
+
+```mermaid
+flowchart LR
+    subgraph Side["Optional and standalone"]
+        POL["sdlc-policy<br/>open policy questions"]
+        RFC["sdlc-rfc<br/>standalone"]
+        ADR["sdlc-adr<br/>standalone"]
+        DBG["sdlc-debug<br/>failure or observation"]
+    end
+    subgraph Checks["Checks and prose"]
+        ART["sdlc-artifacts<br/>after each artifact"]
+        REV["sdlc-review<br/>artifact, diff, or PR"]
+        HUM["sdlc-humanize<br/>every human-facing output"]
+    end
+    subgraph Work["During /build"]
+        WT["sdlc-worktree<br/>before task work"]
+        TDD["sdlc-tdd<br/>each testable change"]
+        SE["sdlc-senior-engineer<br/>every dispatched unit"]
+    end
+    subgraph Setup["Setup"]
+        INIT["sdlc-init<br/>before any phase"]
+    end
+```
+
+</details>
+
 Use `/humanize` to invoke `sdlc-humanize` directly on text or a file.
 
 Use the optional `sdlc-rfc` and `sdlc-adr` skills to write RFCs and architecture decision records. They create `sdlc/rfc/` and `sdlc/adr/` on demand; neither starts a pipeline phase.
@@ -64,7 +129,7 @@ Use the optional `sdlc-debug` skill to investigate an observation or an ad hoc p
 
 Use the optional `sdlc-policy` skill to identify task-relevant policy guidance, sources, and unresolved questions. Existing skills suggest it when policy questions remain unresolved; using it is not a prerequisite for a phase.
 
-Use `sdlc-review` to review an open pull request by URL, number, or current branch. An explicit review loop can post one terminal conversation comment; human approval and merging remain separate. The model configuration is confirmed once per session and reused until changed.
+Use `sdlc-review` to review an open pull request by URL, number, or current branch. It also reviews a spec, plan, ticket, implementation, or standalone diff. An explicit review loop can post one terminal conversation comment; human approval and merging remain separate. The model configuration is confirmed once per session and reused until changed, is read from `~/.sdlc-config.json` when present, and is saved there on request. `sdlc-observe` reads optional source descriptions from the same file.
 
 In Pi, use a file path or paste the text in a follow-up after `/humanize`; Pi normalizes inline command arguments and can alter quotes and whitespace.
 
@@ -73,3 +138,28 @@ For repo-local discovery, `.claude/skills`, `.opencode/skills`, and `.pi/skills`
 `sdlc-artifacts` contains the shared artifact contract and optional validation tools. Copy it alongside any phase skills that use it. To check a document, run `sh "<sdlc-artifacts skill directory>/scripts/validate.sh" <type> <path>`. Validation needs a POSIX shell and `awk`; decision receipts also need Git.
 
 Discovery is automatic: any `skills/<name>/SKILL.md` (or up to two category levels deep) is a skill. `metadata.internal: true` in the frontmatter hides a skill from normal discovery.
+
+## Skills
+
+| Skill | Purpose |
+| --- | --- |
+| `sdlc-brainstorm` | Turns an idea into an intent at `sdlc/intent/` for human review. |
+| `sdlc-design` | Writes one PRD at `sdlc/prd/` covering what to build and why. |
+| `sdlc-refine` | Breaks scoped requirements into tickets at `sdlc/ticket/`. |
+| `sdlc-spec` | Writes an implementation spec at `sdlc/spec/`. |
+| `sdlc-plan` | Writes a task-by-task plan at `sdlc/plan/`. |
+| `sdlc-implement` | Executes a plan task by task with a reviewer per task and an on-disk ledger. |
+| `sdlc-verify` | Assesses a built change and recommends READY TO MERGE or NOT READY. |
+| `sdlc-deploy` | Merges on human authorization and reports the deployed state. |
+| `sdlc-observe` | Correlates post-deploy signals against available expectations. |
+| `sdlc-adr` | Records one architecture decision at `sdlc/adr/`. |
+| `sdlc-artifacts` | Holds the artifact contract plus structure and receipt checks. |
+| `sdlc-debug` | Investigates a symptom and hands off evidence and uncertainty. |
+| `sdlc-humanize` | Rewrites drafted prose without changing its meaning. |
+| `sdlc-init` | Scaffolds the `sdlc/` directories in a target repo. |
+| `sdlc-policy` | Finds policy guidance that applies to a task. |
+| `sdlc-review` | Runs an adversarial lens panel over a spec, plan, ticket, implementation, diff, or PR. |
+| `sdlc-rfc` | Writes one RFC at `sdlc/rfc/` with alternatives and open questions. |
+| `sdlc-senior-engineer` | Pushes for the smallest complete change, with review and audit modes. |
+| `sdlc-tdd` | Enforces red-green-refactor for testable code. |
+| `sdlc-worktree` | Creates an isolated worktree and checks the test baseline. |

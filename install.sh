@@ -173,6 +173,7 @@ for phase in check install; do
 
     run "create destination directories" mkdir -p "$cmd_dest" "$skl_dest"
 
+    # TODO(debt): 2026-11-24 installer never prunes removed or renamed commands and skills. Revisit when either happens.
     # Commands: copy every commands/*.md into the harness command dir.
     for f in "$COMMANDS_SRC"/*.md; do
       [ -e "$f" ] || continue

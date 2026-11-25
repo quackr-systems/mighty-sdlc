@@ -1,0 +1,38 @@
+name: Format
+
+on:
+  pull_request:
+    paths: &format_paths
+      - .github/workflows/format.yml
+      - Makefile
+      - package.json
+      - package-lock.json
+      - .prettierrc.json
+      - .prettierignore
+      - .nvmrc
+      - "**/*.md"
+      - "**/*.json"
+      - "**/*.yaml"
+      - "**/*.yml"
+      - "**/*.sh"
+  push:
+    branches:
+      - main
+    paths: *format_paths
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: make format-check
