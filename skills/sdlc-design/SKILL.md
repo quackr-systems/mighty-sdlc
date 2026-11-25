@@ -76,7 +76,7 @@ Eight sections, exact, in this order:
 
 - Three namespaces, each numbered independently from `001`: `PD-NNN` for every product-level requirement, `PM-NNN` for every Success Metrics entry, `UJ-NNN` for user journeys.
 - Immutable once assigned: append-only, never renumbered, never reused.
-- Namespace isolation: `PD`/`PM`/`UJ` are never reused as prefixes by downstream `PR`/`FR`/`SC`/`AC`/`VP` ids.
+- Namespace isolation: `PD`/`PM`/`UJ` are never reused as prefixes by downstream `PR`/`FR`/`SC`/`AC` ids.
 - A PRD's `PD-NNN` ids are the anchor `/refine` cites when it breaks the PRD into tickets - they must be stable and complete.
 
 ## Policy as Constraints

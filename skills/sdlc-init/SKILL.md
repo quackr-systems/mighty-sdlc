@@ -8,11 +8,13 @@ description: >
 
 # sdlc-init
 
+When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
+
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
 ## Purpose
 
-`sdlc/` holds what the phase skills write: `intent/`, `prd/`, `ticket/`, `spec/`, `plan/`, `verify/`, `observation/`, and `state/`. Git does not track empty directories, so a repo without `.gitkeep` files loses the tree on the next clone.
+`sdlc/` holds what the phase skills write: `intent/`, `prd/`, `rfc/`, `adr/`, `ticket/`, `spec/`, `plan/`, `verify/`, `observation/`, and `state/`. Git does not track empty directories, so a repo without `.gitkeep` files loses the tree on the next clone.
 
 ## Method
 
@@ -28,8 +30,6 @@ Run the commands from the target repo root, or append a path for a different rep
 - A path that is a file where a directory belongs stops the run with exit 1. Surface the path; do not delete or move it without human approval.
 - `--dry-run` writes nothing. Use it when an `sdlc/` tree already exists and its state is unknown.
 - This skill scaffolds directories and `.gitkeep` marker files. It does not write artifacts, migrate existing trees, or commit.
-
-When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
 
 ## Output
 

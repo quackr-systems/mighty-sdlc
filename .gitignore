@@ -9,3 +9,4 @@ dist/
 !.opencode/skills
 .pi/*
 !.pi/skills
+skills-lock.json
