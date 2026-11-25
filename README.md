@@ -80,6 +80,7 @@ The phase commands chain through artifacts. Supporting skills attach around the 
 
 ```mermaid
 flowchart TD
+    IN(["Idea or request"]) --> B["/brainstorm<br/>sdlc/intent"]
     B["/brainstorm<br/>sdlc/intent"] -->|human approves intent| D["/design<br/>sdlc/prd"]
     D -->|human confirms direction| R["/refine<br/>sdlc/ticket"]
     R -->|human selects scope| S["/build: sdlc-spec"]
@@ -97,24 +98,24 @@ Supporting skills attach around that flow.
 
 ```mermaid
 flowchart LR
-    subgraph Setup["Setup"]
-        INIT["sdlc-init<br/>before any phase"]
-    end
-    subgraph Work["During /build"]
-        WT["sdlc-worktree<br/>before task work"]
-        TDD["sdlc-tdd<br/>each testable change"]
-        SE["sdlc-senior-engineer<br/>every dispatched unit"]
+    subgraph Side["Optional and standalone"]
+        POL["sdlc-policy<br/>open policy questions"]
+        RFC["sdlc-rfc<br/>standalone"]
+        ADR["sdlc-adr<br/>standalone"]
+        DBG["sdlc-debug<br/>failure or observation"]
     end
     subgraph Checks["Checks and prose"]
         ART["sdlc-artifacts<br/>after each artifact"]
         REV["sdlc-review<br/>artifact, diff, or PR"]
         HUM["sdlc-humanize<br/>every human-facing output"]
     end
-    subgraph Side["Optional and standalone"]
-        POL["sdlc-policy<br/>open policy questions"]
-        RFC["sdlc-rfc<br/>standalone"]
-        ADR["sdlc-adr<br/>standalone"]
-        DBG["sdlc-debug<br/>failure or observation"]
+    subgraph Work["During /build"]
+        WT["sdlc-worktree<br/>before task work"]
+        TDD["sdlc-tdd<br/>each testable change"]
+        SE["sdlc-senior-engineer<br/>every dispatched unit"]
+    end
+    subgraph Setup["Setup"]
+        INIT["sdlc-init<br/>before any phase"]
     end
 ```
 
