@@ -15,7 +15,7 @@ Agent skills for Mighty SDLC. Each skill is a directory named `sdlc-*` under [`s
 ### Developing This Repository
 
 - Docker with network access for `make test` and `make lint`.
-- Node.js 24 for `npm ci` and `make format`. `.nvmrc` pins 24.
+- Node.js 24 for `npm ci`, `make format`, and `make format-check`. `.nvmrc` pins 24.
 
 ## Install
 
@@ -33,7 +33,7 @@ Run `make test` to test `ash`, `bash`, `dash`, and `zsh` in one Alpine container
 
 Run `make lint` to check command and skill frontmatter, YAML, JSON, shell syntax, and the Makefile without formatting files. It requires Docker and network access to install the check's packages. GitHub Actions runs the syntax check when its inputs change.
 
-Run `npm ci` with Node.js 24, then `make format` to format Markdown, JSON, YAML, and shell scripts. Markdown prose uses one line per paragraph or list item; code fences are not reformatted. Shell scripts use POSIX syntax.
+Run `npm ci` with Node.js 24, then `make format` to format Markdown, JSON, YAML, and shell scripts. Run `make format-check` to report drift without writing; GitHub Actions runs the check when formatting inputs change. Markdown prose uses one line per paragraph or list item; code fences are not reformatted. Shell scripts use POSIX syntax.
 
 **`npx skills`** - discovery + updates via the `skills` CLI (`skills.sh`):
 
