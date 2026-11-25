@@ -73,6 +73,9 @@ The commands can sequence phases, and each phase skill is independently invokeab
 
 ## Workflow
 
+<details>
+<summary>Phase flow and supporting-skill map</summary>
+
 The phase commands chain through artifacts. Supporting skills attach around the phases.
 
 ```mermaid
@@ -114,6 +117,8 @@ flowchart LR
         DBG["sdlc-debug<br/>failure or observation"]
     end
 ```
+
+</details>
 
 Use `/humanize` to invoke `sdlc-humanize` directly on text or a file.
 
