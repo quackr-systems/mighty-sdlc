@@ -1,3 +1,7 @@
+<p align="center">
+    <img src=".github/assets/mighty-sdlc-logo.png" style="margin: 0 auto; width: 25%;"/>
+</p>
+
 # mighty-sdlc
 
 Agent skills for Mighty SDLC. Each skill is a directory named `sdlc-*` under [`skills/`](./skills/) containing a `SKILL.md` with YAML frontmatter and markdown instructions. `install.sh` copies only top-level `sdlc-*` directories, so a skill with another name or a nested location is not installed by it.
