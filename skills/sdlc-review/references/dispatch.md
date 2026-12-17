@@ -4,7 +4,7 @@ Shared by every target type. The per-target differences are the target category 
 
 ## Step 1 - Select Lenses and Model Selections
 
-**Model selection is human-controlled; the lens set is fixed by the target category.** Resolve the target category from SKILL.md's Lens Selection by Target and select every lens for that category. Read `sdlc-review.<category>.<lens>` model selections from `sdlc/config.json` in the repository; an invocation-supplied selection overrides the file. If the config file cannot be parsed, tell the human and ask for the selections; if a selection is missing, ask the human for it. Never infer a model, substitute another, or copy a selection between lenses. Every selected lens needs a fully-qualified model identifier.
+**Model selection is human-controlled; the lens set is fixed by the target category.** Resolve the target category from SKILL.md's Lens Selection by Target and select every lens for that category. Read `sdlc-review.<category>.<lens>` model selections from `sdlc/config.json` in the repository; an invocation-supplied selection overrides the file. If the config file cannot be parsed, tell the human and ask for the selections; if a selection is missing or is not a fully-qualified model id string, ask the human for it. Never infer a model, substitute another, or copy a selection between lenses. Every selected lens needs a fully-qualified model identifier.
 
 A later round or later review in the same loop reuses the target category, selected lenses, and model selections unless the human changes them. A model selection is not approval of a review result or artifact. Pass each selected model identifier verbatim to the subagent dispatch mechanism and record it verbatim in the report as the lens-to-model assignment.
 

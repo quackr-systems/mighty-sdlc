@@ -86,7 +86,7 @@ A task is the smallest unit that carries its own test cycle and warrants a separ
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** Review, human approval, and a commit of this plan are
+> **For the implementing session:** Review, human approval, and a commit of this plan are
 > strongly recommended before execution; the human chooses whether to proceed.
 > Steps use checkbox (`- [ ]`) syntax for tracking; this file does not invoke the
 > `sdlc-implement` skill.
