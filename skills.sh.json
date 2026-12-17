@@ -4,7 +4,7 @@
   "groupings": [
     {
       "title": "Pipeline phases",
-      "description": "The SDLC phases: brainstorm, design, refine, build (spec/plan/implement), verify, deploy, observe.",
+      "description": "The SDLC phases: brainstorm, design, refine, spec, plan, implement, verify, deploy, observe.",
       "skills": [
         "sdlc-brainstorm",
         "sdlc-design",

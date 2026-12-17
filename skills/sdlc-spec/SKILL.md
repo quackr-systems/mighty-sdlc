@@ -28,7 +28,7 @@ The supplied source owns the _what_ and _why_ when it provides them. The spec ow
 
 Start by understanding the current project context, then ask questions to refine the approach. Present the design for review; the human may instead request a draft with unresolved decisions recorded.
 
-**Write for a reader with the repo checked out.** The spec's readers - the review gate, `sdlc-plan`, the implementer - can open committed files at a given revision, so the spec carries the decisions and the _why_, not a tour of code that already exists. Follow these rules:
+**Write for a reader with the repo checked out.** The spec's readers - the review gate, `sdlc-plan`, the implementing session - can open committed files at a given revision, so the spec carries the decisions and the _why_, not a tour of code that already exists. Follow these rules:
 
 - **State each fact exactly once.** Every requirement, constraint, and rationale gets one home - an `FR-NNN`, an `SC-NNN`, or a named section - and every later mention is a pointer to that home. One home means one place to correct when it changes.
 - **The rule reaches back to the source.** When a ticket or other source states the problem, users, and acceptance criteria, `## Why / Context` says what the spec _adds_ and cites the source for the rest. When there is no prior source, the spec is their first written home.
@@ -148,7 +148,7 @@ When available, consult `sdlc-artifacts` for the shared contract. The spec templ
 
 Write the design or explicitly requested draft to `sdlc/spec/YYYY-MM-DD-<slug>.md` using the **Spec Document Template** below. Record unresolved choices rather than presenting them as validated. (User preferences for spec location override this default.)
 
-**Commit ownership:** the main session owns all git staging and commits. The spec-writing skill and any delegated worker may write the file, but they must not stage or commit it. Before committing, the main session gathers any required human approval and confirms the exact artifact bytes being approved.
+**Commit ownership:** the main session owns all git staging and commits. The spec-writing skill writes the file and must not stage or commit it. Before committing, the main session gathers any required human approval and confirms the exact artifact bytes being approved.
 
 ### Spec Document Template
 

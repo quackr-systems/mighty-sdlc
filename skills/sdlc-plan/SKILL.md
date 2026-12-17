@@ -22,7 +22,7 @@ The reader is `sdlc-implement`: an agent working one task at a time, **with the 
 
 **Citation and one-home discipline.** Follow the Citation Rules below, and state each fact once with later mentions as pointers. Name the symbol alongside the citation when the line may drift, and give each fact a home such as `see Task 3's Interfaces block` or `FR-004`.
 
-**That rule reaches across the run's artifacts, not just within this one.** When a ticket or spec exists, point at its requirements rather than re-telling them. Without a prior artifact, state the grounded requirements and decision context the implementer needs in the plan; do not invent ticket or spec IDs. One deliberate exception to the one-home rule is **Global Constraints** in the header below.
+**That rule reaches across the run's artifacts, not just within this one.** When a ticket or spec exists, point at its requirements rather than re-telling them. Without a prior artifact, state the grounded requirements and decision context the implementing session needs in the plan; do not invent ticket or spec IDs. One deliberate exception to the one-home rule is **Global Constraints** in the header below.
 
 **A plan longer than the code it produces is a defect.** Length comes from repeated code and restated rationale, never from more decisions.
 
@@ -66,7 +66,7 @@ Each task should produce self-contained changes that make sense independently.
 
 ## Task Right-Sizing
 
-A task is the smallest unit that carries its own test cycle and is worth a fresh reviewer's gate. Fold setup, configuration, scaffolding, and documentation steps into the task whose deliverable needs them; split only where a reviewer could meaningfully reject one task while approving its neighbor. Each task ends with an independently testable deliverable.
+A task is the smallest unit that carries its own test cycle and warrants a separate review pass. Fold setup, configuration, scaffolding, and documentation steps into the task whose deliverable needs them; split only where a reviewer could meaningfully reject one task while approving its neighbor. Each task ends with an independently testable deliverable.
 
 ## Bite-Sized Task Granularity
 
@@ -86,18 +86,18 @@ A task is the smallest unit that carries its own test cycle and is worth a fresh
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** Review, human approval, and a commit of this plan are
+> **For the implementing session:** Review, human approval, and a commit of this plan are
 > strongly recommended before execution; the human chooses whether to proceed.
 > Steps use checkbox (`- [ ]`) syntax for tracking; this file does not invoke the
-> implementer skill.
+> `sdlc-implement` skill.
 
 **Ticket:** <ticket path or issue, when supplied>
 
 **Spec:** <spec path, when supplied>
 
 **Goal:** [One sentence describing what this builds - the approach, not a
-re-telling of a supplied source. Keep the sentence self-contained: an
-implementer reads the task, so a bare `PR-NNN`/`FR-NNN` is a dangling pointer.
+re-telling of a supplied source. Keep the sentence self-contained: the
+implementing session reads the task, so a bare `PR-NNN`/`FR-NNN` is a dangling pointer.
 Add an existing id after the sentence when applicable.]
 
 **Architecture:** [2-3 sentences about approach]
@@ -132,8 +132,8 @@ section.]
 **Interfaces:**
 - Consumes: [what this task uses from earlier tasks - exact signatures]
 - Produces: [what later tasks rely on - exact function names, parameter and
-  return types. A task's implementer sees only their own task; this block is
-  how they learn the names and types neighboring tasks use.]
+  return types. The implementing session works one task at a time; this block
+  is how it learns the names and types neighboring tasks use.]
 
 - [ ] **Step 1: Write the failing test**
 
@@ -175,12 +175,12 @@ A step must decide what happens. These are **plan failures** - never write them:
 - "TBD", "TODO", "implement later", "fill in details"
 - "Add appropriate error handling" / "add validation" / "handle edge cases" - name the case and the behavior
 - "Write tests for the above" - name the assertions
-- Steps that leave the implementer to guess which file or which symbol
+- Steps that leave the implementing session to guess which file or which symbol
 - References to types, functions, or methods no task defines
 
 ## How Much Code to Write
 
-Show code where the exact text is the decision and getting it wrong is silent: a signature other tasks call, the assertion under test, a config value, a regex, a migration. Elsewhere name the file and the change and let the implementer write it.
+Show code where the exact text is the decision and getting it wrong is silent: a signature other tasks call, the assertion under test, a config value, a regex, a migration. Elsewhere name the file and the change and let the implementing session write it.
 
 Never restate another task's code. Name the task and the interface it produces - the **Interfaces** block exists so a task can be implemented without reading its neighbors. Repeating code makes the plan the second copy of the implementation, and the copy goes stale the moment review changes the first.
 
@@ -216,4 +216,4 @@ After the final edit and self-review, validate the plan with `sdlc-artifacts` wh
 
 Report the plan path and its known review and approval state. Review, human approval, and a commit of the exact bytes are strongly recommended before execution; the human may choose to proceed with a draft or known gap. The main session owns any authorized staging and commit and may add decision receipts as defined by `sdlc-artifacts`. This skill invokes no next skill automatically.
 
-**Commit ownership:** the main session owns all git staging and commits. This skill and any delegated worker may write the plan, but must not stage or commit it.
+**Commit ownership:** the main session owns all git staging and commits. This skill writes the plan and must not stage or commit it.

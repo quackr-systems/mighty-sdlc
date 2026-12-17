@@ -9,7 +9,7 @@ If a policy question remains unresolved, suggest optional `sdlc-policy`; it is n
 
 ## Overview
 
-Decompose product requirements into one or more ticket files at `sdlc/ticket/YYYY-MM-DD-<slug>.md`. A reviewed, approved PRD is strongly recommended; a human request, issue, draft, or other identified source can also ground the work. Each ticket is a self-contained, workable unit. This skill produces the WHAT per unit (requirements, acceptance criteria, UAT cases), not the HOW. It writes only; the main session owns any authorized staging and commit, and delegated workers never commit.
+Decompose product requirements into one or more ticket files at `sdlc/ticket/YYYY-MM-DD-<slug>.md`. A reviewed, approved PRD is strongly recommended; a human request, issue, draft, or other identified source can also ground the work. Each ticket is a self-contained, workable unit. This skill produces the WHAT per unit (requirements, acceptance criteria, UAT cases), not the HOW. It writes only; the main session owns any authorized staging and commit.
 
 ## Inputs
 
