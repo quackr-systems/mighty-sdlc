@@ -6,7 +6,7 @@ Each round runs a fresh single-pass review (SKILL.md Steps 1-3) in this same exe
 
 Loop mode adds **the loop and the disposition discipline only**. The single-pass review (target-type resolution, panel dispatch, synthesis, verdict) is unchanged and is owned by SKILL.md plus dispatch.md; this file calls that path and reacts to the verdict.
 
-The loop runs at most 3 completed review rounds between human checkpoints. State the cumulative round number before each dispatch. A completed round is one full pass through steps 1-3 and the step 4 no-edit check; a forced failed-lens retry, a stale-input discard, or an aborted capture does not count, while a full re-review after a human ruling or back-edge revision does.
+The loop runs at most 3 completed review rounds between human checkpoints. State the cumulative round number before each dispatch. A completed round is one full pass through steps 1-3 and the step 4 no-edit check; a forced failed-lens retry, a stale-input discard, or an aborted capture does not count, while a full re-review after a human ruling or backtrack revision does.
 
 ## Inputs
 
@@ -23,8 +23,8 @@ Repeat until an exit condition (below) fires:
 1. **Review.** Run the single-pass path (SKILL.md Steps 1-3). Resolve the target category and lens set on the first round and reuse them and the lens model selections on later rounds unless the human changes them; refresh the target's contents without reinterpreting its scope. The path returns one report + APPROVED / NEEDS REVISION verdict.
 
 2. **Check the verdict.**
-   - **APPROVED** with zero Critical, zero undispositioned Significant, zero unresolved escalations, and zero unresolved failed lenses → record in the disposition ledger any finding synthesis declined and its dissenting lens, then exit and report success, unless an upstream back-edge remains blocked. A Significant finding declined with a written one-line reason is dispositioned and does not block APPROVED, even if the lens that raised it returned NEEDS REVISION. Report any non-escalated Minor findings; addressing them is optional.
-   - **APPROVED with a Critical, an undispositioned Significant, an unresolved escalation, or a blocked upstream back-edge** → preserve it and stop without claiming convergence, or pause for a needed human ruling or authorization.
+   - **APPROVED** with zero Critical, zero undispositioned Significant, zero unresolved escalations, and zero unresolved failed lenses → record in the disposition ledger any finding synthesis declined and its dissenting lens, then exit and report success, unless an upstream backtrack remains blocked. A Significant finding declined with a written one-line reason is dispositioned and does not block APPROVED, even if the lens that raised it returned NEEDS REVISION. Report any non-escalated Minor findings; addressing them is optional.
+   - **APPROVED with a Critical, an undispositioned Significant, an unresolved escalation, or a blocked upstream backtrack** → preserve it and stop without claiming convergence, or pause for a needed human ruling or authorization.
    - **NEEDS REVISION** → continue to disposition.
    - **Forced NEEDS REVISION from a failed lens dispatch** (the "⚠ Verdict forced by failed lens dispatch" banner) is NOT a content round: do not edit the document for it. Re-run once to try for a clean dispatch; if it forces again, escalate to the human - looping won't fix an infrastructure failure.
 
@@ -51,20 +51,45 @@ Repeat until an exit condition (below) fires:
 
 5. **Human checkpoint after every 3 completed rounds.** After rounds 3, 6, and so on, if the loop has not converged or stopped for another reason, do not start another round. Pause and report the latest verdict, what was fixed or declined, and what remains open, then ask the human whether to continue. This is a checkpoint, not a terminal stop: do not issue a terminal `NEEDS REVISION` verdict and do not post a PR terminal comment. If the human continues, record the ruling and run another block of up to 3 rounds. If the human stops, treat it as an explicit human stop.
 
-## Back-Edge Protocol (Upstream-Tracing Findings)
+## Backtrack Protocol
 
-When a finding's root cause is an upstream chain artifact (a ticket, spec, or plan the reviewed artifact grounds in), follow this protocol instead of editing the reviewed artifact:
+A **backtrack** returns to the earliest upstream artifact whose parent choice makes one or more findings false, instead of fixing symptoms downstream.
 
-For a PR target, do not edit the supplied criteria home inside this loop. Pause and hand the upstream issue to the main session; resume only after the human authorizes the upstream change and its own review and approval are complete. The numbered protocol below applies to other targets.
+### When to Backtrack
 
-1. **Preserve all findings.** Disposition the round's other findings normally and record the upstream finding and its traced source in the ledger, including any unresolved issue.
-2. **Pause the loop rather than exit.** The no-progress stop condition does not fire; the loop is suspended mid-round. Ask the human only for a decision or authorization genuinely needed to proceed, including authorization to revise the upstream artifact when absent. Existing explicit authorization and human decisions still apply.
-3. **Revise only when authorized.** The main session applies the authorized upstream change using `dispatch.md`'s non-PR back-edge transition, preserving prior target fixes, dispositions, the source, and human decision provenance in the ledger. Once upstream content changes, apply no further findings from the old round. Do not infer approval of changed bytes from earlier approval or chain text. If revision is declined or remains unauthorized, preserve the work and finding and report the loop as unresolved.
+Before applying line-item dispositions in a round, check Critical and Significant findings for a shared parent choice. Backtrack that cluster when:
+
+- a finding's fix requires changing an upstream chain artifact;
+- two or more Critical or Significant findings trace to the same parent choice; or
+- a fix introduces a new finding in the same choice area.
+
+Ordinary local defects stay `FIX`. A single finding with an unclear parent choice is `ESCALATE`, not a backtrack. Pause disposition only for the affected cluster and preserve the round's other findings.
+
+### Choose the Owning Artifact
+
+Pick the earliest artifact whose statement, if changed, makes the findings false:
+
+| Owning Artifact | Backtrack Target | Typical Choice |
+| --- | --- | --- |
+| Intent | `sdlc-brainstorm` | Problem, outcome, user story, constraint, deferred assumption |
+| PRD | `sdlc-design` | `PD` requirement, `PM` metric, product scope |
+| Ticket | `sdlc-refine` | `PR` scope, `AC` acceptance behavior, `UAT` coverage |
+| Spec | `sdlc-spec` | `FR`/`SC`, architecture, decision record, constraint |
+| Plan | `sdlc-plan` | Task split, ordering, verification strategy |
+| Code | normal review `FIX` | Local implementation defect |
+
+If two artifacts must change, target the earlier one; the later artifact is downstream of the same premise. If the trace is genuinely ambiguous between two candidates, present both with a recommendation - do not silently choose. Do not rewrite downstream artifacts automatically. After the upstream artifact changes, name which downstream artifacts are now stale and require re-derivation or fresh review.
+
+### Backtrack Procedure
+
+1. **State the backtrack.** Record the parent choice, evidence path, earliest owning artifact, and one recommended replacement or cut with at most one alternative. Preserve all other findings and dispositions.
+2. **Ask for the human ruling.** Present the trace and proposal and ask whether to backtrack, decline and continue `FIX`, or stop. For a PR target, do not edit the supplied criteria home or any upstream artifact inside this loop; pause and hand the upstream issue to the main session. Record a declined backtrack as `DECLINE`; an authorized backtrack retains the human ruling and upstream edit location in the ledger.
+3. **Revise only when authorized.** The main session applies the authorized upstream change using `dispatch.md`'s non-PR backtrack transition, preserving prior target fixes, dispositions, the source, and human decision provenance in the ledger. Once upstream content changes, apply no further findings from the old round. Do not infer approval of changed bytes from earlier approval or chain text. If revision is declined or remains unauthorized, preserve the work and finding and report the loop as unresolved.
 4. **Recommend upstream review and human approval.** Run the upstream artifact's normal review only when authorized, and record its actual result and approval state. If review is not requested or remains incomplete, report that gap; do not invent approval.
 5. **Stage or commit only with explicit authorization.** The main session owns any authorized staging and commit; review subagents never commit. A review, approval, or workflow alone is not authorization to stage or commit.
 6. **Resume only when the human directs continuation or the needed decision and authorization are already in place.** Recapture all current target and upstream inputs and run a complete fresh downstream panel before issuing a verdict on the changed state, recording the upstream change and its actual review and approval state. Preserve and report findings and gaps; do not claim convergence while an upstream blocker remains unresolved.
 
-After two back-edge cycles in one downstream loop, a further upstream-tracing finding escalates to the human instead of repeating the cycle.
+After two backtrack cycles in one downstream loop, a further backtrack finding escalates to the human instead of repeating the cycle.
 
 ## Prior Round Disposition Ledger Format (Rounds 2+)
 
@@ -96,8 +121,8 @@ While the ledger provides reviewers visibility into settled decisions, reviewers
 
 ## Exit Conditions
 
-- **APPROVED** (or a forced-failure escalation) → stop, subject to the convergence boundary and any blocked upstream back-edge.
-- **Convergence:** zero Critical, zero undispositioned Significant, zero unresolved escalations, zero unresolved failed lenses, and no forced NEEDS REVISION for incomplete review or unverified evidence end the loop APPROVED on a full panel completed on the same artifact state (same round, same bytes). A Significant finding declined with a written one-line reason is dispositioned and does not block APPROVED, even if the lens that raised it returned NEEDS REVISION. Non-escalated Minor findings may remain and are reported. A blocked upstream back-edge remains paused; it cannot be treated as convergence, and an incomplete or unverified review never converges APPROVED.
+- **APPROVED** (or a forced-failure escalation) → stop, subject to the convergence boundary and any blocked upstream backtrack.
+- **Convergence:** zero Critical, zero undispositioned Significant, zero unresolved escalations, zero unresolved failed lenses, and no forced NEEDS REVISION for incomplete review or unverified evidence end the loop APPROVED on a full panel completed on the same artifact state (same round, same bytes). A Significant finding declined with a written one-line reason is dispositioned and does not block APPROVED, even if the lens that raised it returned NEEDS REVISION. Non-escalated Minor findings may remain and are reported. A blocked upstream backtrack remains paused; it cannot be treated as convergence, and an incomplete or unverified review never converges APPROVED.
 - **Explicit human override** at any point → stop.
 - **Persistent re-raise:** an issue re-raised on the round immediately after you confirmed the document already addresses it → stop and escalate to the human rather than burning rounds on it. One re-raise is the threshold.
 - **A no-progress stop** occurs only when no progress is possible while Critical findings, undispositioned Significant findings, open escalations, unresolved failed lenses, or a forced NEEDS REVISION for incomplete review or unverified evidence remain open. Unresolved ESCALATE items pause; newly ruled escalations require a full re-review. Declined findings alone do not trigger a no-progress stop; they converge APPROVED per step 4.
