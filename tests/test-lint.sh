@@ -5,9 +5,8 @@ root=$(CDPATH='' cd -P "$(dirname "$0")/.." && pwd -P)
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/sdlc-lint.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 repo="$tmp/repo with spaces"
-mkdir -p "$repo/commands" "$repo/skills/example" "$repo/.github/workflows" "$repo/node_modules"
+mkdir -p "$repo/skills/example" "$repo/.github/workflows" "$repo/node_modules"
 printf 'help:\n\t@true\n' > "$repo/Makefile"
-printf '%s\n' '---' 'description: "Build ticket: spec"' '---' 'Body is not YAML: [' > "$repo/commands/build.md"
 printf '%s\n' '---' 'name: example' 'description: Example' '---' '# Skill' > "$repo/skills/example/SKILL.md"
 printf '%s\n' 'name: Workflow' > "$repo/.github/workflows/test.yml"
 printf '%s\n' '{"valid": true}' > "$repo/config.json"
@@ -33,17 +32,17 @@ expect 1 lint
 printf '%s\n' '---' 'name: example' 'description: Example' '  continued' '---' '# Skill' > "$repo/skills/example/SKILL.md"
 expect 1 lint
 printf '%s\n' '---' 'name: example' 'description: Example' '---' '# Skill' > "$repo/skills/example/SKILL.md"
-printf '%s\n' '---' 'description: Build ticket: spec' '---' > "$repo/commands/build.md"
+printf '%s\n' '---' 'name: example' 'description: Build ticket: spec' '---' '# Skill' > "$repo/skills/example/SKILL.md"
 expect 1 lint
-printf '%s\n' '---' 'description: Example' > "$repo/commands/build.md"
+printf '%s\n' '---' 'name: example' 'description: Example' > "$repo/skills/example/SKILL.md"
 expect 1 lint
-printf '%s\n' '---' 'description: one' 'description: two' '---' > "$repo/commands/build.md"
+printf '%s\n' '---' 'name: example' 'description: one' 'description: two' '---' '# Skill' > "$repo/skills/example/SKILL.md"
 expect 1 lint
-printf '%s\n' '---' 'metadata:' '  key: one' '  key: two' '---' > "$repo/commands/build.md"
+printf '%s\n' '---' 'name: example' 'metadata:' '  key: one' '  key: two' '---' '# Skill' > "$repo/skills/example/SKILL.md"
 expect 1 lint
-printf '%s\n' '---' '- not a mapping' '---' > "$repo/commands/build.md"
+printf '%s\n' '---' 'name: example' '- not a mapping' '---' '# Skill' > "$repo/skills/example/SKILL.md"
 expect 1 lint
-printf '%s\n' '---' 'description: Example' '---' > "$repo/commands/build.md"
+printf '%s\n' '---' 'name: example' 'description: Example' '---' '# Skill' > "$repo/skills/example/SKILL.md"
 printf '%s\n' 'name: Workflow: invalid' > "$repo/.github/workflows/test.yml"
 expect 1 lint
 printf '%s\n' 'name: one' 'name: two' '---' 'name: valid' > "$repo/.github/workflows/test.yml"

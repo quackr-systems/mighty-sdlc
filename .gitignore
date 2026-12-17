@@ -3,10 +3,4 @@ dist/
 .env*.local
 .DS_Store
 .agents/
-.claude/*
-!.claude/skills
-.opencode/*
-!.opencode/skills
-.pi/*
-!.pi/skills
 skills-lock.json
