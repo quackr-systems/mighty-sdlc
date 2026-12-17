@@ -47,7 +47,7 @@ Default is **one pass**: run Steps 1-3 once, relay the report and verdict, stop.
 
 Select **loop mode** only when the invocation carries an explicit iterate cue: "until approved", "drive this to APPROVED", "loop the review", "keep reviewing until it passes". A bare "review this spec" is one pass, not a loop.
 
-If loop mode is selected, read `references/loop.md` and follow it. It drives Steps 1-3 once per round and owns disposition, the Prior Round Disposition Ledger, and Exit Conditions.
+If loop mode is selected, read `references/loop.md` and follow it. It drives Steps 1-3 once per round, owns disposition, the Prior Round Disposition Ledger, and Exit Conditions, and pauses for a human checkpoint after every 3 completed rounds.
 
 ## Step 1 - Resolve the Target Type
 
