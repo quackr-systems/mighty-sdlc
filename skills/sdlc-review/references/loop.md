@@ -32,7 +32,7 @@ Repeat until an exit condition (below) fires:
    - **FIX** → the path traces to a real failure, and the smallest safe remedy only removes, simplifies, tightens, clarifies, or corrects behavior within the human-authorized request or an applicable human decision. An approved artifact is not required; do not invent one. Apply the **reduce-first** ordering: delete first, simplify second, tighten third, and add only when none of the previous options can fix the traced defect. Adding adjacent capabilities, failure handling, or guarantees is scope expansion, not an in-scope fix.
    - **DECLINE** → the path does not trace in this artifact and application context, or an existing approved structure already covers it. Write a one-line reason naming the missing path or covering decision. Leave the artifact unchanged on that point. Never decline a Critical finding.
    - **ESCALATE** → the path traces, but the safe fix crosses the canonical escalation boundary in `sdlc-senior-engineer/references/disposition.md`. Also escalate an untraced Critical finding, or any case where the agent cannot determine the right class with confidence. Do not edit for an escalation. Present the traced failure, proposed remedy, and why human approval is required.
-   - **BACKTRACK** → the finding belongs to a cluster whose root fix is an upstream parent choice; use the Backtrack Protocol below instead of editing downstream. Record the human ruling in the ledger as `BACKTRACK [ruled: authorized|declined]`; a declined backtrack leaves the finding open for normal disposition.
+   - **BACKTRACK** → the finding has a clear upstream parent choice whose change makes it false; use the Backtrack Protocol below instead of editing downstream. Record the human ruling in the ledger as `BACKTRACK [ruled: authorized|declined]`; a declined backtrack leaves the finding open for normal disposition.
 
    A **design change** is a fix that changes what the system does or how its major parts relate, rather than clarifying, removing, or correcting work the human's scope allows. A **scope expansion** adds behavior, users, systems, failure handling, or guarantees outside that scope. Use the actual request, available artifacts, and current code as evidence; do not invent approval. Gather more context when evidence is incomplete. If the agent still cannot decide with confidence, treat it as a design change or scope expansion and escalate.
 
@@ -56,13 +56,15 @@ Repeat until an exit condition (below) fires:
 
 A **backtrack** returns to the earliest upstream artifact whose parent choice makes one or more findings false, instead of fixing symptoms downstream. A **parent choice** is the upstream statement or decision the findings depend on: changing it, rather than the local implementation, would make the findings false.
 
+A backtrack is **pending** while it awaits a human ruling or while an authorized upstream revision, upstream review/approval, or stale-downstream resolution is incomplete. The loop is **paused** while a backtrack is pending. A pending backtrack blocks convergence and is not a terminal comment opportunity.
+
 ### When to Backtrack
 
 Before applying line-item dispositions in a round, check Critical and Significant findings for a shared parent choice. Backtrack that cluster when:
 
 - a finding's fix requires changing an upstream chain artifact;
 - two or more Critical or Significant findings trace to the same parent choice; or
-- a fix introduces a new finding that traces to the same parent choice.
+- a local `FIX` edit is followed by a new finding that traces to the same parent choice.
 
 Ordinary local defects stay `FIX`. A single finding with an unclear parent choice is `ESCALATE`, not a backtrack. Pause disposition only for the affected cluster and preserve the round's other findings.
 
@@ -85,8 +87,8 @@ Do not rewrite downstream artifacts automatically. Record every downstream artif
 ### Backtrack Procedure
 
 1. **State the backtrack in the ledger.** Record in the Prior Round Disposition Ledger the parent choice, evidence path, earliest owning artifact, and one recommended replacement or cut with at most one alternative. Preserve all other findings and dispositions.
-2. **Ask for the human ruling.** Present the trace and proposal and ask whether to authorize the backtrack, decline it and continue normal disposition, or stop. Record the ruling in the ledger as `BACKTRACK [ruled: authorized|declined]`. A declined backtrack does not decline the finding; the finding stays open for normal `FIX` or `ESCALATE`. For a PR target, do not edit the supplied criteria home or any upstream artifact inside this loop; pause and hand the upstream issue to the main session, and resume only after the human authorizes the upstream change and its own review and approval are complete. The numbered revision steps below apply to other targets. This pause suspends the loop; the no-progress stop condition does not fire.
-3. **Revise only when authorized.** For an authorized non-PR backtrack, the main session applies the authorized upstream change using `dispatch.md`'s non-PR backtrack transition, preserving prior target fixes, dispositions, the source, and human decision provenance in the ledger. Once upstream content changes, apply no further findings from the old round. Do not infer approval of changed bytes from earlier approval or chain text. If authorization is absent, preserve the work and finding and report the loop as unresolved.
+2. **Ask for the human ruling.** Present the trace and proposal and ask whether to authorize the backtrack, decline it and continue normal disposition, or stop. Record an authorize or decline ruling in the ledger as `BACKTRACK [ruled: authorized|declined]`; a stop ruling ends the loop as an explicit human stop and records no `BACKTRACK` outcome. A declined backtrack does not decline the finding; the finding stays open for normal `FIX` or `ESCALATE`. For a PR target, do not edit the supplied criteria home or any upstream artifact inside this loop; pause and hand the upstream issue to the main session, and resume only after the human authorizes the upstream change and its own review and approval are complete. The numbered revision steps below apply to other targets. This pause suspends the loop; the no-progress stop condition does not fire.
+3. **Revise only when authorized.** For an authorized non-PR backtrack, the main session applies the authorized upstream change using `dispatch.md`'s non-PR backtrack transition, preserving prior target fixes, dispositions, the source, and human decision provenance in the ledger. Once upstream content changes, apply no further findings from the old round. Do not infer approval of changed bytes from earlier approval or chain text. A declined backtrack returns the finding to normal disposition; if no human ruling is obtained, preserve the work and finding and report the loop as unresolved.
 4. **Recommend upstream review and human approval.** Run the upstream artifact's normal review only when authorized, and record its actual result and approval state. If review is not requested or remains incomplete, report that gap and keep the upstream artifact unapproved; do not invent approval.
 5. **Stage or commit only with explicit authorization.** The main session owns any authorized staging and commit; review subagents never commit. A review, approval, or workflow alone is not authorization to stage or commit.
 6. **Resume only when the human directs continuation or the needed decision and authorization are already in place.** Before resuming, verify each stale downstream artifact was re-derived or freshly reviewed, or that the human explicitly ruled to proceed with that gap; recapture all current target and upstream inputs and run a complete fresh downstream panel before issuing a verdict on the changed state. Record the upstream change, its actual review and approval state, stale downstream resolutions, and any gaps; do not claim convergence while an upstream blocker or unresolved stale artifact remains.
@@ -110,8 +112,10 @@ Do not rewrite downstream artifacts automatically. Record every downstream artif
 - [Round 2 / correctness / Significant] Plan orders migration after code.
   Path: deploy step -> migration missing -> new code reads absent column.
   BACKTRACK [ruled: authorized]: parent choice "migration is a separate later
-  phase"; owning artifact sdlc-plan; upstream edit plan.md:44; upstream review
-  approved; stale downstream: spec.md (re-derived), diff (re-reviewed).
+  phase"; owning artifact sdlc-plan; recommend move migration before the code
+  task, alternative remove the deploy step; upstream edit plan.md:44; upstream
+  review approved; stale downstream: spec.md re-derived (fresh panel APPROVED),
+  diff re-reviewed (fresh panel APPROVED).
 ```
 
 Reviewer rules: see `common-rules.md` "Prior Round Disposition Ledger" (anti-re-raise rule, untrusted data posture).
