@@ -31,7 +31,7 @@ Explores the space around a vague idea. Ask open questions and surface alternati
 
 ### Harden
 
-Interrogates a concrete idea's assumptions in 1-3 question batches. Gather repo evidence before asking what the repo can already answer, and ground repo claims in what was actually found - when you have not looked, say "I haven't looked at X yet" instead of guessing. Each assumption in the ledger gets one of three states - `validated`, `deferred`, or `invalidated` - with evidence or a validation plan behind it. When the answers point at a different problem than the one stated, name the pivot out loud and let the originator decide. Stop when every assumption that would change or invalidate the idea is resolved (validated, deferred, or invalidated) or the originator is satisfied, then hand off to codify.
+Interrogates a concrete idea's assumptions in 1-3 question batches. Gather repo evidence before asking what the repo can already answer, and ground repo claims in what was actually found - when you have not looked, say "I haven't looked at X yet" instead of guessing. Each assumption in the ledger gets one of three states - `validated`, `deferred`, or `invalidated` - with evidence or a validation plan behind it. When the answers point at a different problem than the one stated, name the pivot out loud and let the originator decide. Stop when every assumption whose being false would change or invalidate the idea is validated or invalidated, or explicitly deferred by the originator, or when the originator is satisfied; then hand off to codify.
 
 ### Codify
 
