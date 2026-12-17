@@ -1,7 +1,6 @@
 ---
 name: sdlc-review
 description: 'Use when a change needs adversarial review before approval or handoff, using a reviewer panel dispatched as subagents. Triggers: "adversarial review", "review this spec", "review this diff", "review my plan", "review this ticket", "review this implementation", "review my PR", "loop the review".'
-argument-hint: "[low|medium|high]"
 metadata:
   credits:
     project: superpowers
@@ -19,7 +18,7 @@ If a policy question remains unresolved, suggest optional `sdlc-policy`; it is n
 
 Adversarial review by panel. Given files or a pull request, resolve the review target and run the matching lens panel. Each lens is a separate reviewer subagent looking through one perspective; findings are synthesized into a single report and verdict.
 
-The human controls the panel: the skill selects lenses from the requested intensity, and the human supplies a fully-qualified model for each selected lens. Each lens runs as a separate background subagent; findings are synthesized into a single report and verdict. Later rounds and reviews in the same loop reuse the selected lenses and models unless the human changes them.
+Model selection is human-controlled; the skill selects the fixed lens set for the target category. Each selected lens uses a fully-qualified model from the repository's `sdlc/config.json` or supplied by the human. Each lens runs as a separate background subagent; findings are synthesized into a single report and verdict. Later rounds and reviews in the same loop reuse the selected lenses and models unless the human changes them. If `sdlc/config.json` cannot be parsed or a selection is missing, ask the human for it before dispatch.
 
 ## Targets
 
@@ -36,10 +35,7 @@ The **diff** target is an implementation review with no criteria home: a diff wi
 
 ## Inputs
 
-One or more file paths, or a pull request URL or number, plus two optional cues:
-
-- A **target-type cue** in natural language ("review this as a spec", "this is a plan", "review this implementation diff against its plan"). If absent, the target type is resolved by file count and path heuristic (Step 1).
-- An **intensity cue**: **Low** (`low`/`1-lens`), **Medium** (`medium`/`3-lens`, the default), or **High** (`high`/`5-lens`/`full`). High selects all lenses for the target, whose count may be less than five. Never infer intensity from the artifact.
+One or more file paths, or a pull request URL or number, plus an optional target-type cue in natural language ("review this as a spec", "this is a plan", "review this implementation diff against its plan"). If absent, the target type is resolved by file count and path heuristic (Step 1).
 
 For an **implementation** target, supply two files: the landing diff (file 1) and its criteria home (file 2, the spec or plan). For a **diff** target, supply the landing diff alone; it has no criteria home.
 
@@ -72,8 +68,8 @@ In priority order:
 
 For a PR target, first follow `references/pr.md` to prepare the diff and context. Then read `references/dispatch.md` and follow it. It:
 
-1. Selects lenses from the intensity mapping below.
-2. Uses the fully-qualified model supplied by the human for each selected lens, asking for any missing selection before dispatch.
+1. Selects every lens for the target category from the mapping below.
+2. Reads `sdlc-review.<category>.<lens>` model selections from `sdlc/config.json` when present, or from the human, and asks the human for any missing selection before dispatch.
 3. Captures every input and needed referenced artifact as an identified read-only copy and dispatches each lens against those same bytes as a background subagent. Unavailable required references make the review incomplete.
 4. Checks input and source freshness, including live PR context and criteria separately from base/head SHAs, then synthesizes findings, applies the restraint lens, and issues the verdict. A stale round is discarded under `dispatch.md`'s limit; it cannot authorize a fix, current approval, or PR comment.
 
@@ -81,7 +77,7 @@ When `sdlc-humanize` is available, humanize the synthesized report before it is 
 
 ## Lens Catalog
 
-Each lens is a reviewer perspective with a checklist (the floor, not the ceiling). Not every lens applies to every target type - the intensity mapping selects.
+Each lens is a reviewer perspective with a checklist (the floor, not the ceiling). The target category selects the complete lens set below.
 
 ### Document Lenses (spec, plan)
 
@@ -92,15 +88,12 @@ Each lens is a reviewer perspective with a checklist (the floor, not the ceiling
 - Scope is bounded: non-goals are named, out-of-scope items are explicit.
 - Every cited id (PD-NNN, PR-NNN, AC-NNN, FR-NNN, SC-NNN) resolves to a real definition in the document or its cited upstream artifact.
 
-**`consistency`** - Are there internal contradictions, ambiguous phrases, or conflicts between sections?
+**`precision`** - Is the document internally consistent, unambiguous, and specific enough to implement from?
 
 - No two sections state incompatible requirements about the same capability.
-- Every cross-reference (id, section name) resolves to a real target.
+- Every section-name cross-reference resolves to a real section.
 - Terminology is used consistently - the same concept is not called two different names.
 - Ordering and dependencies are acyclic and explicitly stated where they exist.
-
-**`underspecification`** - Is anything too vague to implement from?
-
 - A competent reader can act on every statement without guessing.
 - No "TBD", "TODO", "etc.", "similar to", or "as appropriate" without a concrete value.
 - Every conditional ("if X, then Y") names the condition and the consequence.
@@ -123,35 +116,29 @@ Each lens is a reviewer perspective with a checklist (the floor, not the ceiling
 - At least one AC and one UAT case exist (ticket floor).
 - Observation kinds are declared for each UAT case.
 
-### Code Lenses (implementation, diff)
+### Code Lenses (implementation, diff, pr)
 
-**`correctness`** - Does the code do what its available requirements promise?
+**`correctness`** - Does the code do what its available requirements promise and preserve security and data integrity?
 
 - When a criteria home exists, build a traceability matrix mapping its actual requirements and tasks, including any FR/SC IDs, to evidence in the resulting snapshot's code and tests, including relevant unchanged files. Without one, assess observable behavior and concrete defects without inventing criteria.
 - A traced criterion with zero landing code AND zero tests in the resulting snapshot is **Critical**, category `Traceability-gap`, marker `[Gap]`, regardless of how clean the other dimensions are. Establish absence from the resulting code and tests, not merely from the diff. If the relevant snapshot or evidence cannot be verified, report that limitation rather than claiming either absence or coverage.
 - When a plan is supplied, check behavior and approach against it without assuming it was approved.
-
-**`security`** - Does the code introduce or fail to close a security or data-integrity gap?
-
 - New external input is validated before use.
 - AuthN/authZ checks on touched paths are preserved, not bypassed.
 - No hardcoded secrets, no logging of sensitive values.
 - State writes handle partial failure without leaving inconsistent state.
 
-**`test-coverage`** - Does the test suite exercise the relevant behavior?
-
-- When criteria exist, each traced criterion has at least one test that would fail if its behavior regressed; otherwise assess coverage of observable changed behavior.
-- Assertions are specific (status code, return value, side effect), not vacuous.
-- Failure paths (invalid input, missing field, rate limit) are covered, not just the happy path.
-- No test-only stubs (`assertTrue(true)` without touching the criterion).
-
-**`quality`** - Is the code clean, appropriately scoped, and free of over-engineering?
+**`quality`** - Is the code clean, appropriately scoped, free of over-engineering, and supported by tests that exercise the relevant behavior?
 
 - No dead or unreachable code.
 - Scope discipline: the diff stays within the supplied request or plan's stated boundaries.
 - Consistent with surrounding code conventions (naming, structure, error handling).
 - Complexity is proportionate to the criterion it implements.
 - Comments explain _why_, not _what_. No project-state narration, decision defenses, or historic archaeology in comments.
+- When criteria exist, each traced criterion has at least one test that would fail if its behavior regressed; otherwise assess coverage of observable changed behavior.
+- Assertions are specific (status code, return value, side effect), not vacuous.
+- Failure paths (invalid input, missing field, rate limit) are covered, not just the happy path.
+- No test-only stubs (`assertTrue(true)` without touching the criterion).
 
 **`observability`** - Can an operator tell what happened when this code runs?
 
@@ -160,20 +147,18 @@ Each lens is a reviewer perspective with a checklist (the floor, not the ceiling
 - Rate limits and external dependencies have a visible signal when they trip.
 - The observability level is proportionate to the application context (a local tool does not need production-grade telemetry).
 
-## Intensity → Lens Selection
+## Lens Selection by Target
 
-| Target | Low (1 lens) | Medium (3 lenses) | High (all lenses) |
-| --- | --- | --- | --- |
-| **spec** | coverage | coverage, consistency, underspecification | + operability |
-| **plan** | coverage | coverage, consistency, underspecification | + operability |
-| **ticket** | grounding | grounding | grounding |
-| **implementation** | correctness | correctness, quality+test-coverage, observability | + security |
-| **diff** | correctness | correctness, quality+test-coverage, observability | + security |
-| **pr** | correctness | correctness, quality+test-coverage, observability | + security |
+| Target             | Category | Lenses                              |
+| ------------------ | -------- | ----------------------------------- |
+| **spec**           | document | coverage, precision, operability    |
+| **plan**           | document | coverage, precision, operability    |
+| **ticket**         | ticket   | grounding                           |
+| **implementation** | code     | correctness, quality, observability |
+| **diff**           | code     | correctness, quality, observability |
+| **pr**             | code     | correctness, quality, observability |
 
-`quality+test-coverage` in Medium is a merged lens: one reviewer checks both code quality and test coverage. At High, they are separate lenses.
-
-Ticket review is always single-lens regardless of intensity: a ticket is small enough that one grounding lens is sufficient, and the id-linkage checks are mechanical.
+Every lens in the target category runs on every review; ticket review always uses its single grounding lens. Model selections come from `sdlc-review.<category>.<lens>` in `sdlc/config.json` or from the human; missing selections are requested before dispatch.
 
 ## Restraint Lens (Applied during Synthesis)
 

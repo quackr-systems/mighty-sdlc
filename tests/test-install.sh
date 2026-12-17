@@ -77,6 +77,60 @@ for target in claude opencode pi; do
   printf 'old skill\n' > "$skills/sdlc-artifacts/SKILL.md"
   expect 0 env HOME="$home" "$shell" "$root/install.sh" --target "$target"
   cmp "$root/skills/sdlc-artifacts/SKILL.md" "$skills/sdlc-artifacts/SKILL.md" || fail 'regular skill was not updated'
+  printf 'stale command\n' > "$cmd_dir/build.md"
+  expect 0 env HOME="$home" "$shell" "$root/install.sh" --target "$target" --dry-run
+  grep -F '[dry-run] remove retired command build.md' "$tmp/output" > /dev/null || fail 'missing dry-run removal message'
+  [ -f "$cmd_dir/build.md" ] || fail 'dry run removed retired command'
+  expect 0 env HOME="$home" "$shell" "$root/install.sh" --target "$target"
+  grep -F 'removed retired command build.md' "$tmp/output" > /dev/null || fail 'missing removal message'
+  [ ! -e "$cmd_dir/build.md" ] || fail 'retired command was not removed'
+done
+
+for target in claude opencode pi; do
+  for kind in symlink dangling-symlink directory; do
+    home="$tmp/retired-$target-$kind"
+    case "$target" in
+      claude) cmd_dir=$home/.claude/commands ;;
+      opencode) cmd_dir=$home/.config/opencode/commands ;;
+      pi) cmd_dir=$home/.pi/agent/prompts ;;
+    esac
+    mkdir -p "$cmd_dir"
+    printf 'existing command\n' > "$cmd_dir/brainstorm.md"
+    sentinel="$tmp/retired-sentinel-$target-$kind"
+    printf 'unrelated content\n' > "$sentinel"
+    case "$kind" in
+      symlink) ln -s "$sentinel" "$cmd_dir/build.md" ;;
+      dangling-symlink) ln -s "$tmp/missing-retired-$target-$kind" "$cmd_dir/build.md" ;;
+      directory) mkdir "$cmd_dir/build.md" ;;
+    esac
+    for mode in dry-run install; do
+      actual=0
+      if [ "$mode" = dry-run ]; then
+        env HOME="$home" "$shell" "$root/install.sh" --target "$target" --dry-run > "$tmp/output" 2>&1 || actual=$?
+      else
+        env HOME="$home" "$shell" "$root/install.sh" --target "$target" > "$tmp/output" 2>&1 || actual=$?
+      fi
+      case "$kind" in
+        symlink | dangling-symlink) expected="error: refusing to remove symlink: $cmd_dir/build.md" ;;
+        directory) expected="error: refusing to remove non-regular file: $cmd_dir/build.md" ;;
+      esac
+      if [ "$actual" -eq 0 ] || ! grep -F "$expected" "$tmp/output" > /dev/null \
+        || [ "$(cat "$cmd_dir/brainstorm.md")" != 'existing command' ] \
+        || [ "$(cat "$sentinel")" != 'unrelated content' ]; then
+        fail "$target $kind $mode retired command refusal failed"
+      fi
+      if [ "$kind" = symlink ] && [ ! -L "$cmd_dir/build.md" ]; then
+        fail 'installer removed a symlinked retired command'
+      fi
+      if [ "$kind" = dangling-symlink ] && { [ ! -L "$cmd_dir/build.md" ] || [ -e "$tmp/missing-retired-$target-$kind" ]; }; then
+        fail 'installer removed a dangling retired symlink or created its target'
+      fi
+      if [ "$kind" = directory ] && [ ! -d "$cmd_dir/build.md" ]; then
+        fail 'installer removed a retired command directory'
+      fi
+      count=$((count + 1))
+    done
+  done
 done
 
 command_failures=0

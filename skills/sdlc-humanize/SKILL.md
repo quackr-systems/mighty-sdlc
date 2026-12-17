@@ -2,13 +2,6 @@
 name: sdlc-humanize
 version: 3.0.0
 description: 'Automatically humanizes drafted prose before it is shared, posted, or committed. Use without prompting for messages, issue and PR text, commit messages, documentation, artifacts, and release notes; also use when asked to humanize text. Preserves meaning and technical tone, with optional voice calibration. Never edits published records in place. Mechanical translation, reformatting, and summarizing are excluded.'
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Grep
-  - Glob
-  - AskUserQuestion
 ---
 
 # sdlc-humanize
@@ -17,7 +10,7 @@ If an active task has an unresolved policy question and `sdlc-policy` is not alr
 
 ## Ship-Point Contract
 
-When available, every skill using this contract invokes `sdlc-humanize` on its newly drafted human-facing prose before presenting it, submitting it for review or approval, publishing it, or committing it. This includes conversation replies, reports, documentation, artifact prose, PR and issue titles and bodies, comments, and the non-mechanical subject and body of commit and merge messages. Delegated workers follow the same rule for prose they write; the main session does so for its own outputs and commit messages.
+When available, every skill using this contract invokes `sdlc-humanize` on its newly drafted human-facing prose before presenting it, submitting it for review or approval, publishing it, or committing it. This includes conversation replies, reports, documentation, artifact prose, PR and issue titles and bodies, comments, and the non-mechanical subject and body of commit and merge messages. All skills and subagents follow the same rule for prose they write; the main session does so for its own outputs and commit messages.
 
 Use the skill in place at these ship points: edit the draft directly and return only the rewritten text. Humanize artifacts before their final validation and human approval; if revised, humanize the new prose and repeat the affected validation and approval. Never rewrite approved bytes after approval: request fresh approval if a change is needed. Humanize a review report before it is finalized, then relay the final report and verdict unchanged.
 

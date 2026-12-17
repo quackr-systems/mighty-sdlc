@@ -17,7 +17,7 @@ If a policy question remains unresolved, suggest optional `sdlc-policy`; it is n
 
 ## Overview
 
-sdlc-brainstorm turns an unformed idea into a durable intent artifact at `sdlc/intent/YYYY-MM-DD-<slug>.md`, so the thinking survives past the conversation and the design phase has something concrete to act on. One skill, three modes - diverge, harden, codify - selected by the idea's state, not by a separate invocation. It is conversational only: it asks, records, and hands off; it never designs, plans, or builds. The main session owns any human approval, staging, and commit for the artifact. The skill and any delegated worker only write it.
+sdlc-brainstorm turns an unformed idea into a durable intent artifact at `sdlc/intent/YYYY-MM-DD-<slug>.md`, so the thinking survives past the conversation and the design phase has something concrete to act on. One skill, three modes - diverge, harden, codify - selected by the idea's state, not by a separate invocation. It is conversational only: it asks, records, and hands off; it never designs, plans, or builds. The main session owns any human approval, staging, and commit for the artifact. The skill only writes it.
 
 The WHAT/HOW boundary applies in every mode: capture what is wanted, why, and under which constraints - never how to build it. How is the design phase's job.
 

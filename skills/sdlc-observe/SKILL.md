@@ -29,7 +29,7 @@ The skill never hard-codes a data source. The user provides them, in plain langu
 
 **At invocation (the normal path).** The user names sources inline: "check the New Relic error rate, the app logs, and the support channel." One or two sentences, no schema. The agent figures out how to actually query each one using whatever it has access to (MCP tools, CLI, API access, etc.).
 
-**Pre-configured (optional, for repeat use).** `~/.sdlc-config.json` may carry an `sdlc-observe.sources` list, each a plain-language description:
+**Pre-configured (optional, for repeat use).** The repository's `sdlc/config.json` may carry an `sdlc-observe.sources` list, each a plain-language description:
 
 ```json
 {
@@ -43,7 +43,7 @@ The skill never hard-codes a data source. The user provides them, in plain langu
 }
 ```
 
-A bare invocation uses the configured sources; the user can still override or add sources per-invocation. Config is plain-language descriptions the agent interprets, not a typed schema.
+A bare invocation uses the configured sources; the user can still override or add sources per-invocation. If `sdlc/config.json` cannot be read or parsed, or `sdlc-observe.sources` is not a list of source descriptions, tell the human and ask for sources. A bare invocation with no configured sources reports that none are configured and asks the human for sources. Only repository `sdlc/config.json` is read; a home-directory config is not consulted. Config is plain-language descriptions the agent interprets, not a typed schema.
 
 **Resolving a source.** For each named source, the agent determines how to query it. If it has no way to reach a source (no tool, no access, no such thing in this environment), that source is **unavailable** and the signal kinds it would have covered are SKIPPED - see Signal Taxonomy. An unavailable source is reported, never guessed at.
 

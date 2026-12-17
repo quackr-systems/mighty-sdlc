@@ -34,7 +34,7 @@ Then drop a finding you were about to write if it is any of these:
 
 **Enforcement.** Every finding you keep must name **what breaks if this ships as-is, in this context.** State the reachable path in one sentence: who reaches the failure, what action or condition reaches it, and what breaks. A non-Critical finding whose failure path you cannot state is not a finding - drop it. A Critical finding with an unclear path is reported for escalation, never dropped. If the proposed fix crosses the canonical escalation boundary in `sdlc-senior-engineer/references/disposition.md`, name that proposed design or scope change in the finding. Where you dropped a finding a reviewer might expect, add one line under a `Declined` heading with the reason. Under-reporting a real defect is still the worse error: this filter removes findings whose _cost exceeds their consequence_, never findings you are merely unsure about.
 
-**Carve-out.** If your lens is `quality` or `quality+test-coverage`, the YAGNI, scope-creep, speculative-refactor, and style-as-defect items above are your subject matter, not your filter - finding over-engineering is the job. The context tiers, the solve-the-universe item, and the enforcement rule still bind you.
+**Carve-out.** If your lens is `quality`, the YAGNI, scope-creep, speculative-refactor, and style-as-defect items above are your subject matter, not your filter - finding over-engineering is the job. The context tiers, the solve-the-universe item, and the enforcement rule still bind you.
 
 ## Severity Calibration
 
@@ -47,7 +47,7 @@ Rate severity by impact, not by which lens you are. If a problem is clearly Crit
 ## Verdict Calibration
 
 - **APPROVED** = the document is sufficient for the consumer to produce a correct artifact and the report leaves zero Critical, zero undispositioned Significant findings, zero unresolved failed lenses, no unresolved escalation, and no forced NEEDS REVISION for incomplete review or unverified evidence (a Significant moved to `## Declined` with a written one-line reason is dispositioned, even if its lens returned `NEEDS REVISION`). Minor issues are acceptable.
-- **NEEDS REVISION** = >=1 Critical issue, >=1 undispositioned Significant finding, or any unresolved escalation.
+- **NEEDS REVISION** = >=1 Critical issue, >=1 undispositioned Significant finding, any unresolved escalation, any unresolved failed lens, or a forced NEEDS REVISION for incomplete or unverified review. A lens that returns NEEDS REVISION over a declined Significant finding records dissent; synthesis records it without blocking APPROVED when the finding is dispositioned with a written reason.
 
 ## Output Format
 
@@ -99,7 +99,7 @@ When a review loop advances to round N >= 2, the prompt will include a `Prior Ro
 
 ## Cross-Lens Arbiter Protocol
 
-In multi-lens review modes, findings across different lenses may directly contradict each other (for example, a `coverage` lens demanding defensive abstractions or speculative edge-case handling while a `quality` lens demands minimalism and YAGNI).
+In multi-lens review modes, findings across different lenses may directly contradict each other (for example, a correctness lens demanding defensive abstractions or speculative edge-case handling while a `quality` lens demands minimalism and YAGNI).
 
 During synthesis, the Cross-Lens Arbiter resolves the conflict:
 

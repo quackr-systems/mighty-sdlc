@@ -25,7 +25,7 @@ Agent skills for Mighty SDLC. Each skill is a directory named `sdlc-*` under [`s
 
 Two ways, depending on what you want.
 
-**Make** provides separate install and update targets. Both copy the current checkout's commands and skills into the detected harnesses; update does not pull from Git. The installer refuses symlinks at command and skill destination roots or entries it would copy; it follows symlinked harness directories. Pass installer options through `INSTALL_ARGS`:
+**Make** provides separate install and update targets. Both copy the current checkout's commands and skills into the detected harnesses; update does not pull from Git. The installer removes explicitly retired commands such as `build.md` from existing installations. It refuses symlinks at command and skill destination roots or entries it would copy; it follows symlinked harness directories. Pass installer options through `INSTALL_ARGS`:
 
 ```bash
 make install
@@ -65,12 +65,43 @@ package.json                   # metadata; declare `skills` here for npm-package
 skills-lock.json               # created locally by the CLI; ignored by Git
 ```
 
-The commands can sequence phases, and each phase skill is independently invokeable and ends at its own output. A skill never invokes the next phase automatically. The main session owns all git operations: it gathers any human approval, stages the exact approved artifact bytes, and commits them. Decision trailers from `sdlc-artifacts` may be included as receipts; they are not access control. Delegated phase skills, reviewers, and workers may read or write files, but never stage or commit. Typical outputs when the human chooses to use the phases:
+## Repository Config
+
+Optional `sdlc/config.json` in the target repository being developed stores repeatable skill inputs for that repository. `sdlc-review` reads model selections from `sdlc-review.<category>.<lens>` and asks for any missing selection before dispatching. `sdlc-observe` reads optional source descriptions from `sdlc-observe.sources`.
+
+```json
+{
+  "sdlc-review": {
+    "ticket": {
+      "grounding": "<fully-qualified model id>"
+    },
+    "document": {
+      "coverage": "<fully-qualified model id>",
+      "precision": "<fully-qualified model id>",
+      "operability": "<fully-qualified model id>"
+    },
+    "code": {
+      "correctness": "<fully-qualified model id>",
+      "quality": "<fully-qualified model id>",
+      "observability": "<fully-qualified model id>"
+    }
+  },
+  "sdlc-observe": {
+    "sources": [
+      "New Relic: error rate and p95 latency for <app>, since the deploy"
+    ]
+  }
+}
+```
+
+Each command is a thin wrapper around one skill (phase or supporting), and each skill is independently invokeable and ends at its own output. A skill never invokes the next phase automatically. The main session owns all git operations: it gathers any human approval, stages the exact approved artifact bytes, and commits them. Decision trailers from `sdlc-artifacts` may be included as receipts; they are not access control. Phase skills may read or write files but never stage or commit; review subagents read only and report findings. Typical outputs when the human chooses to use the phases:
 
 - **`/brainstorm`** → `sdlc/intent/` - the idea, grounded and written down
 - **`/design`** → `sdlc/prd/` - the product layer: what and why
 - **`/refine`** → `sdlc/ticket/` - product requirements broken into grounded tickets (a PRD is strongly recommended)
-- **`/build`** → `sdlc/spec/` + `sdlc/plan/` + diff - one ticket at a time
+- **`/spec`** → `sdlc/spec/` - the implementation spec for a ticket or other source
+- **`/plan`** → `sdlc/plan/` - the implementation plan for a spec or other source
+- **`/implement`** → diff in a worktree - execute a plan or direct task
 - **`/verify`** → `sdlc/verify/` - a readiness recommendation, verified head, and evidence gaps
 - **`/deploy`** → merged PR - reports verification freshness and ships with human authorization; `/verify` is recommended, not required
 - **`/observe`** → `sdlc/observation/` - findings; the human may start a new intent via `/brainstorm`, closing the loop
@@ -80,16 +111,16 @@ The commands can sequence phases, and each phase skill is independently invokeab
 <details>
 <summary>Phase flow and supporting-skill map</summary>
 
-The phase commands chain through artifacts. Supporting skills attach around the phases.
+The phase skills chain through artifacts, and each command invokes one phase skill. Supporting skills attach around the phases.
 
 ```mermaid
 flowchart TD
     IN(["Idea or request"]) --> B["/brainstorm<br/>sdlc/intent"]
     B["/brainstorm<br/>sdlc/intent"] -->|human approves intent| D["/design<br/>sdlc/prd"]
     D -->|human confirms direction| R["/refine<br/>sdlc/ticket"]
-    R -->|human selects scope| S["/build: sdlc-spec"]
-    S -->|human reviews spec| P["/build: sdlc-plan"]
-    P -->|human approves plan, authorizes execution| I["/build: implementation<br/>diff in a worktree"]
+    R -->|human selects scope| S["/spec<br/>sdlc/spec"]
+    S -->|human reviews spec| P["/plan<br/>sdlc/plan"]
+    P -->|human approves plan, authorizes execution| I["/implement<br/>diff in a worktree"]
     I --> V["/verify<br/>sdlc/verify"]
     V -->|human chooses dispositions, authorizes merge| DP["/deploy<br/>merged PR"]
     DP -->|human invokes /observe| O["/observe<br/>sdlc/observation"]
@@ -113,10 +144,10 @@ flowchart LR
         REV["sdlc-review<br/>artifact, diff, or PR"]
         HUM["sdlc-humanize<br/>every human-facing output"]
     end
-    subgraph Work["During /build"]
+    subgraph Work["During /implement"]
         WT["sdlc-worktree<br/>before task work"]
         TDD["sdlc-tdd<br/>each testable change"]
-        SE["sdlc-senior-engineer<br/>every dispatched unit"]
+        SE["sdlc-senior-engineer<br/>every implementation pass"]
     end
     subgraph Setup["Setup"]
         INIT["sdlc-init<br/>before any phase"]
@@ -133,9 +164,7 @@ Use the optional `sdlc-debug` skill to investigate an observation or an ad hoc p
 
 Use the optional `sdlc-policy` skill to identify task-relevant policy guidance, sources, and unresolved questions. Existing skills suggest it when policy questions remain unresolved; using it is not a prerequisite for a phase.
 
-Use `sdlc-review` to review an open pull request by URL, number, or current branch. It also reviews a spec, plan, ticket, implementation, or standalone diff. An explicit review loop can post one terminal conversation comment; human approval and merging remain separate. The human supplies a fully-qualified model for each selected reviewer lens; the skill dispatches the lenses as subagents. `sdlc-observe` reads optional source descriptions from `~/.sdlc-config.json` when present.
-
-In Pi, use a file path or paste the text in a follow-up after `/humanize`; Pi normalizes inline command arguments and can alter quotes and whitespace.
+Use `sdlc-review` to review an open pull request by URL, number, or current branch. It also reviews a spec, plan, ticket, implementation, or standalone diff. An explicit review loop can post one terminal conversation comment; human approval and merging remain separate. The skill selects the lens set for the target category (ticket, document, or code), reads model selections from `sdlc/config.json` when present, and asks the human for any missing selection before dispatching. `sdlc-observe` reads optional source descriptions from `sdlc/config.json` in the repository when present.
 
 For repo-local discovery, `.claude/skills`, `.opencode/skills`, and `.pi/skills` are symlinks to the canonical `skills/` directory. Keep changes in `skills/`; do not duplicate them into the harness directories.
 
