@@ -6,7 +6,7 @@
 # Copies the phase commands (commands/*.md) and the skills (skills/sdlc-*/)
 # into the harness directories that already exist on this machine. It is
 # idempotent: running it again overwrites the installed copies with the
-# current repo contents and removes explicitly retired commands.
+# current repo contents.
 #
 # Usage:
 #   ./install.sh                 # install into every harness found
@@ -31,7 +31,6 @@ set -eu
 REPO_DIR="$(CDPATH='' cd -P "$(dirname "$0")" && pwd -P)"
 COMMANDS_SRC="$REPO_DIR/commands"
 SKILLS_SRC="$REPO_DIR/skills"
-RETIRED_COMMANDS="build"
 
 DRY_RUN=0
 WANT_ALL=1
@@ -134,17 +133,6 @@ for phase in check install; do
           exit 1
         fi
       done
-      for retired in $RETIRED_COMMANDS; do
-        dest="$cmd_dest/$retired.md"
-        if [ -L "$dest" ]; then
-          echo "error: refusing to remove symlink: $dest" >&2
-          exit 1
-        fi
-        if [ -e "$dest" ] && [ ! -f "$dest" ]; then
-          echo "error: refusing to remove non-regular file: $dest" >&2
-          exit 1
-        fi
-      done
       if [ -L "$skl_dest" ]; then
         echo "error: refusing to overwrite symlink: $skl_dest" >&2
         exit 1
@@ -185,19 +173,7 @@ for phase in check install; do
 
     run "create destination directories" mkdir -p "$cmd_dest" "$skl_dest"
 
-    for retired in $RETIRED_COMMANDS; do
-      dest="$cmd_dest/$retired.md"
-      if [ -f "$dest" ]; then
-        if [ "$DRY_RUN" -eq 1 ]; then
-          printf '  [dry-run] remove retired command %s\n' "$retired.md"
-        else
-          rm -f "$dest"
-          printf '  removed retired command %s\n' "$retired.md"
-        fi
-      fi
-    done
-
-    # TODO(debt): 2026-11-24 installer only removes explicitly retired commands; it never prunes removed or renamed skills. Revisit when either happens.
+    # TODO(debt): 2026-11-24 installer never prunes removed or renamed commands and skills. Revisit when either happens.
     # Commands: copy every commands/*.md into the harness command dir.
     for f in "$COMMANDS_SRC"/*.md; do
       [ -e "$f" ] || continue

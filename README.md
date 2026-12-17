@@ -25,7 +25,7 @@ Agent skills for Mighty SDLC. Each skill is a directory named `sdlc-*` under [`s
 
 Two ways, depending on what you want.
 
-**Make** provides separate install and update targets. Both copy the current checkout's commands and skills into the detected harnesses; update does not pull from Git. The installer removes explicitly retired commands such as `build.md` from existing installations. It refuses symlinks at command and skill destination roots or entries it would copy; it follows symlinked harness directories. Pass installer options through `INSTALL_ARGS`:
+**Make** provides separate install and update targets. Both copy the current checkout's commands and skills into the detected harnesses; update does not pull from Git. The installer refuses symlinks at command and skill destination roots or entries it would copy; it follows symlinked harness directories. Pass installer options through `INSTALL_ARGS`:
 
 ```bash
 make install
