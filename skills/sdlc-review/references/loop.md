@@ -18,7 +18,7 @@ The same target the single-pass path takes, plus any natural-language target- ty
 
 Repeat until an exit condition (below) fires:
 
-1. **Review.** Run the single-pass path (SKILL.md Steps 1-3). Resolve the target type on the first round and reuse it, the intensity, and the session-confirmed model panel on later rounds; refresh the target's contents without reinterpreting its scope. The path returns one report + APPROVED / NEEDS REVISION verdict. The panel prompt occurs at most once per session; later rounds reuse those choices unless the human changes them.
+1. **Review.** Run the single-pass path (SKILL.md Steps 1-3). Resolve the target type on the first round and reuse it, the intensity, and the lens model selections supplied by the human on later rounds unless the human changes them; refresh the target's contents without reinterpreting its scope. The path returns one report + APPROVED / NEEDS REVISION verdict.
 
 2. **Check the verdict.**
    - **APPROVED** with every lens also APPROVED, zero Critical, zero undispositioned Significant, and zero unresolved escalations → exit and report success, unless an upstream back-edge remains blocked. Report any non-escalated Minor findings; addressing them is optional.

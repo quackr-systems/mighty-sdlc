@@ -17,7 +17,7 @@ Establish the **application context** first, from what the artifact actually say
 - **Public functionality for paying customers** - full rigor. Untrusted input, multi-tenant data, money, auth. Nothing below is relaxed here.
 - **Internal support tooling** - used by employees against customer data. Data integrity and access control still bind; availability and performance rarely do.
 - **Internal engineer tooling** - used by the engineers who own it. Correctness of the happy path and of the destructive paths bind; hostile-input hardening does not.
-- **Local single-operator harness** - one person, one machine, no concurrency, no adversary. Only "does it do the thing" binds.
+- **Local single-operator tool** - one person, one machine, no concurrency, no adversary. Only "does it do the thing" binds.
 
 Then drop a finding you were about to write if it is any of these:
 
