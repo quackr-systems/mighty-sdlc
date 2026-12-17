@@ -28,13 +28,13 @@ Install with the `skills` CLI (`skills.sh`). Run the command interactively to ch
 npx skills add quackr-systems/mighty-sdlc
 ```
 
-Pass CLI flags to select non-interactively:
+Pass CLI flags to preselect scope, agents, or skills; add `-y` to skip confirmation prompts:
 
 ```bash
-npx skills add quackr-systems/mighty-sdlc -g        # global user install
-npx skills add quackr-systems/mighty-sdlc -p        # current project install
-npx skills add quackr-systems/mighty-sdlc -a <agents>
-npx skills add quackr-systems/mighty-sdlc -s <skills>
+npx skills add quackr-systems/mighty-sdlc -g -y        # global user install
+npx skills add quackr-systems/mighty-sdlc -p -y        # current project install
+npx skills add quackr-systems/mighty-sdlc -a <agents> -y
+npx skills add quackr-systems/mighty-sdlc -s <skills> -y
 ```
 
 Manage installed skills with the same CLI:
@@ -45,7 +45,7 @@ npx skills update <skill-name>        # update one skill
 npx skills remove <skill-name>        # remove one skill
 ```
 
-Run `make test` to test `ash`, `bash`, `dash`, and `zsh` in one Alpine container. This requires Docker and network access to install the test packages; it does not install anything into the host. GitHub Actions runs the same tests on pull requests and pushes to `main` when the tests, Makefile, script, skill files, or test workflow change. The scripts can also be run directly without Make or Docker: `sh tests/test-artifacts.sh` and `sh tests/test-init.sh`.
+Run `make test` to test `ash`, `bash`, `dash`, and `zsh` in one Alpine container. This requires Docker and network access to install the test packages; it does not install anything into the host. GitHub Actions runs the same tests on pull requests and pushes to `main` when the tests, Makefile, script, skill files, or test workflow change. The scripts can also be run directly without Make or Docker: `sh tests/test-artifacts.sh`, `sh tests/test-init.sh`, and `sh tests/test-lint.sh`.
 
 Run `make lint` to check skill frontmatter, YAML, JSON, shell syntax, and the Makefile without formatting files. It requires Docker and network access to install the check's packages. GitHub Actions runs the syntax check when its inputs change.
 

@@ -31,7 +31,6 @@ printf '%s\n' '---' 'name: example' 'description: >' '  Multi-line description.'
 expect 1 lint
 printf '%s\n' '---' 'name: example' 'description: Example' '  continued' '---' '# Skill' > "$repo/skills/example/SKILL.md"
 expect 1 lint
-printf '%s\n' '---' 'name: example' 'description: Example' '---' '# Skill' > "$repo/skills/example/SKILL.md"
 printf '%s\n' '---' 'name: example' 'description: Build ticket: spec' '---' '# Skill' > "$repo/skills/example/SKILL.md"
 expect 1 lint
 printf '%s\n' '---' 'name: example' 'description: Example' > "$repo/skills/example/SKILL.md"
