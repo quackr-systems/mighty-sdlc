@@ -28,6 +28,11 @@ expect() {
 
 lint() { sh "$root/scripts/lint.sh" "$repo"; }
 expect 0 lint
+printf '%s\n' '---' 'name: example' 'description: >' '  Multi-line description.' '---' '# Skill' > "$repo/skills/example/SKILL.md"
+expect 1 lint
+printf '%s\n' '---' 'name: example' 'description: Example' '  continued' '---' '# Skill' > "$repo/skills/example/SKILL.md"
+expect 1 lint
+printf '%s\n' '---' 'name: example' 'description: Example' '---' '# Skill' > "$repo/skills/example/SKILL.md"
 printf '%s\n' '---' 'description: Build ticket: spec' '---' > "$repo/commands/build.md"
 expect 1 lint
 printf '%s\n' '---' 'description: Example' > "$repo/commands/build.md"

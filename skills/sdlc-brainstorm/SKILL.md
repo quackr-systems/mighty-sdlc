@@ -1,9 +1,6 @@
 ---
 name: sdlc-brainstorm
-description: >
-  Use when exploring an idea or explicitly hardening or revising an intent.
-  Writes sdlc/intent/YYYY-MM-DD-<slug>.md for human review. Triggers:
-  "brainstorm", "I have an idea", "harden this idea", "revise this intent", "write down this idea".
+description: 'Use when exploring an idea or explicitly hardening or revising an intent. Writes sdlc/intent/YYYY-MM-DD-<slug>.md for human review. Triggers: "brainstorm", "I have an idea", "harden this idea", "revise this intent", "write down this idea".'
 argument-hint: "[diverge|harden|codify]"
 metadata:
   credits:

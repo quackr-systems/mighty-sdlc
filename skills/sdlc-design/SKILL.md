@@ -1,9 +1,6 @@
 ---
 name: sdlc-design
-description: >
-  Use when a product goal needs a PRD. Produces one PRD at the product
-  layer: what to build and why, with measurable success metrics.
-  Triggers: "write a PRD", "product requirements", "success metrics".
+description: 'Use when a product goal needs a PRD. Produces one PRD at the product layer: what to build and why, with measurable success metrics. Triggers: "write a PRD", "product requirements", "success metrics".'
 metadata:
   inspiration:
     project: rubber-duck

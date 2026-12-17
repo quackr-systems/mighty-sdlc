@@ -1,9 +1,6 @@
 ---
 name: sdlc-implement
-description: >
-  Execute a plan or clear task in the main session with task reviews and an
-  on-disk ledger. Use when a plan or clear task needs execution.
-  Triggers: "execute the plan", "implement the plan", "run the plan".
+description: 'Execute a plan or clear task in the main session with task reviews and an on-disk ledger. Use when a plan or clear task needs execution. Triggers: "execute the plan", "implement the plan", "run the plan".'
 metadata:
   credits:
     project: superpowers

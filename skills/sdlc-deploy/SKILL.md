@@ -1,10 +1,6 @@
 ---
 name: sdlc-deploy
-description: >
-  Use when a change needs shipping. Assesses merge readiness, merges on human
-  approval, confirms the pipeline, and reports the
-  deployed state. Triggers: "deploy this", "ship this change",
-  "merge it and deploy".
+description: 'Use when a change needs shipping. Assesses merge readiness, merges on human approval, confirms the pipeline, and reports the deployed state. Triggers: "deploy this", "ship this change", "merge it and deploy".'
 ---
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.

@@ -1,11 +1,6 @@
 ---
 name: sdlc-observe
-description: >
-  Use when a change ships. Pulls the post-deploy signals the user names,
-  correlates them against available expectations, and reports
-  findings. Triggers: "observe this release", "how is the deploy doing",
-  "check the deployed change", "what do the signals look like after the
-  deploy".
+description: 'Use when a change ships. Pulls the post-deploy signals the user names, correlates them against available expectations, and reports findings. Triggers: "observe this release", "how is the deploy doing", "check the deployed change", "what do the signals look like after the deploy".'
 ---
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.

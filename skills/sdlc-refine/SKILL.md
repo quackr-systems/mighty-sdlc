@@ -1,9 +1,6 @@
 ---
 name: sdlc-refine
-description: >
-  Use when product requirements need decomposition. Breaks them into grounded
-  tickets with acceptance criteria and UAT cases.
-  Triggers: "split the PRD", "write tickets", "work items".
+description: 'Use when product requirements need decomposition. Breaks them into grounded tickets with acceptance criteria and UAT cases. Triggers: "split the PRD", "write tickets", "work items".'
 ---
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.

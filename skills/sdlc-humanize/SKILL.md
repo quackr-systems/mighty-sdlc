@@ -1,12 +1,7 @@
 ---
 name: sdlc-humanize
 version: 3.0.0
-description: >
-  Automatically humanizes drafted prose before it is shared, posted, or committed. Use without prompting for
-  messages, issue and PR text, commit messages, documentation, artifacts, and
-  release notes; also use when asked to humanize text. Preserves meaning and
-  technical tone, with optional voice calibration. Never edits published records
-  in place. Mechanical translation, reformatting, and summarizing are excluded.
+description: 'Automatically humanizes drafted prose before it is shared, posted, or committed. Use without prompting for messages, issue and PR text, commit messages, documentation, artifacts, and release notes; also use when asked to humanize text. Preserves meaning and technical tone, with optional voice calibration. Never edits published records in place. Mechanical translation, reformatting, and summarizing are excluded.'
 allowed-tools:
   - Read
   - Write

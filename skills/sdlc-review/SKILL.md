@@ -1,11 +1,6 @@
 ---
 name: sdlc-review
-description: >
-  Use when a change needs adversarial review before approval or handoff, using
-  a reviewer panel dispatched as subagents or a configured external command.
-  Triggers: "adversarial review", "review this spec",
-  "review this diff", "review my plan", "review this ticket",
-  "review this implementation", "review my PR", "loop the review".
+description: 'Use when a change needs adversarial review before approval or handoff, using a reviewer panel dispatched as subagents or a configured external command. Triggers: "adversarial review", "review this spec", "review this diff", "review my plan", "review this ticket", "review this implementation", "review my PR", "loop the review".'
 argument-hint: "[low|medium|high]"
 metadata:
   credits:

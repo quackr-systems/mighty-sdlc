@@ -1,9 +1,6 @@
 ---
 name: sdlc-tdd
-description: >
-  Use when writing or changing testable code after the request settles what to
-  build. Enforces red-green-refactor: failing test first, minimal code, then
-  refactor. Triggers: "write the tests", "red-green-refactor", "TDD".
+description: 'Use when writing or changing testable code after the request settles what to build. Enforces red-green-refactor: failing test first, minimal code, then refactor. Triggers: "write the tests", "red-green-refactor", "TDD".'
 metadata:
   credits:
     project: superpowers

@@ -1,8 +1,6 @@
 ---
 name: sdlc-plan
-description: >
-  Use when a change needs a step-by-step plan, with TDD where chosen.
-  Triggers: "write the plan", "plan this out", "break it into tasks".
+description: 'Use when a change needs a step-by-step plan, with TDD where chosen. Triggers: "write the plan", "plan this out", "break it into tasks".'
 metadata:
   credits:
     project: superpowers

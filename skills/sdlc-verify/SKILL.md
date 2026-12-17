@@ -1,9 +1,6 @@
 ---
 name: sdlc-verify
-description: >
-  Use when a built branch needs a merge recommendation, including when UAT
-  is unavailable, blocked, or not run.
-  Triggers: "verify this branch", "is this ready to merge".
+description: 'Use when a built branch needs a merge recommendation, including when UAT is unavailable, blocked, or not run. Triggers: "verify this branch", "is this ready to merge".'
 ---
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
