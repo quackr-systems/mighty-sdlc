@@ -21,9 +21,8 @@ Repeat until an exit condition (below) fires:
 1. **Review.** Run the single-pass path (SKILL.md Steps 1-3). Resolve the target type on the first round and reuse it, the intensity, and the lens model selections supplied by the human on later rounds unless the human changes them; refresh the target's contents without reinterpreting its scope. The path returns one report + APPROVED / NEEDS REVISION verdict.
 
 2. **Check the verdict.**
-   - **APPROVED** with every lens also APPROVED, zero Critical, zero undispositioned Significant, and zero unresolved escalations → exit and report success, unless an upstream back-edge remains blocked. Report any non-escalated Minor findings; addressing them is optional.
+   - **APPROVED** with zero Critical, zero undispositioned Significant, zero unresolved escalations, and zero unresolved failed lenses → record in the disposition ledger any finding synthesis declined and its dissenting lens, then exit and report success, unless an upstream back-edge remains blocked. A Significant finding declined with a written one-line reason is dispositioned and does not block APPROVED, even if the lens that raised it returned NEEDS REVISION. Report any non-escalated Minor findings; addressing them is optional.
    - **APPROVED with a Critical, an undispositioned Significant, an unresolved escalation, or a blocked upstream back-edge** → preserve it and stop without claiming convergence, or pause for a needed human ruling or authorization.
-   - **Synthesis APPROVED but a lens did not approve** → record the synthesized declines in the ledger and run the full panel once more on the same snapshot with that ledger. Identify this as a confirmation round in every lens prompt. If dissent persists, stop without claiming convergence and report the verdicts and dispositions.
    - **NEEDS REVISION** → continue to disposition.
    - **Forced NEEDS REVISION from a failed lens dispatch** (the "⚠ Verdict forced by failed lens dispatch" banner) is NOT a content round: do not edit the document for it. Re-run once to try for a clean dispatch; if it forces again, escalate to the human - looping won't fix an infrastructure failure.
 
@@ -46,7 +45,7 @@ Repeat until an exit condition (below) fires:
 
    The re-review is the **full panel** - every lens re-reviews every round, at the round-1 target type and intensity. Verdicts never carry across rounds: a disposition edit can regress a closure another lens approved, so no approved verdict survives an edit that lens did not re-read.
 
-4. **A no-progress round stops the loop.** If every finding is DECLINE and no new human ruling was recorded, stop and hand the declines to the human, except for the one confirmation round in Step 2. If any ESCALATE is unresolved, pause and wait. If a human ruling arrived, record it and run the full panel again, even when the ruling changed no bytes, so the verdict evaluates the settled decision.
+4. **No-edit round (all remaining Significant findings declined).** If a round makes no edits because there are no Critical findings and every remaining Significant finding was declined with a written reason - Minor findings may remain reported - and no forced NEEDS REVISION for incomplete review or unverified evidence, zero open escalations, or unresolved failed lenses remain - the loop converges APPROVED immediately and stops. Do not re-run the panel against byte-identical bytes, and do not report NEEDS REVISION over declined findings. A no-progress stop (NEEDS REVISION) fires only when a round makes no progress while Critical findings, undispositioned Significant findings, open escalations, unresolved failed lenses, or a forced NEEDS REVISION for incomplete review or unverified evidence remain open. If any ESCALATE is unresolved, pause and wait. If a human ruling arrived, record it and run the full panel again, even when the ruling changed no bytes, so the verdict evaluates the settled decision.
 
 ## Back-Edge Protocol (Upstream-Tracing Findings)
 
@@ -93,15 +92,15 @@ While the ledger provides reviewers visibility into settled decisions, reviewers
 
 ## Exit Conditions
 
-- **APPROVED** (or a forced-failure escalation) → stop, subject to the convergence boundary, any blocked upstream back-edge, and the confirmation round in Step 2.
-- **Convergence:** zero Critical, zero undispositioned Significant, and zero unresolved escalations ends the loop APPROVED only when every lens also returns APPROVED on the same artifact state (same round, same bytes). Non-escalated Minor findings may remain and are reported. A blocked upstream back-edge remains paused; it cannot be treated as convergence.
+- **APPROVED** (or a forced-failure escalation) → stop, subject to the convergence boundary and any blocked upstream back-edge.
+- **Convergence:** zero Critical, zero undispositioned Significant, zero unresolved escalations, zero unresolved failed lenses, and no forced NEEDS REVISION for incomplete review or unverified evidence end the loop APPROVED on a full panel completed on the same artifact state (same round, same bytes). A Significant finding declined with a written one-line reason is dispositioned and does not block APPROVED, even if the lens that raised it returned NEEDS REVISION. Non-escalated Minor findings may remain and are reported. A blocked upstream back-edge remains paused; it cannot be treated as convergence, and an incomplete or unverified review never converges APPROVED.
 - **Explicit human override** at any point → stop.
 - **Persistent re-raise:** an issue re-raised on the round immediately after you confirmed the document already addresses it → stop and escalate to the human rather than burning rounds on it. One re-raise is the threshold.
-- **A no-progress round** (every finding is DECLINE and no new ruling arrived) → stop, per step 4. Unresolved ESCALATE items pause; newly ruled escalations require a full re-review.
+- **A no-progress stop** occurs only when no progress is possible while Critical findings, undispositioned Significant findings, open escalations, unresolved failed lenses, or a forced NEEDS REVISION for incomplete review or unverified evidence remain open. Unresolved ESCALATE items pause; newly ruled escalations require a full re-review. Declined findings alone do not trigger a no-progress stop; they converge APPROVED per step 4.
 
 When the loop stops, report: the final verdict, how many rounds ran, what was fixed, what was declined with reasoning, which escalations the human ruled, and any rulings still open. A terminal stop without convergence has the verdict `NEEDS REVISION`, even if synthesis approved.
 
-For a PR loop, when the full panel reaches APPROVED or the loop stops without convergence, follow `pr.md`'s Terminal Comment step before reporting. A paused escalation, an explicit human stop, a PR that closed or merged, a stale-snapshot limit, or a fix safety stop in `pr.md` is not a terminal comment opportunity.
+For a PR loop, when the loop converges APPROVED (including a no-edit round under step 4) or stops without convergence, follow `pr.md`'s Terminal Comment step before reporting. A paused escalation, an explicit human stop, a PR that closed or merged, a stale-snapshot limit, or a fix safety stop in `pr.md` is not a terminal comment opportunity.
 
 ## What Loop Mode Does NOT Do
 

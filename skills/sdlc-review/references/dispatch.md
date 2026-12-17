@@ -50,7 +50,7 @@ The assembled prompt is self-contained; the lens reads the supplied review input
 
 Dispatch every lens as a **background subagent**. All lenses in the panel run in parallel. Each subagent receives the assembled prompt and the fully-qualified model selected for that lens. Assume subagents are available.
 
-Wait for all lenses to complete before synthesis. A lens that fails (timeout, model error, empty output) is recorded as a **failed lens** in the report preamble with its model id and error. A panel with one or more failed lenses still produces a report, but its verdict is **forced to NEEDS REVISION** with a banner: "⚠ Verdict forced by failed lens dispatch - <n> of <total> lenses did not return." The human decides whether to re-run.
+Wait for all lenses to complete before synthesis. A lens that fails (timeout, model error, empty output) is recorded as a **failed lens** in the report preamble with its model id and error. A panel with one or more failed lenses still produces a report, but its verdict is **forced to NEEDS REVISION** with a banner: "⚠ Verdict forced by failed lens dispatch - <n> of <total> lenses did not return." The human decides whether to re-run. A failed lens is resolved only by a successful redispatch of that lens on the same reviewed bytes or an explicit recorded human ruling to proceed without it; otherwise it remains unresolved.
 
 ## Step 5 - Input Freshness Gate
 
