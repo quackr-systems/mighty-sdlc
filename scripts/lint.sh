@@ -4,7 +4,7 @@ set -eu
 root=${1:-.}
 duplicates='[.. | select(tag == "!!map") | select((keys | length) != (keys | unique | length))] | length == 0'
 
-for file in "$root"/commands/*.md "$root"/skills/*/SKILL.md "$root"/skills/*/*/SKILL.md "$root"/skills/*/*/*/SKILL.md; do
+for file in "$root"/skills/*/SKILL.md "$root"/skills/*/*/SKILL.md "$root"/skills/*/*/*/SKILL.md; do
   [ -f "$file" ] || continue
   if ! awk 'NR == 1 { sub(/\r$/, ""); if ($0 != "---") exit 1; next } { sub(/\r$/, ""); if ($0 == "---") { found = 1; exit } } END { if (!found) exit 1 }' "$file"; then
     printf 'FAIL: missing frontmatter delimiters: %s\n' "$file" >&2

@@ -5,10 +5,8 @@ on:
     paths: &test_paths
       - .github/workflows/tests.yml
       - Makefile
-      - install.sh
       - scripts/lint.sh
       - tests/**
-      - commands/*.md
       - skills/sdlc-*/**
   push:
     branches:

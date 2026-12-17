@@ -117,7 +117,7 @@ If the main session records a receipt for the structural validation, use the exi
 When the human chooses a new intent for a **confirmed problem**, the loop closes as follows:
 
 - The human decides a finding is a real problem (the skill reports; it does not decide).
-- The human runs `/brainstorm` (the skill can say so, but the human invokes it).
+- The human runs `sdlc-brainstorm` (the skill can say so, but the human invokes it).
 - The new intent is written to `sdlc/intent/YYYY-MM-DD-<slug>.md`, and the next cycle begins.
 
 There is no auto-trigger. Observe never opens an intent on its own; it surfaces the finding and lets the human choose the next step.
@@ -128,6 +128,6 @@ For further investigation, the human may use `sdlc-debug` with a finding and its
 
 - It does not own or assume any data source - the user points it to them.
 - It does not halt a ship gate or change the deployed state - it reports.
-- It does not auto-brainstorm or open an intent - the human decides and invokes `/brainstorm`.
+- It does not auto-brainstorm or open an intent - the human decides and invokes `sdlc-brainstorm`.
 - It does not guess at an unreachable source or ambiguous query result - it reports the limitation and affected kinds.
 - It does not treat a bare signal as a finding - a finding requires evidence of a concrete problem or a relationship to the change or available expectations.

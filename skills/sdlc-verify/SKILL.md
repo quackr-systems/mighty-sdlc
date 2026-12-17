@@ -15,7 +15,7 @@ Assess a built change and recommend whether it is ready to merge. Read three ind
 2. **Review** - `sdlc-review` on the diff is APPROVED, against a criteria home when one is available.
 3. **UAT cases** - every UAT case in the ticket passes against its observation channels.
 
-All three are observations of an already-built branch. This skill never edits code or a UAT case, fixes a FAIL, re-runs on its own judgment, or commits. A non-green signal is reported with its consequence; the human decides what to do with it. The recommendation is not an approval or a prerequisite for using `/deploy`.
+All three are observations of an already-built branch. This skill never edits code or a UAT case, fixes a FAIL, re-runs on its own judgment, or commits. A non-green signal is reported with its consequence; the human decides what to do with it. The recommendation is not an approval or a prerequisite for using `sdlc-deploy`.
 
 ## Entry Condition
 

@@ -90,7 +90,7 @@ When a ticket exists, check that each applicable `AC-NNN` has a named test and t
 
 ## Verification Checklist
 
-Before handing the diff to `/verify`:
+Before handing the diff to `sdlc-verify`:
 
 - [ ] Every new behavior has a test
 - [ ] Each test was watched fail for the expected reason before implementation

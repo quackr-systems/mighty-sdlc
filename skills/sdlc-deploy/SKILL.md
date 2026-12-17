@@ -9,7 +9,7 @@ If a policy question remains unresolved, suggest optional `sdlc-policy`; it is n
 
 ## Overview
 
-Assess a change's readiness, merge it on human authorization, confirm whether the pipeline picked it up, and report the deployed state. `/verify` is recommended, not a prerequisite: the human can use this skill with other evidence or with a known verification gap.
+Assess a change's readiness, merge it on human authorization, confirm whether the pipeline picked it up, and report the deployed state. `sdlc-verify` is recommended, not a prerequisite: the human can use this skill with other evidence or with a known verification gap.
 
 Required CI status, review, and UAT are separate signals. Report what each actually covers; a passing verify report does not establish that later commits were reviewed or tested. The forge decides whether its own merge requirements are met. Never bypass its protections or present missing evidence as green.
 
