@@ -6,6 +6,8 @@ Each round runs a fresh single-pass review (SKILL.md Steps 1-3) in this same exe
 
 Loop mode adds **the loop and the disposition discipline only**. The single-pass review (target-type resolution, panel dispatch, synthesis, verdict) is unchanged and is owned by SKILL.md plus dispatch.md; this file calls that path and reacts to the verdict.
 
+The loop runs at most 3 completed review rounds between human checkpoints. State the cumulative round number before each dispatch. A completed round is one full pass through steps 1-3 and the step 4 no-edit check; a forced failed-lens retry, a stale-input discard, or an aborted capture does not count, while a full re-review after a human ruling or back-edge revision does.
+
 ## Inputs
 
 The same target the single-pass path takes, plus any natural-language target- type cue. What "disposition" means between rounds depends on the target type:
@@ -46,6 +48,8 @@ Repeat until an exit condition (below) fires:
    The re-review is the **full panel** - every lens re-reviews every round, at the round-1 target category and lens set. Verdicts never carry across rounds: a disposition edit can regress a closure another lens approved, so no approved verdict survives an edit that lens did not re-read.
 
 4. **No-edit round (all remaining Significant findings declined).** If a round makes no edits because there are no Critical findings and every remaining Significant finding was declined with a written reason - Minor findings may remain reported - and the round has no forced NEEDS REVISION for incomplete review or unverified evidence and no open escalations or unresolved failed lenses, the loop converges APPROVED immediately and stops. Do not re-run the panel against byte-identical bytes, and do not report NEEDS REVISION over declined findings. A no-progress stop (NEEDS REVISION) fires only when a round makes no progress while Critical findings, undispositioned Significant findings, open escalations, unresolved failed lenses, or a forced NEEDS REVISION for incomplete review or unverified evidence remain open. If any ESCALATE is unresolved, pause and wait. If a human ruling arrived, record it and run the full panel again, even when the ruling changed no bytes, so the verdict evaluates the settled decision.
+
+5. **Human checkpoint after every 3 completed rounds.** After rounds 3, 6, and so on, if the loop has not converged or stopped for another reason, do not start another round. Pause and report the latest verdict, what was fixed or declined, and what remains open, then ask the human whether to continue. This is a checkpoint, not a terminal stop: do not issue a terminal `NEEDS REVISION` verdict and do not post a PR terminal comment. If the human continues, record the ruling and run another block of up to 3 rounds. If the human stops, treat it as an explicit human stop.
 
 ## Back-Edge Protocol (Upstream-Tracing Findings)
 
@@ -98,9 +102,9 @@ While the ledger provides reviewers visibility into settled decisions, reviewers
 - **Persistent re-raise:** an issue re-raised on the round immediately after you confirmed the document already addresses it → stop and escalate to the human rather than burning rounds on it. One re-raise is the threshold.
 - **A no-progress stop** occurs only when no progress is possible while Critical findings, undispositioned Significant findings, open escalations, unresolved failed lenses, or a forced NEEDS REVISION for incomplete review or unverified evidence remain open. Unresolved ESCALATE items pause; newly ruled escalations require a full re-review. Declined findings alone do not trigger a no-progress stop; they converge APPROVED per step 4.
 
-When the loop stops, report: the final verdict, how many rounds ran, what was fixed, what was declined with reasoning, which escalations the human ruled, and any rulings still open. A terminal stop without convergence has the verdict `NEEDS REVISION`, even if synthesis approved.
+When the loop stops, report: the final verdict, how many rounds ran, what was fixed, what was declined with reasoning, which escalations the human ruled, and any rulings still open. A terminal stop without convergence has the verdict `NEEDS REVISION`, even if synthesis approved. A human checkpoint after 3 rounds under step 5 suspends the loop; it is not a terminal stop and has no terminal verdict.
 
-For a PR loop, when the loop converges APPROVED (including a no-edit round under step 4) or stops without convergence, follow `pr.md`'s Terminal Comment step before reporting. A paused escalation, an explicit human stop, a PR that closed or merged, a stale-snapshot limit, or a fix safety stop in `pr.md` is not a terminal comment opportunity.
+For a PR loop, when the loop converges APPROVED (including a no-edit round under step 4) or stops without convergence, follow `pr.md`'s Terminal Comment step before reporting. A paused escalation, a pending human checkpoint after 3 rounds, an explicit human stop, a PR that closed or merged, a stale-snapshot limit, or a fix safety stop in `pr.md` is not a terminal comment opportunity.
 
 ## What Loop Mode Does NOT Do
 
