@@ -14,7 +14,7 @@ Agent skills for Mighty SDLC. Each skill is a directory named `sdlc-*` under [`s
 - `npx skills` for the CLI path. It installs skills without the commands and needs Node.js and npm.
 - Git for decision receipts.
 - A POSIX shell and `awk` for artifact validation.
-- `gh` or a GitHub integration with read access for PR review. Deploy needs forge access to merge and read checks. `sdlc-review` also needs a model inventory the harness can dispatch.
+- `gh` or a GitHub integration with read access for PR review. Deploy needs forge access to merge and read checks. `sdlc-review` needs subagent dispatch and a fully-qualified model selection for each reviewer lens.
 
 ### Developing This Repository
 
@@ -133,7 +133,7 @@ Use the optional `sdlc-debug` skill to investigate an observation or an ad hoc p
 
 Use the optional `sdlc-policy` skill to identify task-relevant policy guidance, sources, and unresolved questions. Existing skills suggest it when policy questions remain unresolved; using it is not a prerequisite for a phase.
 
-Use `sdlc-review` to review an open pull request by URL, number, or current branch. It also reviews a spec, plan, ticket, implementation, or standalone diff. An explicit review loop can post one terminal conversation comment; human approval and merging remain separate. The model configuration is confirmed once per session and reused until changed, is read from `~/.sdlc-config.json` when present, and is saved there on request. `sdlc-observe` reads optional source descriptions from the same file.
+Use `sdlc-review` to review an open pull request by URL, number, or current branch. It also reviews a spec, plan, ticket, implementation, or standalone diff. An explicit review loop can post one terminal conversation comment; human approval and merging remain separate. The human supplies a fully-qualified model for each selected reviewer lens; the skill dispatches the lenses as subagents. `sdlc-observe` reads optional source descriptions from `~/.sdlc-config.json` when present.
 
 In Pi, use a file path or paste the text in a follow-up after `/humanize`; Pi normalizes inline command arguments and can alter quotes and whitespace.
 
