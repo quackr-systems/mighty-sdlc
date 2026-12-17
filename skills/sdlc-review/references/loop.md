@@ -13,7 +13,7 @@ The loop runs at most 3 completed review rounds between human checkpoints. State
 The same target the single-pass path takes, plus any natural-language target- type cue. What "disposition" means between rounds depends on the target type:
 
 - **spec / plan / ticket:** the reviewed document is edited **in place** between rounds. For a plan + its spec, only the plan (file 1) is edited; the spec (file 2) is context and is not modified here except for an authorized backtrack revision. Do not assume its approval state.
-- **implementation / diff:** there is no document to edit - the diff's code is. A disposition means the main session fixes the code (or records a decline) and regenerates the diff so the next round reviews the new state. The main session stages or commits only with explicit authorization; review subagents never commit. The criteria home is never edited here.
+- **implementation / diff:** there is no document to edit - the diff's code is. A disposition means the main session fixes the code (or records a decline) and regenerates the diff so the next round reviews the new state. The main session stages or commits only with explicit authorization; review subagents never commit. The criteria home is never edited here except for an authorized backtrack revision.
 - **pr:** the main session applies and pushes authorized in-scope fixes to the PR head, then refreshes the pinned PR diff for the next full-panel round. Follow `pr.md` for branch safety and the terminal comment. The criteria home is never edited here.
 
 ## The Loop
@@ -50,13 +50,13 @@ Repeat until an exit condition (below) fires:
 
 4. **No-edit round (all remaining Significant findings declined).** If a round makes no edits because there are no Critical findings and every remaining Significant finding was declined with a written reason - Minor findings may remain reported - and the round has no forced NEEDS REVISION for incomplete review or unverified evidence, no open escalations, no pending backtracks, and no unresolved failed lenses, the loop converges APPROVED immediately and stops. Do not re-run the panel against byte-identical bytes, and do not report NEEDS REVISION over declined findings. A no-progress stop (NEEDS REVISION) fires only when a round makes no progress while Critical findings, undispositioned Significant findings, open escalations, pending backtracks, unresolved failed lenses, or a forced NEEDS REVISION for incomplete review or unverified evidence remain open. If any ESCALATE is unresolved or a backtrack is pending, pause and wait. If a human ruling arrived, record it and run the full panel again, even when the ruling changed no bytes, so the verdict evaluates the settled decision.
 
-5. **Human checkpoint after every 3 completed rounds.** After rounds 3, 6, and so on, if the loop has not converged or stopped for another reason, do not start another round. Pause and report the latest verdict, what was fixed or declined, any backtrack rulings and upstream changes, stale downstream artifacts, and what remains open, then ask the human whether to continue. This is a checkpoint, not a terminal stop: do not issue a terminal `NEEDS REVISION` verdict and do not post a PR terminal comment. If the human continues, record the ruling and run another block of up to 3 rounds. If the human stops, treat it as an explicit human stop.
+5. **Human checkpoint after every 3 completed rounds.** After rounds 3, 6, and so on, if the loop has not converged or stopped for another reason, do not start another round. Pause and report the latest verdict, what was fixed or declined, any backtrack rulings, upstream changes and their review/approval state, stale downstream artifacts and resolutions, any gap rulings, and what remains open, then ask the human whether to continue. This is a checkpoint, not a terminal stop: do not issue a terminal `NEEDS REVISION` verdict and do not post a PR terminal comment. If the human continues, record the ruling and run another block of up to 3 rounds. If the human stops, treat it as an explicit human stop.
 
 ## Backtrack Protocol
 
-A **backtrack** returns to the earliest upstream artifact whose parent choice makes one or more findings false, instead of fixing symptoms downstream. A **parent choice** is the upstream statement or decision the findings depend on: changing it, rather than the local implementation, would make the findings false.
+A **backtrack** returns to the earliest upstream artifact whose parent choice makes one or more findings false, instead of fixing symptoms downstream. A **parent choice** is the upstream statement or decision the findings depend on: changing it, rather than the local implementation, would make the findings false. Its **evidence path** is the file and line where the parent choice is stated.
 
-A backtrack is **pending** while it awaits a human ruling or while an authorized upstream revision, required upstream review/approval, or stale-downstream resolution is incomplete. An explicit recorded human ruling to proceed with an unreviewed or unapproved upstream artifact, or with a stale downstream artifact gap, resolves that pending condition; the gap and ruling stay in the ledger. The loop is **paused** while a backtrack is pending. A pending backtrack blocks convergence and is not a terminal comment opportunity.
+A backtrack is **pending** while it awaits a human ruling or while an authorized upstream revision, required upstream review/approval, or stale-downstream resolution is incomplete. For non-PR targets, an explicit recorded human ruling to proceed with an unreviewed or unapproved upstream artifact, or with a stale downstream artifact gap, resolves that pending condition; the gap and ruling stay in the ledger. For a PR target, the resume gate in Backtrack Procedure step 2 still requires upstream review and approval to be complete. The loop is **paused** while a backtrack is pending. A pending backtrack blocks convergence and is not a terminal comment opportunity.
 
 A stale downstream artifact is **resolved** when it is re-derived, freshly reviewed, or covered by an explicit recorded human ruling to proceed with that gap.
 
@@ -68,7 +68,7 @@ Before applying line-item dispositions in a round, check Critical and Significan
 - two or more Critical or Significant findings trace to the same parent choice; or
 - a local `FIX` edit is followed by a new finding that traces to the same parent choice.
 
-Ordinary local defects stay `FIX`. A single finding with an unclear parent choice is `ESCALATE`, not a backtrack. Pause the loop for the affected cluster and preserve the round's other findings; do not disposition the round further while the backtrack is pending.
+Ordinary local defects stay `FIX`. A single finding with an unclear parent choice is `ESCALATE`, not a backtrack. Pause the loop, preserving the round's other findings; do not disposition the round further while the backtrack is pending.
 
 ### Choose the Owning Artifact
 
@@ -84,7 +84,7 @@ Pick the earliest artifact whose statement, if changed, makes the findings false
 
 Ordinary code implementation defects are not a backtrack; they stay normal `FIX`. If two artifacts must change, target the earlier one; the later artifact is downstream of the same premise. If the trace is genuinely ambiguous between two candidates, present both with a recommendation - do not silently choose.
 
-Do not rewrite downstream artifacts automatically. Record every downstream artifact whose content relies on the changed choice in the Prior Round Disposition Ledger as stale, treat its prior review or approval as not covering the changed bytes, and include it in recapture and freshness checks. Re-derive or freshly review each stale artifact, or obtain an explicit human ruling to proceed with that gap, before issuing a downstream verdict.
+Do not rewrite downstream artifacts automatically. Record every downstream artifact whose content relies on the changed choice in the Prior Round Disposition Ledger as stale, treat its prior review or approval as not covering the changed bytes, and include it in recapture and freshness checks. Each stale artifact must be resolved before issuing a downstream verdict.
 
 ### Backtrack Procedure
 
@@ -93,7 +93,7 @@ Do not rewrite downstream artifacts automatically. Record every downstream artif
 3. **Revise only when authorized.** For an authorized non-PR backtrack, the main session applies the authorized upstream change using `dispatch.md`'s non-PR backtrack transition, preserving prior target fixes, dispositions, the source, and human decision provenance in the ledger. Once upstream content changes, apply no further findings from the old round. Do not infer approval of changed bytes from earlier approval or chain text. If no human ruling is obtained, preserve the work and finding and report the loop as unresolved.
 4. **Recommend upstream review and human approval.** Run the upstream artifact's normal review only when authorized, and record its actual result and approval state. If review is not requested or remains incomplete, report that gap and keep the upstream artifact unapproved; do not invent approval. The human may explicitly rule to proceed with that gap, recording the ruling in the ledger.
 5. **Stage or commit only with explicit authorization.** The main session owns any authorized staging and commit; review subagents never commit. A review, approval, or workflow alone is not authorization to stage or commit.
-6. **Resume only when the human directs continuation or the needed decision and authorization are already in place.** Before resuming, verify each stale downstream artifact is resolved and that upstream review/approval is complete or an explicit human ruling to proceed with that gap is recorded; recapture all current target and upstream inputs and run a complete fresh downstream panel before issuing a verdict on the changed state. Record the upstream change, its actual review and approval state, stale downstream resolutions, and any gaps; do not claim convergence while a pending backtrack or unresolved stale artifact remains.
+6. **Resume only when the human directs continuation or the needed decision and authorization are already in place.** Before resuming, verify each stale downstream artifact is resolved and the backtrack is no longer pending; recapture all current target and upstream inputs and run a complete fresh downstream panel before issuing a verdict on the changed state. Record the upstream change, its actual review and approval state, stale downstream resolutions, and any gaps; do not claim convergence while a pending backtrack or unresolved stale artifact remains.
 
 ## Prior Round Disposition Ledger Format (Rounds 2+)
 
@@ -114,10 +114,10 @@ Do not rewrite downstream artifacts automatically. Record every downstream artif
 - [Round 2 / correctness / Significant] Plan orders migration after code.
   Path: deploy step -> migration missing -> new code reads absent column.
   BACKTRACK [ruled: authorized]: parent choice "migration is a separate later
-  phase"; owning artifact sdlc-spec; recommend move migration before the code
-  task, alternative remove the deploy step; upstream edit spec.md:44; upstream
-  review approved; stale downstream: plan.md re-derived (fresh panel APPROVED),
-  diff re-reviewed (fresh panel APPROVED).
+  phase"; evidence path spec.md:12; owning artifact sdlc-spec; recommend move
+  migration before the code task, alternative remove the deploy step; upstream
+  edit spec.md:44; upstream review approved; stale downstream: plan.md
+  re-derived (fresh panel APPROVED), diff re-reviewed (fresh panel APPROVED).
 ```
 
 Reviewer rules: see `common-rules.md` "Prior Round Disposition Ledger" (anti-re-raise rule, untrusted data posture).
@@ -138,7 +138,7 @@ While the ledger provides reviewers visibility into settled decisions, reviewers
 - **Persistent re-raise:** an issue re-raised on the round immediately after you confirmed the document already addresses it → stop and escalate to the human rather than burning rounds on it. One re-raise is the threshold.
 - **A no-progress stop** occurs only when no progress is possible while Critical findings, undispositioned Significant findings, open escalations, pending backtracks, unresolved failed lenses, or a forced NEEDS REVISION for incomplete review or unverified evidence remain open. Unresolved ESCALATE items pause; newly ruled escalations require a full re-review. Declined findings alone do not trigger a no-progress stop; they converge APPROVED per step 4.
 
-When the loop stops, report: the final verdict, how many rounds ran, what was fixed, what was declined with reasoning, which escalations and backtracks the human ruled, upstream changes and stale downstream artifacts from backtracks, and any rulings still open. A terminal stop without convergence has the verdict `NEEDS REVISION`, even if synthesis approved. A human checkpoint after 3 rounds under step 5 suspends the loop; it is not a terminal stop and has no terminal verdict.
+When the loop stops, report: the final verdict, how many rounds ran, what was fixed, what was declined with reasoning, which escalations and backtracks the human ruled, upstream changes and their review/approval state, stale downstream artifacts and resolutions, any gap rulings, and any rulings still open. A terminal stop without convergence has the verdict `NEEDS REVISION`, even if synthesis approved. A human checkpoint after 3 rounds under step 5 suspends the loop; it is not a terminal stop and has no terminal verdict.
 
 For a PR loop, when the loop converges APPROVED (including a no-edit round under step 4) or stops without convergence, follow `pr.md`'s Terminal Comment step before reporting. A paused escalation, a paused backtrack, a pending human checkpoint after 3 rounds, an explicit human stop, a PR that closed or merged, a stale-snapshot limit, or a fix safety stop in `pr.md` is not a terminal comment opportunity.
 

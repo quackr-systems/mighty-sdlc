@@ -45,7 +45,7 @@ When a PR review loop converges APPROVED (including a no-edit round under `loop.
 
 ### Backtracks
 
-<one line per backtrack: round, human ruling (authorized or declined), affected finding summary/severity/location and evidence path, parent choice, owning artifact, upstream change and review/approval state, stale downstream artifacts and resolutions, or None.>
+<one line per backtrack: round, human ruling (authorized or declined), affected finding summary/severity/location, parent choice and evidence path, owning artifact, upstream change and review/approval state, stale downstream artifacts and resolutions, or None.>
 
 ### Declined
 
