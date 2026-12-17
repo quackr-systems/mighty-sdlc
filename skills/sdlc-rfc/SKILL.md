@@ -1,9 +1,6 @@
 ---
 name: sdlc-rfc
-description: >
-  Use when a human wants to write or revise an RFC or request for comments on
-  a proposal, such as "update this RFC" or "revise this RFC". Explores
-  the proposal and its alternatives before writing one RFC.
+description: 'Use when a human wants to write or revise an RFC or request for comments on a proposal, such as "update this RFC" or "revise this RFC". Explores the proposal and its alternatives before writing one RFC.'
 ---
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.

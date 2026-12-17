@@ -1,9 +1,6 @@
 ---
 name: sdlc-debug
-description: >
-  Investigates unexpected behavior and prepares an evidence-based handoff.
-  Use when debugging a bug, flaky test, error, performance regression, or
-  observation finding, or when tracing behavior or triaging impact.
+description: 'Investigates unexpected behavior and prepares an evidence-based handoff. Use when debugging a bug, flaky test, error, performance regression, or observation finding, or when tracing behavior or triaging impact.'
 metadata:
   inspiration:
     rubber-duck: https://github.com/sprngr/rubber-duck

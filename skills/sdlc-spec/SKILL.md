@@ -1,9 +1,6 @@
 ---
 name: sdlc-spec
-description: >
-  Use when a change needs an implementation spec. Captures the
-  approach, architecture, and key decisions as a design a planner can use.
-  Triggers: "spec this out", "write the spec", "design the implementation".
+description: 'Use when a change needs an implementation spec. Captures the approach, architecture, and key decisions as a design a planner can use. Triggers: "spec this out", "write the spec", "design the implementation".'
 metadata:
   credits:
     project: superpowers

@@ -1,8 +1,6 @@
 ---
 name: sdlc-adr
-description: >
-  Use when a human wants to record an architecture decision or supersede an
-  earlier ADR. Writes one decision record with its context and trade-offs.
+description: 'Use when a human wants to record an architecture decision or supersede an earlier ADR. Writes one decision record with its context and trade-offs.'
 ---
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.

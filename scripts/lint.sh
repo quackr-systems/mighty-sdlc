@@ -10,6 +10,21 @@ for file in "$root"/commands/*.md "$root"/skills/*/SKILL.md "$root"/skills/*/*/S
     printf 'FAIL: missing frontmatter delimiters: %s\n' "$file" >&2
     exit 1
   fi
+  if ! awk '
+    NR == 1 { next }
+    { sub(/\r$/, "") }
+    $0 == "---" { exit }
+    /^description:/ {
+      if ($0 ~ /^description:[[:space:]]*$/ || $0 ~ /^description:[[:space:]]*[>|]/) exit 1
+      desc = 1
+      next
+    }
+    desc && /^[[:space:]]/ { exit 1 }
+    { desc = 0 }
+  ' "$file"; then
+    printf 'FAIL: frontmatter description must be a single line: %s\n' "$file" >&2
+    exit 1
+  fi
   if ! yq eval-all --front-matter=extract -e "(tag == \"!!map\") and ($duplicates)" "$file" > /dev/null; then
     printf 'FAIL: invalid frontmatter: %s\n' "$file" >&2
     exit 1

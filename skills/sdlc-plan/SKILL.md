@@ -1,8 +1,6 @@
 ---
 name: sdlc-plan
-description: >
-  Use when a change needs a step-by-step plan, with TDD where chosen.
-  Triggers: "write the plan", "plan this out", "break it into tasks".
+description: 'Use when a change needs a step-by-step plan, with TDD where chosen. Triggers: "write the plan", "plan this out", "break it into tasks".'
 metadata:
   credits:
     project: superpowers
@@ -78,8 +76,8 @@ A task is the smallest unit that carries its own test cycle and is worth a fresh
 - "Run it to make sure it fails" - step
 - "Implement the minimal code to make the test pass" - step
 - "Run the tests and make sure they pass" - step
-- "Return the task change and test evidence" - implementer step
-- **Controller:** "Main session reviews the task and commits it when authorized" - the delegated implementer does not execute or check this item
+- "Record the task change and test evidence in the ledger" - main-session execution step
+- **Review:** "Main session reviews the task change in a separate pass and commits it when authorized" - the implementation pass does not execute or check this item
 
 ## Plan Document Header
 
@@ -162,11 +160,12 @@ def function(input):
 Run: `pytest tests/path/test.py::test_name -v`
 Expected: PASS
 
-- [ ] **Step 5: Return the task change and test evidence to the main session**
+- [ ] **Step 5: Record the task change and test evidence in the ledger**
 
-**Controller after worker completion:** The delegated worker does not stage or
-commit. The main session verifies the reported evidence and checks for a design
-or scope escalation. If a commit is authorized, it creates and records it.
+**After task implementation:** The main session records the task change and test
+evidence in the ledger, runs the separate task review, and commits only when
+authorized. If a review fix crosses a design or scope boundary, or needs a human
+ruling, record it as awaiting-human.
 ````
 
 ## No Placeholders

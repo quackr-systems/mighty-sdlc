@@ -1,9 +1,6 @@
 ---
 name: sdlc-policy
-description: >
-  Identifies policy guidance relevant to a task. Use when asking what repository
-  rules apply, investigating a policy conflict, or collecting policy context
-  for work or review.
+description: 'Identifies policy guidance relevant to a task. Use when asking what repository rules apply, investigating a policy conflict, or collecting policy context for work or review.'
 ---
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.

@@ -1,9 +1,6 @@
 ---
 name: sdlc-init
-description: >
-  Scaffold or check a repository's sdlc/ artifact tree. Use when asked to
-  "init sdlc", "set up the sdlc tree", "check the sdlc tree", or
-  "dry-run sdlc init".
+description: 'Scaffold or check a repository''s sdlc/ artifact tree. Use when asked to "init sdlc", "set up the sdlc tree", "check the sdlc tree", or "dry-run sdlc init".'
 ---
 
 # sdlc-init

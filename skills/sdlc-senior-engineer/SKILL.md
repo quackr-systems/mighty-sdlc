@@ -1,11 +1,6 @@
 ---
 name: sdlc-senior-engineer
-description: >
-  Use when a coding task needs the smallest change that fully solves it.
-  Levels: lite, full, ultra; modes: review, audit.
-  Triggers: "senior-engineer", "be lazy", "simplest solution",
-  "review this diff for bloat", "audit this repo", "find bloat",
-  "what can I delete".
+description: 'Use when a coding task needs the smallest change that fully solves it. Levels: lite, full, ultra; modes: review, audit. Triggers: "senior-engineer", "be lazy", "simplest solution", "review this diff for bloat", "audit this repo", "find bloat", "what can I delete".'
 argument-hint: "[lite|full|ultra|review|audit]"
 metadata:
   credits:

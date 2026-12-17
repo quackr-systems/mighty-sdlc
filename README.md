@@ -152,7 +152,7 @@ Discovery is automatic: any `skills/<name>/SKILL.md` (or up to two category leve
 | `sdlc-refine` | Breaks scoped requirements into tickets at `sdlc/ticket/`. |
 | `sdlc-spec` | Writes an implementation spec at `sdlc/spec/`. |
 | `sdlc-plan` | Writes a task-by-task plan at `sdlc/plan/`. |
-| `sdlc-implement` | Executes a plan task by task with a reviewer per task and an on-disk ledger. |
+| `sdlc-implement` | Executes a plan task by task in the main session, with task reviews and an on-disk ledger. |
 | `sdlc-verify` | Assesses a built change and recommends READY TO MERGE or NOT READY. |
 | `sdlc-deploy` | Merges on human authorization and reports the deployed state. |
 | `sdlc-observe` | Correlates post-deploy signals against available expectations. |

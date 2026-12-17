@@ -1,9 +1,6 @@
 ---
 name: sdlc-worktree
-description: >
-  Prepare an isolated workspace and check the test baseline. Use when
-  starting build work.
-  Triggers: "set up a worktree", "isolate this branch", "start the build".
+description: 'Prepare an isolated workspace and check the test baseline. Use when starting build work. Triggers: "set up a worktree", "isolate this branch", "start the build".'
 metadata:
   credits:
     project: superpowers
