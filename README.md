@@ -11,7 +11,7 @@ Agent skills for Mighty SDLC. Each skill is a directory named `sdlc-*` under [`s
 ### Using the Skills
 
 - `npx skills` for installation and updates. It needs Node.js and npm and lets you choose project or global scope and target agents.
-- Git for decision receipts.
+- Git for worktrees and repository operations.
 - A POSIX shell and `awk` for artifact validation.
 - `gh` or a GitHub integration with read access for PR review. Deploy needs forge access to merge and read checks. `sdlc-review` needs subagent dispatch and a fully-qualified model selection for each reviewer lens.
 
@@ -93,7 +93,7 @@ Optional `sdlc/config.json` in the target repository being developed stores repe
 }
 ```
 
-Each skill is independently invokeable and is used by the session that loads the skill. A skill never invokes the next phase automatically. The session that loads the skill owns all git operations: it gathers any human approval, stages the exact approved artifact bytes, and commits them. Decision trailers from `sdlc-artifacts` may be included as receipts; they are not access control. Skills may read or write files; the session that loads them performs any authorized staging, commit, merge, or push described by the skill. `sdlc-review` dispatches its reviewer lenses as subagents; review subagents read only and report findings. Typical outputs when the human chooses to use the phases:
+Each skill is independently invokeable and is used by the session that loads the skill. A skill never invokes the next phase automatically. The session that loads the skill owns all git operations: it gathers any human approval, stages the exact approved artifact bytes, and commits them. Skills may read or write files; the session that loads them performs any authorized staging, commit, merge, or push described by the skill. `sdlc-review` dispatches its reviewer lenses as subagents; review subagents read only and report findings. Typical outputs when the human chooses to use the phases:
 
 - **`sdlc-brainstorm`** → `sdlc/intent/` - the idea, grounded and written down
 - **`sdlc-design`** → `sdlc/prd/` - the product layer: what and why
@@ -165,7 +165,7 @@ Use the optional `sdlc-policy` skill to identify task-relevant policy guidance, 
 
 Use `sdlc-review` to review an open pull request by URL, number, or current branch. It also reviews a spec, plan, ticket, implementation, or standalone diff. An explicit review loop can post one terminal conversation comment; human approval and merging remain separate. The skill selects the lens set for the target category (ticket, document, or code), reads model selections from `sdlc/config.json` when present, and asks the human for any missing selection before dispatching. `sdlc-observe` reads optional source descriptions from `sdlc/config.json` in the repository when present.
 
-`sdlc-artifacts` contains the shared artifact contract and optional validation tools. Install it alongside any phase skills that use it. To check a document, run `sh "<sdlc-artifacts skill directory>/scripts/validate.sh" <type> <path>`. Validation needs a POSIX shell and `awk`; decision receipts also need Git.
+`sdlc-artifacts` contains the shared artifact contract, shared rules, and structural validator. Install it alongside any skills that use it. To check a document, run `sh "<sdlc-artifacts skill directory>/scripts/validate.sh" <type> <path>`. Validation needs a POSIX shell and `awk`.
 
 Discovery is automatic: any `skills/<name>/SKILL.md` (or up to two category levels deep) is a skill. `metadata.internal: true` in the frontmatter hides a skill from normal discovery.
 
@@ -183,7 +183,7 @@ Discovery is automatic: any `skills/<name>/SKILL.md` (or up to two category leve
 | `sdlc-deploy` | Merges on human authorization and reports the deployed state. |
 | `sdlc-observe` | Correlates post-deploy signals against available expectations. |
 | `sdlc-adr` | Records one architecture decision at `sdlc/adr/`. |
-| `sdlc-artifacts` | Holds the artifact contract plus structure and receipt checks. |
+| `sdlc-artifacts` | Holds the artifact contract, shared rules, and structure validator. |
 | `sdlc-debug` | Investigates a symptom and hands off evidence and uncertainty. |
 | `sdlc-humanize` | Rewrites drafted prose without changing its meaning. |
 | `sdlc-init` | Scaffolds the `sdlc/` directories in a target repo. |

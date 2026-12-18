@@ -95,11 +95,7 @@ Group findings by severity of implication for the user:
 
 When available, consult `sdlc-artifacts` for the shared contract. The report format below remains usable without the tool.
 
-Before writing `sdlc/observation/YYYY-MM-DD-<slug>.md`, or the human's explicitly selected path, inspect the destination entry without following symlinks. Treat any entry as occupied, including a dangling symlink or another nonregular destination. For an existing regular file, proceed with a revision only when the human has explicitly instructed you to revise that exact file. Naming an output path alone is not permission to overwrite it. Otherwise, stop before changing it and ask the human to choose between revising that exact file and using a distinct name; wait for the answer.
-
-For a symlink, inspect the link itself without following it; do not follow it or write through it without explicit human authorization identifying the link and its target. If authorization is absent, ask the human to authorize that link and target or choose a distinct name; wait for the answer. Apply the same checks to the authorized target, including any further links and any existing regular file. Do not write to other nonregular destinations; ask for a distinct name. Recheck the chosen destination before writing and apply the same rules if it is occupied. Read any file authorized for revision and preserve unrelated user work and source and approval state accurately; do not infer renewed approval. If the file changes after it is read, stop and ask before writing. Report that any prior approval or receipt applies to its recorded bytes, not automatically to the revision. Follow the artifact contract and any explicit path override.
-
-After the collision check, write the report using this format:
+Write the report to `sdlc/observation/YYYY-MM-DD-<slug>.md`, or the human's explicitly selected path. Follow Output Path Collisions in `references/shared-rules.md` in the installed `sdlc-artifacts` skill before writing. Use this format:
 
 Start with a `# <title>` heading, followed by these `##` headings in order:
 
@@ -109,8 +105,6 @@ Start with a `# <title>` heading, followed by these `##` headings in order:
 - `Verdict`: `HEALTHY` only when observed coverage supports it; otherwise `INCONCLUSIVE - <gaps>` or `N findings - M confirmed, K watch`, with coverage limitations. The verdict is a report, not a gate.
 
 After the final edit, validate the report with `sdlc-artifacts` when available. Report mismatches or an unavailable validator without changing the observation verdict; do not claim a check ran when it did not.
-
-If the session that loads the skill records a receipt for the structural validation, use the existing run ID when available; otherwise use this report's own dated slug as the run ID. Use actor `sdlc-artifacts`. This records the report's shape only; it is not a claim that the deployment is healthy or a human approval. This skill never commits the report itself.
 
 ## Loop-Closer
 
