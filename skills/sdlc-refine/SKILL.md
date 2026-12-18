@@ -41,10 +41,10 @@ PRD `UJ-NNN` journeys this ticket serves when they exist.
 ## 3. Product requirements
 One per line, each a `PR-NNN` id from `PR-001`. If a line derives from a PRD
 requirement, append its originating `PD-NNN` as a provenance citation, not a
-replacement. With one PRD, its section 1 identity qualifies the citation:
+replacement. With one PRD, its section 1 source state qualifies the citation:
 - **PR-001:** <requirement> (from PD-003).
 With multiple PRDs, qualify each citation with its PRD locator and revision or
-revision or working-copy state as recorded in section 1:
+working-copy state as recorded in section 1:
 - **PR-001:** <requirement> (from <PRD locator; revision or working-copy state>, PD-003).
 
 ## 4. Acceptance criteria - Given/When/Then

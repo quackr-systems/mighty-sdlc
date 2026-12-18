@@ -9,11 +9,11 @@ If a policy question remains unresolved, suggest optional `sdlc-policy`; it is n
 
 ## Contract
 
-`references/contract.psv` in this skill directory is the source of truth for artifact locations, filenames, required headings, headers, creation-state values, and ID namespaces. Its rows are pipe-separated data, not shell code. Existing IDs are append-only: never renumber or reuse them. The structural validator checks duplicate defined IDs in the current document; it cannot detect renumbering across revisions or determine human approval.
+`references/contract.psv` in this skill directory is the source of truth for artifact locations, filenames, required headings, headers, and ID namespaces. Its rows are pipe-separated data, not shell code. Existing IDs are append-only: never renumber or reuse them. The structural validator checks duplicate defined IDs in the current document; it cannot detect renumbering across revisions or determine human approval.
 
-`references/shared-rules.md` in this skill directory holds the shared rules used by other skills: Citation Rules, Output Path Collisions, Dependency Rule, and Resolve and Pin the Target.
+`references/shared-rules.md` in this skill directory holds the shared rules used by other skills: Citation Rules, Output Path Collisions, Dependency Rule, and Resolve and Pin the Target. Other skills require this file; if it is unavailable, report the missing dependency and stop.
 
-An artifact's creation status comes from `contract.psv` or its writer, and only `intent`, `spec`, `rfc`, and `adr` define one. `prd`, `ticket`, `plan`, `verify`, and `observation` carry no status field. An existing `draft` or `rejected` status retains its value unless the human directs a change; do not change document status fields to simulate approval. Never infer approval from silence or a request to commit.
+An artifact's creation status comes from its writer, and only `intent`, `spec`, `rfc`, and `adr` define one. `prd`, `ticket`, `plan`, `verify`, and `observation` carry no status field. An existing `draft` or `rejected` status retains its value unless the human directs a change; do not change document status fields to simulate approval. Never infer approval from silence or a request to commit.
 
 ## Validation
 
