@@ -15,8 +15,6 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
-**This skill is used by the agent that loads it.**
-
 ## Overview
 
 sdlc-brainstorm turns an unformed idea into a durable intent artifact at `sdlc/intent/YYYY-MM-DD-<slug>.md`, so the thinking survives past the conversation and the design phase has something concrete to act on. One skill, three modes - diverge, harden, codify - selected by the idea's state, not by a separate invocation. It is conversational only: it asks, records, and hands off; it never designs, plans, or builds. The session that loads the skill owns any human approval, staging, and commit for the artifact. The skill only writes it.

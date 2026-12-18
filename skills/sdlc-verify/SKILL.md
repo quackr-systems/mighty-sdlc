@@ -7,8 +7,6 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
-**This skill is used by the agent that loads it.**
-
 ## Overview
 
 Assess a built change and recommend whether it is ready to merge. Read three independent signals and report the evidence and gaps:

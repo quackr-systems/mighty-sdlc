@@ -7,8 +7,6 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
-**This skill is used by the agent that loads it.**
-
 ## Overview
 
 Assess a change's readiness, merge it on human authorization, confirm whether the pipeline picked it up, and report the deployed state. `sdlc-verify` is recommended, not a prerequisite: the human can use this skill with other evidence or with a known verification gap.

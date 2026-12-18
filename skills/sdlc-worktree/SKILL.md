@@ -14,8 +14,6 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
-**This skill is used by the agent that loads it.**
-
 ## Overview
 
 Build work normally happens in an isolated workspace, not directly on the user's current checkout. Prefer one work unit, branch, worktree, and PR. A ticket is strongly recommended but not required; the human's task or plan can define the work unit.

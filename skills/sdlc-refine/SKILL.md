@@ -7,8 +7,6 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
-**This skill is used by the agent that loads it.**
-
 ## Overview
 
 Decompose product requirements into one or more ticket files at `sdlc/ticket/YYYY-MM-DD-<slug>.md`. A reviewed, approved PRD is strongly recommended; a human request, issue, draft, or other identified source can also ground the work. Each ticket is a self-contained, workable unit. This skill produces the WHAT per unit (requirements, acceptance criteria, UAT cases), not the HOW. It writes only; the session that loads the skill owns any authorized staging and commit.

@@ -14,8 +14,6 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
-**This skill is used by the agent that loads it.**
-
 ## Overview
 
 Decompose a change into bite-sized tasks. A reviewed, approved, committed spec is strongly recommended; a ticket, issue, draft, or the human's request plus project evidence can also ground the plan. DRY. YAGNI. TDD where chosen.
@@ -78,8 +76,8 @@ A task is the smallest unit that carries its own test cycle and warrants a separ
 - "Run it to make sure it fails" - step
 - "Implement the minimal code to make the test pass" - step
 - "Run the tests and make sure they pass" - step
-- "Record the task change and test evidence in the ledger" - step performed by the session that loads the skill
-- **Review:** "The session that loads the skill reviews the task change in a separate pass and commits it when authorized" - the implementation pass does not execute or check this item
+- "Record the task change and test evidence in the ledger" - step performed by the implementing session
+- **Review:** "The implementing session reviews the task change in a separate pass and commits it when authorized" - the implementation pass does not execute or check this item
 
 ## Plan Document Header
 
@@ -164,7 +162,7 @@ Expected: PASS
 
 - [ ] **Step 5: Record the task change and test evidence in the ledger**
 
-**After task implementation:** The session that loads the skill records the task change and test
+**After task implementation:** The implementing session records the task change and test
 evidence in the ledger, runs the separate task review, and commits only when
 authorized. If a review fix crosses a design or scope boundary, or needs a human
 ruling, record it as awaiting-human.

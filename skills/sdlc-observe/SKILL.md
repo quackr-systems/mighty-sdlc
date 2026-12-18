@@ -7,8 +7,6 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
-**This skill is used by the agent that loads it.**
-
 ## Overview
 
 After a change ships, pull post-deploy signals and report what they show against available expectations. Intent and acceptance criteria are strongly recommended, not required; the human may supply expectations and deployment context directly.

@@ -14,8 +14,6 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
-**This skill is used by the agent that loads it.**
-
 ## Overview
 
 Produces one PRD per invocation at `sdlc/prd/YYYY-MM-DD-<slug>.md`. An approved intent is strongly recommended; the human's request, an issue, a draft, or another identified source can also ground the PRD. The PRD is the **product layer** - WHAT to build and WHY, with measurable success metrics. It is NOT an implementation spec: no architecture, no file paths, no tech stack, no task breakdown. This skill writes only; the session that loads the skill owns any authorized staging and commit.

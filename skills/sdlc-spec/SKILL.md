@@ -20,8 +20,6 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
-**This skill is used by the agent that loads it.**
-
 ## Overview
 
 Turn a change into a fully formed **implementation spec** through collaborative dialogue. An approved ticket is strongly recommended; the human's request, an issue, a draft, or another identified source can also ground the spec.

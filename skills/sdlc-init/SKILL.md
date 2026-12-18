@@ -9,8 +9,6 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
-**This skill is used by the agent that loads it.**
-
 ## Purpose
 
 `sdlc/` holds what the phase skills write: `intent/`, `prd/`, `rfc/`, `adr/`, `ticket/`, `spec/`, `plan/`, `verify/`, `observation/`, and `state/`. Git does not track empty directories, so a repo without `.gitkeep` files loses the tree on the next clone.

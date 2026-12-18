@@ -14,8 +14,6 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
-**This skill is used by the agent that loads it.**
-
 ## Overview
 
 Execute a plan task-by-task in the session that loads the skill, with a separate review pass after each task and a broad whole-branch review at the end.

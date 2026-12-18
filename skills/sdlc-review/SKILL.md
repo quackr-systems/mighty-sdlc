@@ -18,7 +18,7 @@ If a policy question remains unresolved, suggest optional `sdlc-policy`; it is n
 
 Adversarial review by panel. Given files or a pull request, resolve the review target and run the matching lens panel. Each lens is a separate reviewer subagent looking through one perspective; findings are synthesized into a single report and verdict.
 
-**This skill is used by the agent that loads it.** The **review session** is the session that loads `sdlc-review`, distinct from its lens subagents.
+The **review session** is the session that loads `sdlc-review`, distinct from its lens subagents.
 
 Model selection is human-controlled; the skill selects the fixed lens set for the target category. Each selected lens uses a fully-qualified model from the repository's `sdlc/config.json` or supplied by the human. Each lens runs as a separate background subagent; findings are synthesized into a single report and verdict. Later rounds and reviews in the same loop reuse the selected lenses and models unless the human changes them. If `sdlc/config.json` cannot be parsed or a selection is missing, ask the human for it before dispatch.
 
