@@ -131,9 +131,9 @@ If the agent cannot decide whether a choice is consequential, gather more contex
 
 ## The Written Spec
 
-When available, consult `sdlc-artifacts` for the shared contract. The spec template and self-review below remain usable without the tool.
+Consult `sdlc-artifacts` for the shared contract and rules. The spec template and self-review below do not require the validator.
 
-Follow Citation Rules and Output Path Collisions in `references/shared-rules.md` in the installed `sdlc-artifacts` skill.
+This skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Citation Rules and Output Path Collisions.
 
 Write the design or explicitly requested draft to `sdlc/spec/YYYY-MM-DD-<slug>.md` using the **Spec Document Template** below. Record unresolved choices rather than presenting them as validated. (User preferences for spec location override this default.)
 

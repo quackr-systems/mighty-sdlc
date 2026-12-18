@@ -64,7 +64,7 @@ In priority order:
 - Every file path must exist and be readable; otherwise STOP, naming the offending path.
 - Zero files (and no diff or PR cue) → STOP with a usage reminder naming the targets.
 - An explicitly named criteria file that is missing or unreadable → STOP; do not silently substitute diff mode. With no criteria supplied, use diff mode and disclose the gap.
-- A PR target → resolve an open PR and prepare its pinned diff as described in `references/pr.md`; stop on an unresolved PR or missing access.
+- A PR target → resolve an open PR and prepare its pinned diff using the shared Resolve and Pin the Target rules; stop on an unresolved PR or missing access.
 
 ## Step 3 - Run the Panel
 

@@ -20,9 +20,9 @@ For each supplied PRD, record in each derived ticket's prerequisite artifacts th
 
 ## What a Ticket Must Be
 
-When available, consult `sdlc-artifacts` for the shared contract. The ticket template and ticket floor below remain usable without the tool.
+Consult `sdlc-artifacts` for the shared contract and rules. The ticket template and ticket floor below do not require the validator.
 
-Write each ticket to `sdlc/ticket/YYYY-MM-DD-<slug>.md`, or the human's explicitly selected path. Follow Output Path Collisions in `references/shared-rules.md` in the installed `sdlc-artifacts` skill before writing.
+This skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Output Path Collisions. Write each ticket to `sdlc/ticket/YYYY-MM-DD-<slug>.md`, or the human's explicitly selected path.
 
 Each ticket uses this exact structure, sections in this order. Sections 1-6 are required with real content; section 7 is optional and may be omitted.
 
@@ -90,6 +90,6 @@ Split the scope into independently deliverable tickets. When one source requirem
 
 ## Output and Hand-Off
 
-After the collision check, write each ticket (create the folder if absent). After the final edit, validate each ticket with `sdlc-artifacts` when available. Report mismatches or an unavailable validator; do not claim a check ran when it did not.
+Following the shared Output Path Collisions rule, write each ticket (create the folder if absent). After the final edit, validate each ticket with `sdlc-artifacts` when available. Report mismatches or an unavailable validator; do not claim a check ran when it did not.
 
 Close by listing the ticket set, selected scope and its coverage, selected gaps, and deferred or out-of-scope source items. Review, human approval, and a commit of the exact ticket bytes are strongly recommended before downstream work; the session that loads the skill owns any authorized staging and commit. The human chooses the next step.

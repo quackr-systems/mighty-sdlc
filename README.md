@@ -165,7 +165,7 @@ Use the optional `sdlc-policy` skill to identify task-relevant policy guidance, 
 
 Use `sdlc-review` to review an open pull request by URL, number, or current branch. It also reviews a spec, plan, ticket, implementation, or standalone diff. An explicit review loop can post one terminal conversation comment; human approval and merging remain separate. The skill selects the lens set for the target category (ticket, document, or code), reads model selections from `sdlc/config.json` when present, and asks the human for any missing selection before dispatching. `sdlc-observe` reads optional source descriptions from `sdlc/config.json` in the repository when present.
 
-`sdlc-artifacts` contains the shared artifact contract, shared rules, and structural validator. Install it alongside any skills that use it. To check a document, run `sh "<sdlc-artifacts skill directory>/scripts/validate.sh" <type> <path>`. Validation needs a POSIX shell and `awk`.
+`sdlc-artifacts` contains the shared artifact contract, shared rules, and structural validator. It is required alongside any skills that use its shared rules. To check a document, run `sh "<sdlc-artifacts skill directory>/scripts/validate.sh" <type> <path>`. Validation needs a POSIX shell and `awk`.
 
 Discovery is automatic: any `skills/<name>/SKILL.md` (or up to two category levels deep) is a skill. `metadata.internal: true` in the frontmatter hides a skill from normal discovery.
 

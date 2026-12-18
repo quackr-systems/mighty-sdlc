@@ -88,9 +88,9 @@ Otherwise recommend **NOT READY**, naming each non-green or unrun signal, NOT RU
 
 ## Results Artifact
 
-When available, consult `sdlc-artifacts` for the shared contract. The results format below remains usable without the tool.
+Consult `sdlc-artifacts` for the shared contract and rules. The results format below does not require the validator.
 
-Follow Output Path Collisions in `references/shared-rules.md` in the installed `sdlc-artifacts` skill.
+This skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Output Path Collisions.
 
 Write `sdlc/verify/YYYY-MM-DD-<slug>.md`:
 

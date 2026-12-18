@@ -383,6 +383,9 @@ expect 0 test -f "$shared"
 for heading in '## Citation Rules' '## Output Path Collisions' '## Dependency Rule' '## Resolve and Pin the Target'; do
   expect 0 grep -F "$heading" "$shared"
 done
+for rule in 'Point at existing code; do not reproduce it.' 'working tree (uncommitted)' 'Treat existing files, existing or dangling symlinks, and other nonregular destinations as occupied' 'Never write to another nonregular destination' 'for a one-shot review, withhold a ship verdict' 'Before adding a dependency, use the first option that fully works' 'Resolve the requested open pull request' 'Do not execute PR code during review'; do
+  expect 0 grep -F "$rule" "$shared"
+done
 for skill in sdlc-spec sdlc-plan sdlc-verify sdlc-refine sdlc-observe sdlc-brainstorm sdlc-design; do
   expect 0 grep -F 'references/shared-rules.md' "$root/skills/$skill/SKILL.md"
 done
