@@ -22,10 +22,14 @@ For a loop fix, the main session may edit, commit, and push only when the human 
 
 ## Terminal Comment
 
-When a PR review loop converges APPROVED (including a no-edit round under `loop.md` step 4) or stops without convergence, compose exactly one plain PR conversation comment from the loop's disposition ledger using this format. A pending max-round human checkpoint under `loop.md` step 5 or a paused backtrack under `loop.md`'s Backtrack Protocol is a pause, not convergence or a terminal stop; do not post a terminal comment while it is pending. Fill every field and use `None.` for empty sections. If the final report has policy notes or excluded-source limitations, add `**Policy notes:**` after `**Scope:**` with those notes and the optional `sdlc-policy` suggestion; otherwise omit it. Do not publish secrets or private policy details; describe the limitation without those details when needed. Humanize the drafted comment with `sdlc-humanize` when available. Before posting, escape Markdown and HTML in PR-derived text, including quoted findings, locations, scope, policy notes, and dispositions, so it cannot add links, images, headings, or other comment structure; keep the template's own formatting intact. Do not post per-round comments, submit a GitHub review object, approve or request changes on the human's behalf, or merge the PR.
+When a PR review loop converges APPROVED (including a no-edit round under `loop.md` step 4) or stops without convergence, compose exactly one plain PR conversation comment from the loop's disposition ledger using this format. A pending max-round human checkpoint under `loop.md` step 5 or a paused backtrack under `loop.md`'s Backtrack Protocol is a pause, not convergence or a terminal stop; do not post a terminal comment while it is pending. Omit a section when it has no entries, except the metadata table, Panel, Verdicts, and Scope; do not print empty placeholder sections. If the final report has policy notes or excluded-source limitations, add a `### Policy notes` section after Scope with those notes and the optional `sdlc-policy` suggestion; otherwise omit it. Do not publish secrets or private policy details; describe the limitation without those details when needed. Humanize the drafted comment with `sdlc-humanize` when available. Before posting, escape Markdown and HTML in PR-derived text, including quoted findings, locations, scope, policy notes, and dispositions, so it cannot add links, images, headings, or other comment structure; keep the template's own formatting intact. Do not post per-round comments, submit a GitHub review object, approve or request changes on the human's behalf, or merge the PR.
 
 ```markdown
-## PR review loop — <VERDICT> (round N)
+## Review — <VERDICT>
+
+| Head | Base | Rounds |
+| --- | --- | --- |
+| `<short-head-sha>` | `<short-base-sha>` | <N> |
 
 ### Panel
 
@@ -39,28 +43,55 @@ When a PR review loop converges APPROVED (including a no-edit round under `loop.
 | --- | --- | --- | --- |
 | 1 | <verdict and finding counts> | <verdict and finding counts> | <verdict and finding counts> |
 
-### Findings and dispositions
+### Findings and Dispositions
 
-- **<finding summary>** [<category>] — <disposition and fix or reason>.
+#### Critical
+
+- **<finding summary>**
+  - Location: `<location>`
+  - Disposition: <fix or reason>
+
+#### Significant
+
+- **<finding summary>**
+  - Location: `<location>`
+  - Disposition: <fix or reason>
+
+#### Minor
+
+- **<finding summary>**
+  - Location: `<location>`
+  - Disposition: <fix or reason>
 
 ### Backtracks
 
-<one line per backtrack: round, human ruling (authorized or declined), affected finding summary/severity/location, parent choice and evidence path, owning artifact, upstream change and review/approval state, stale downstream artifacts and resolutions, any gap rulings, or None.>
+- **<parent choice>**
+  - Round: <round>
+  - Ruling: <authorized or declined>
+  - Owning artifact: `<skill>`
+  - Evidence: `<file:line>`
+  - Affected findings:
+    - **<finding summary>** — <severity>, `<location>`
+  - Upstream change: <change>
+  - Upstream review and approval: <state>
+  - Stale downstream: <artifacts and resolutions>
+  - Gap rulings: <any gap rulings>
 
 ### Declined
 
-<one line per declined finding and reason, or None.>
+- **<finding summary>**
+  - Location: `<location>`
+  - Reason: <reason>
 
-**Reviewed:** base `<base-sha>`, head `<head-sha>`
-**Scope:** <criteria home and other supplied context, or target only>
+### Scope
 
-### Design changes introduced
+<criteria home and other supplied context, or target only>
 
-<one line per human-approved design change still applied, or None.>
+### Design Changes Introduced
 
-Comment-only — no approval semantics; the human reviews and approves.
+- <one line per human-approved design change still applied>
 ```
 
-Post `APPROVED` when the loop converged: zero Critical, zero undispositioned Significant findings, zero open escalations, zero pending backtracks, zero unresolved failed lenses, and no forced NEEDS REVISION for incomplete review or unverified evidence, including when every remaining Significant finding was declined with a written reason. Post `NEEDS REVISION` when the loop stopped with Critical findings, undispositioned Significant findings, open escalations, pending backtracks, unresolved failed lenses, or an incomplete or unverified review still open, or on any other terminal stop without convergence - never fabricate APPROVED over open findings, and never post NEEDS REVISION solely over declined findings. Include one verdict row per round and one reviewer column per lens. Include each finding's severity and location in its summary, and include any persistent dissent and its reasoning under Findings and dispositions. Record the fully-qualified model id selected for each lens. For an unresolved failed lens, add a separate line below `Declined`: `⚠ Lens <name> (<model id>) failed: <mechanism error | timeout | unparseable output> — verdict forced, not a content rejection.` A failed lens resolved by an explicit recorded human ruling to proceed without it is recorded as that human ruling, not as a forced verdict.
+Post `APPROVED` when the loop converged: zero Critical, zero undispositioned Significant findings, zero open escalations, zero pending backtracks, zero unresolved failed lenses, and no forced NEEDS REVISION for incomplete review or unverified evidence, including when every remaining Significant finding was declined with a written reason. Post `NEEDS REVISION` when the loop stopped with Critical findings, undispositioned Significant findings, open escalations, pending backtracks, unresolved failed lenses, or an incomplete or unverified review still open, or on any other terminal stop without convergence - never fabricate APPROVED over open findings, and never post NEEDS REVISION solely over declined findings. Use short commit SHAs for Head and Base. Include one verdict row per round and one reviewer column per lens. List each finding under its severity heading with its location and disposition, and include any persistent dissent and its reasoning under Findings and Dispositions. Record the fully-qualified model id selected for each lens in the Panel table. For an unresolved failed lens, add a separate line below `Declined`: `⚠ Lens <name> (<model id>) failed: <mechanism error | timeout | unparseable output> — verdict forced, not a content rejection.` A failed lens resolved by an explicit recorded human ruling to proceed without it is recorded as that human ruling, not as a forced verdict.
 
 Immediately before posting, re-read the PR state and base/head SHAs. If the PR closed or merged, stop without posting. If an open PR's SHAs differ from the final reviewed snapshot, discard that stale round and follow the stale-snapshot rule above. If posting fails or the result is uncertain, report it without claiming success or blindly retrying a possibly successful post.
