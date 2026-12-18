@@ -1,6 +1,6 @@
 ---
 name: sdlc-implement
-description: 'Execute a plan or clear task in the main session with task reviews and an on-disk ledger. Use when a plan or clear task needs execution. Triggers: "execute the plan", "implement the plan", "run the plan".'
+description: 'Execute a plan or clear task in the loading session with task reviews and an on-disk ledger. Use when a plan or clear task needs execution. Triggers: "execute the plan", "implement the plan", "run the plan".'
 metadata:
   credits:
     project: superpowers
@@ -16,13 +16,13 @@ If a policy question remains unresolved, suggest optional `sdlc-policy`; it is n
 
 ## Overview
 
-Execute a plan task-by-task in the main session, with a separate review pass after each task and a broad whole-branch review at the end.
+Execute a plan task-by-task in the session that loads the skill, with a separate review pass after each task and a broad whole-branch review at the end.
 
-**Why the main session:** the main session already holds the plan, spec, constraints, and earlier decisions. Keeping implementation there avoids re-explaining context for each task and re-deriving decisions already made, while the on-disk ledger preserves progress across compaction or handoff.
+**Why the loading session:** the session that loads the skill already holds the plan, spec, constraints, and earlier decisions. Keeping implementation there avoids re-explaining context for each task and re-deriving decisions already made, while the on-disk ledger preserves progress across compaction or handoff.
 
 **Core principle:** implement one task at a time + verify with tests + review the exact change + record the result = a durable, resumable execution record.
 
-**Separate passes:** the main session both implements and reviews, but the implementation pass is never its own review. Re-read the task and the attributable change in a distinct review pass before marking a task passed.
+**Separate passes:** the session that loads the skill both implements and reviews, but the implementation pass is never its own review. Re-read the task and the attributable change in a distinct review pass before marking a task passed.
 
 **Narration:** between execution steps, narrate at most one short line - the ledger and the results carry the record.
 
@@ -41,13 +41,13 @@ When worktree setup moves execution, use the actual selected source and task-rel
 Per task, in order:
 
 1. Record the task's base commit and baseline in the ledger.
-2. Implement the task in the main session. Follow the task source and global constraints, use `sdlc-tdd` for testable changes, and apply `sdlc-senior-engineer` for the smallest complete change. Run the covering tests and the repo's relevant lint.
+2. Implement the task in the session that loads the skill. Follow the task source and global constraints, use `sdlc-tdd` for testable changes, and apply `sdlc-senior-engineer` for the smallest complete change. Run the covering tests and the repo's relevant lint.
 3. Record the exact changes and test evidence in the ledger. If a commit is authorized, commit the task change and record the resulting SHA. Never stage or commit without explicit authorization.
 4. Review the task change in a separate pass against the actual task source and its attributable change - the recorded commit range, or the attributable working-tree diff against its baseline. Record `review: findings` or `review: passed` in the ledger.
-5. For each Critical or Significant finding, use `sdlc-senior-engineer`'s disposition rules. Fix safe in-scope findings in the main session, re-run the covering tests, and re-review the full change. Declined findings keep a one-line reason in the ledger. If a fix crosses the design or scope boundary, or a policy or plan conflict needs a ruling, record `awaiting-human` and wait for the human. Never mark an escalated task done.
+5. For each Critical or Significant finding, use `sdlc-senior-engineer`'s disposition rules. Fix safe in-scope findings in the session that loads the skill, re-run the covering tests, and re-review the full change. Declined findings keep a one-line reason in the ledger. If a fix crosses the design or scope boundary, or a policy or plan conflict needs a ruling, record `awaiting-human` and wait for the human. Never mark an escalated task done.
 6. Continue to the next task only when the current task's review is `passed` for its current change identity and no human ruling is open. Minor findings are recorded for the final review.
 
-When no tasks remain, create the ledger's `final-review` record, then review the whole attributable change, including uncommitted changes where applicable, with any supplied policy context and source status. Triage the recorded Minor findings. Apply authorized fixes in the main session, re-run the covering tests, re-review the changed bytes, and record the result until `final-review` is `done` with `review: passed`. Report the resulting state; the human chooses subsequent verification or PR work.
+When no tasks remain, create the ledger's `final-review` record, then review the whole attributable change, including uncommitted changes where applicable, with any supplied policy context and source status. Triage the recorded Minor findings. Apply authorized fixes in the session that loads the skill, re-run the covering tests, re-review the changed bytes, and record the result until `final-review` is `done` with `review: passed`. Report the resulting state; the human chooses subsequent verification or PR work.
 
 ## Pre-Flight Input Review
 

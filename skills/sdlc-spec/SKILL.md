@@ -20,6 +20,8 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
+**This skill is used by the agent that loads it.** The conversation, artifacts, and human decisions are already there.
+
 ## Overview
 
 Turn a change into a fully formed **implementation spec** through collaborative dialogue. An approved ticket is strongly recommended; the human's request, an issue, a draft, or another identified source can also ground the spec.
@@ -63,7 +65,7 @@ Scale the design discussion to the change. Even a small change can have an impor
 7. **Write the spec** - save to `sdlc/spec/YYYY-MM-DD-<slug>.md` using the Spec Document Template below
 8. **Spec self-review** - the inline check below
 9. **User reviews the written spec** - ask before proceeding
-10. **Return the spec to the main session** - it owns any authorized staging and commit; review and human approval before planning are strongly recommended
+10. **Hand off the spec** - the session that loads the skill owns any authorized staging and commit; review and human approval before planning are strongly recommended
 
 Revisit steps 5-6 when the human changes a consequential decision. If the human chooses a draft before a decision is settled, record the uncertainty rather than inventing a ruling. At step 9, wording-only or in-scope clarification returns to step 7; a requested consequential change returns to step 5.
 
@@ -148,7 +150,7 @@ When available, consult `sdlc-artifacts` for the shared contract. The spec templ
 
 Write the design or explicitly requested draft to `sdlc/spec/YYYY-MM-DD-<slug>.md` using the **Spec Document Template** below. Record unresolved choices rather than presenting them as validated. (User preferences for spec location override this default.)
 
-**Commit ownership:** the main session owns all git staging and commits. The spec-writing skill writes the file and must not stage or commit it. Before committing, the main session gathers any required human approval and confirms the exact artifact bytes being approved.
+**Commit ownership:** the session that loads the skill owns all git staging and commits. The spec-writing skill writes the file and must not stage or commit it. Before committing, the session that loads the skill gathers any required human approval and confirms the exact artifact bytes being approved.
 
 ### Spec Document Template
 
@@ -286,4 +288,4 @@ Wait for the response unless the human has already directed the next step. On a 
 
 ## Handoff
 
-Report the spec path and its known review and approval state. Review, human approval, and a commit of the exact bytes are strongly recommended before planning; the human chooses whether to proceed with a draft or known gap. The main session owns any authorized staging and commit and may add decision receipts as defined by `sdlc-artifacts`. This skill invokes no next skill automatically.
+Report the spec path and its known review and approval state. Review, human approval, and a commit of the exact bytes are strongly recommended before planning; the human chooses whether to proceed with a draft or known gap. The session that loads the skill owns any authorized staging and commit and may add decision receipts as defined by `sdlc-artifacts`. This skill invokes no next skill automatically.

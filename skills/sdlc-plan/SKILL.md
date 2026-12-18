@@ -14,6 +14,8 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
+**This skill is used by the agent that loads it.** The conversation, artifacts, and human decisions are already there.
+
 ## Overview
 
 Decompose a change into bite-sized tasks. A reviewed, approved, committed spec is strongly recommended; a ticket, issue, draft, or the human's request plus project evidence can also ground the plan. DRY. YAGNI. TDD where chosen.
@@ -76,8 +78,8 @@ A task is the smallest unit that carries its own test cycle and warrants a separ
 - "Run it to make sure it fails" - step
 - "Implement the minimal code to make the test pass" - step
 - "Run the tests and make sure they pass" - step
-- "Record the task change and test evidence in the ledger" - main-session execution step
-- **Review:** "Main session reviews the task change in a separate pass and commits it when authorized" - the implementation pass does not execute or check this item
+- "Record the task change and test evidence in the ledger" - loading-session execution step
+- **Review:** "The session that loads the skill reviews the task change in a separate pass and commits it when authorized" - the implementation pass does not execute or check this item
 
 ## Plan Document Header
 
@@ -162,7 +164,7 @@ Expected: PASS
 
 - [ ] **Step 5: Record the task change and test evidence in the ledger**
 
-**After task implementation:** The main session records the task change and test
+**After task implementation:** The session that loads the skill records the task change and test
 evidence in the ledger, runs the separate task review, and commits only when
 authorized. If a review fix crosses a design or scope boundary, or needs a human
 ruling, record it as awaiting-human.
@@ -214,6 +216,6 @@ If you find issues, fix them inline. No need to re-review - just fix and move on
 
 After the final edit and self-review, validate the plan with `sdlc-artifacts` when available. Report mismatches or an unavailable validator; do not claim a check ran when it did not.
 
-Report the plan path and its known review and approval state. Review, human approval, and a commit of the exact bytes are strongly recommended before execution; the human may choose to proceed with a draft or known gap. The main session owns any authorized staging and commit and may add decision receipts as defined by `sdlc-artifacts`. This skill invokes no next skill automatically.
+Report the plan path and its known review and approval state. Review, human approval, and a commit of the exact bytes are strongly recommended before execution; the human may choose to proceed with a draft or known gap. The session that loads the skill owns any authorized staging and commit and may add decision receipts as defined by `sdlc-artifacts`. This skill invokes no next skill automatically.
 
-**Commit ownership:** the main session owns all git staging and commits. This skill writes the plan and must not stage or commit it.
+**Commit ownership:** the session that loads the skill owns all git staging and commits. This skill writes the plan and must not stage or commit it.

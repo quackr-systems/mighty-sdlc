@@ -14,9 +14,11 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
+**This skill is used by the agent that loads it.** The conversation, artifacts, and human decisions are already there.
+
 ## Overview
 
-Produces one PRD per invocation at `sdlc/prd/YYYY-MM-DD-<slug>.md`. An approved intent is strongly recommended; the human's request, an issue, a draft, or another identified source can also ground the PRD. The PRD is the **product layer** - WHAT to build and WHY, with measurable success metrics. It is NOT an implementation spec: no architecture, no file paths, no tech stack, no task breakdown. This skill writes only; the main session owns any authorized staging and commit.
+Produces one PRD per invocation at `sdlc/prd/YYYY-MM-DD-<slug>.md`. An approved intent is strongly recommended; the human's request, an issue, a draft, or another identified source can also ground the PRD. The PRD is the **product layer** - WHAT to build and WHY, with measurable success metrics. It is NOT an implementation spec: no architecture, no file paths, no tech stack, no task breakdown. This skill writes only; the session that loads the skill owns any authorized staging and commit.
 
 ## Inputs and Boundary
 
@@ -102,4 +104,4 @@ Fix any issues inline. No need to re-review - just fix and move on.
 
 After the final edit, validate the PRD with `sdlc-artifacts` when available. Report mismatches or an unavailable validator; do not claim a check ran when it did not.
 
-Close by naming the PRD path and its state. Review, human approval, and a commit of the exact bytes are strongly recommended before using it downstream; the main session owns any authorized staging and commit and may add a decision receipt as defined by `sdlc-artifacts`. The human chooses whether to use `sdlc-refine` or another next step.
+Close by naming the PRD path and its state. Review, human approval, and a commit of the exact bytes are strongly recommended before using it downstream; the session that loads the skill owns any authorized staging and commit and may add a decision receipt as defined by `sdlc-artifacts`. The human chooses whether to use `sdlc-refine` or another next step.

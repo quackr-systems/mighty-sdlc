@@ -7,6 +7,8 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
+**This skill is used by the agent that loads it.** The conversation, artifacts, and human decisions are already there.
+
 ## Overview
 
 Write one architecture decision record per invocation and, only when the human names a qualifying prior ADR, update that prior's supersession status. Product decisions belong in a PRD. This optional standalone skill does not start another phase or stage or commit files.
@@ -69,4 +71,4 @@ All status transitions other than creation and the named supersession above are 
 
 After the final edit and any supersession, run `sh "<sdlc-artifacts skill directory>/scripts/validate.sh" adr <new-adr-path>` and validate the prior too if it was edited. Check the one-sentence decision and any supersession lines against the rules above. If validation fails, fix only this invocation's edits and rerun; never override a human-owned date, status, filename, or location to pass. If it cannot be fixed or the validator is unavailable or exits 2, report the blocker and every file edited, leaving the edits for human disposition. Never report validation as passed when it did not run.
 
-Report the ADR path, validation result, and every prior file edited or reason supersession did not occur. The main session owns any later human review, staging, and commit; this skill performs none of them.
+Report the ADR path, validation result, and every prior file edited or reason supersession did not occur. The session that loads the skill owns any later human review, staging, and commit; this skill performs none of them.

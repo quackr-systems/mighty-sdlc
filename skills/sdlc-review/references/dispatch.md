@@ -36,7 +36,7 @@ The assembled prompt is self-contained; the lens reads the supplied review input
 
 **spec:** Consumer = `sdlc-plan`, which will decompose the spec into implementation tasks. Artifact = the task list it produces. The spec is the source of truth for what to build; a gap in the spec becomes a gap in every downstream artifact.
 
-**plan:** Consumer = `sdlc-implement`, which will execute the plan task by task in the main session. Artifact = the implementation diff. An ambiguous task description can cause a wrong implementation. When a spec is supplied alongside the plan, verify task coverage against it without assuming its approval state.
+**plan:** Consumer = `sdlc-implement`, which will execute the plan task by task in the session running the review. Artifact = the implementation diff. An ambiguous task description can cause a wrong implementation. When a spec is supplied alongside the plan, verify task coverage against it without assuming its approval state.
 
 **ticket:** Consumer = `sdlc-spec`, which will write an implementation spec from the ticket. Artifact = the spec. The ticket is the grounding document: its PR/AC ids are the contract the spec must cite. A broken id link in the ticket becomes a traceability gap in the spec.
 

@@ -7,6 +7,8 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
+**This skill is used by the agent that loads it.** The conversation, artifacts, and human decisions are already there.
+
 ## Overview
 
 After a change ships, pull post-deploy signals and report what they show against available expectations. Intent and acceptance criteria are strongly recommended, not required; the human may supply expectations and deployment context directly.
@@ -110,7 +112,7 @@ Start with a `# <title>` heading, followed by these `##` headings in order:
 
 After the final edit, validate the report with `sdlc-artifacts` when available. Report mismatches or an unavailable validator without changing the observation verdict; do not claim a check ran when it did not.
 
-If the main session records a receipt for the structural validation, use the existing run ID when available; otherwise use this report's own dated slug as the run ID. Use actor `sdlc-artifacts`. This records the report's shape only; it is not a claim that the deployment is healthy or a human approval. This skill never commits the report itself.
+If the session that loads the skill records a receipt for the structural validation, use the existing run ID when available; otherwise use this report's own dated slug as the run ID. Use actor `sdlc-artifacts`. This records the report's shape only; it is not a claim that the deployment is healthy or a human approval. This skill never commits the report itself.
 
 ## Loop-Closer
 

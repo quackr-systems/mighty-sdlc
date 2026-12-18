@@ -7,6 +7,8 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
+**This skill is used by the agent that loads it.** The conversation, artifacts, and human decisions are already there.
+
 ## Overview
 
 Write one RFC per invocation, combining all named sources into one document. An RFC proposes a direction for discussion; it is not an implementation plan, a PRD, or an architecture decision record. This is an optional standalone skill and does not start another phase or stage or commit files.
@@ -54,4 +56,4 @@ Fill each section from the request and named sources; do not invent facts or lea
 
 After the final edit, run `sh "<sdlc-artifacts skill directory>/scripts/validate.sh" rfc <path>`. If validation fails, fix only this invocation's edits and rerun; never override a human-owned date, status, filename, or location to pass. If the validator is unavailable or exits 2, report the blocker. Never report validation as passed when it did not run.
 
-Report the RFC path, validation result, and any open questions. The main session owns any later human review, staging, and commit; this skill performs none of them.
+Report the RFC path, validation result, and any open questions. The session that loads the skill owns any later human review, staging, and commit; this skill performs none of them.

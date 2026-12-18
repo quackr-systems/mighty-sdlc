@@ -15,9 +15,11 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
+**This skill is used by the agent that loads it.** The conversation, artifacts, and human decisions are already there.
+
 ## Overview
 
-sdlc-brainstorm turns an unformed idea into a durable intent artifact at `sdlc/intent/YYYY-MM-DD-<slug>.md`, so the thinking survives past the conversation and the design phase has something concrete to act on. One skill, three modes - diverge, harden, codify - selected by the idea's state, not by a separate invocation. It is conversational only: it asks, records, and hands off; it never designs, plans, or builds. The main session owns any human approval, staging, and commit for the artifact. The skill only writes it.
+sdlc-brainstorm turns an unformed idea into a durable intent artifact at `sdlc/intent/YYYY-MM-DD-<slug>.md`, so the thinking survives past the conversation and the design phase has something concrete to act on. One skill, three modes - diverge, harden, codify - selected by the idea's state, not by a separate invocation. It is conversational only: it asks, records, and hands off; it never designs, plans, or builds. The session that loads the skill owns any human approval, staging, and commit for the artifact. The skill only writes it.
 
 The WHAT/HOW boundary applies in every mode: capture what is wanted, why, and under which constraints - never how to build it. How is the design phase's job.
 
@@ -117,4 +119,4 @@ First turn terse: the scoping question plus at most one alternative. After that,
 
 After the final edit, validate the intent with `sdlc-artifacts` when available. Report mismatches or an unavailable validator; do not claim a check ran when it did not.
 
-Close the session by naming the artifact path and the boundary. Review, human approval, and a commit of the exact intent bytes are strongly recommended before using it downstream; the main session owns any authorized staging and commit and may add a decision receipt as defined by `sdlc-artifacts`. The human chooses the next step. Use `draft` for a new artifact; preserve an existing artifact's status as directed above. Do not invent a new artifact status or treat `rejected` as approved.
+Close the session by naming the artifact path and the boundary. Review, human approval, and a commit of the exact intent bytes are strongly recommended before using it downstream; the session that loads the skill owns any authorized staging and commit and may add a decision receipt as defined by `sdlc-artifacts`. The human chooses the next step. Use `draft` for a new artifact; preserve an existing artifact's status as directed above. Do not invent a new artifact status or treat `rejected` as approved.
