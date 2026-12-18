@@ -49,7 +49,7 @@ Consult `sdlc-artifacts` for the shared contract and rules. This skill requires 
 
 ## Mandatory Spine
 
-Start the PRD with a `# <title>` heading. When available, `sdlc-artifacts` provides the shared document contract.
+Start the PRD with a `# <title>` heading. The installed `sdlc-artifacts` skill provides the shared document contract.
 
 Eight sections, exact, in this order:
 
