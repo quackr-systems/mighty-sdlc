@@ -93,7 +93,7 @@ Optional `sdlc/config.json` in the target repository being developed stores repe
 }
 ```
 
-Each skill is independently invokeable and ends at its own output. A skill never invokes the next phase automatically. The main session owns all git operations: it gathers any human approval, stages the exact approved artifact bytes, and commits them. Decision trailers from `sdlc-artifacts` may be included as receipts; they are not access control. Phase skills may read or write files but never stage or commit; review subagents read only and report findings. Typical outputs when the human chooses to use the phases:
+Each skill is independently invokeable and is used by the session that loads the skill. A skill never invokes the next phase automatically. The session that loads the skill owns all git operations: it gathers any human approval, stages the exact approved artifact bytes, and commits them. Decision trailers from `sdlc-artifacts` may be included as receipts; they are not access control. Skills may read or write files; the session that loads them performs any authorized staging, commit, merge, or push described by the skill. `sdlc-review` dispatches its reviewer lenses as subagents; review subagents read only and report findings. Typical outputs when the human chooses to use the phases:
 
 - **`sdlc-brainstorm`** → `sdlc/intent/` - the idea, grounded and written down
 - **`sdlc-design`** → `sdlc/prd/` - the product layer: what and why
@@ -110,7 +110,7 @@ Each skill is independently invokeable and ends at its own output. A skill never
 <details>
 <summary>Phase flow and supporting-skill map</summary>
 
-The phase skills chain through artifacts, and each skill is invoked directly. Supporting skills attach around the phases.
+The phase skills chain through artifacts. Supporting skills attach around the phases.
 
 ```mermaid
 flowchart TD
@@ -178,7 +178,7 @@ Discovery is automatic: any `skills/<name>/SKILL.md` (or up to two category leve
 | `sdlc-refine` | Breaks scoped requirements into tickets at `sdlc/ticket/`. |
 | `sdlc-spec` | Writes an implementation spec at `sdlc/spec/`. |
 | `sdlc-plan` | Writes a task-by-task plan at `sdlc/plan/`. |
-| `sdlc-implement` | Executes a plan task by task in the main session, with task reviews and an on-disk ledger. |
+| `sdlc-implement` | Executes a plan task by task in the session that loads the skill, with task reviews and an on-disk ledger. |
 | `sdlc-verify` | Assesses a built change and recommends READY TO MERGE or NOT READY. |
 | `sdlc-deploy` | Merges on human authorization and reports the deployed state. |
 | `sdlc-observe` | Correlates post-deploy signals against available expectations. |

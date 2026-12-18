@@ -110,7 +110,7 @@ Start with a `# <title>` heading, followed by these `##` headings in order:
 
 After the final edit, validate the report with `sdlc-artifacts` when available. Report mismatches or an unavailable validator without changing the observation verdict; do not claim a check ran when it did not.
 
-If the main session records a receipt for the structural validation, use the existing run ID when available; otherwise use this report's own dated slug as the run ID. Use actor `sdlc-artifacts`. This records the report's shape only; it is not a claim that the deployment is healthy or a human approval. This skill never commits the report itself.
+If the session that loads the skill records a receipt for the structural validation, use the existing run ID when available; otherwise use this report's own dated slug as the run ID. Use actor `sdlc-artifacts`. This records the report's shape only; it is not a claim that the deployment is healthy or a human approval. This skill never commits the report itself.
 
 ## Loop-Closer
 

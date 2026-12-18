@@ -54,4 +54,4 @@ Fill each section from the request and named sources; do not invent facts or lea
 
 After the final edit, run `sh "<sdlc-artifacts skill directory>/scripts/validate.sh" rfc <path>`. If validation fails, fix only this invocation's edits and rerun; never override a human-owned date, status, filename, or location to pass. If the validator is unavailable or exits 2, report the blocker. Never report validation as passed when it did not run.
 
-Report the RFC path, validation result, and any open questions. The main session owns any later human review, staging, and commit; this skill performs none of them.
+Report the RFC path, validation result, and any open questions. The session that loads the skill owns any later human review, staging, and commit; this skill performs none of them.
