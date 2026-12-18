@@ -3,7 +3,6 @@ set -eu
 
 root=$(CDPATH='' cd -P "$(dirname "$0")/.." && pwd -P)
 validator=$root/skills/sdlc-artifacts/scripts/validate.sh
-approval=$root/skills/sdlc-artifacts/scripts/approval.sh
 shell=${SDLC_TEST_SHELL:-sh}
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/sdlc-artifacts.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
@@ -22,7 +21,7 @@ expect() {
   count=$((count + 1))
 }
 
-for script in validate.sh approval.sh validate.awk approval.awk; do
+for script in validate.sh validate.awk; do
   expect 0 test -f "$root/skills/sdlc-artifacts/scripts/$script"
   expect 1 test -e "$root/skills/sdlc-artifacts/$script"
 done
@@ -379,93 +378,21 @@ for pair in brainstorm:intent design:prd refine:ticket spec:spec plan:plan verif
   grep -F "sdlc/$kind/" "$skill" > /dev/null
 done
 
-# Check each skill as an isolated installation, not through its sibling skill.
-for name in sdlc-spec sdlc-plan sdlc-review sdlc-senior-engineer sdlc-verify; do
-  mkdir -p "$tmp/isolated/$name"
-  cp -R "$root/skills/$name" "$tmp/isolated/$name/"
+shared=$root/skills/sdlc-artifacts/references/shared-rules.md
+expect 0 test -f "$shared"
+for heading in '## Citation Rules' '## Output Path Collisions' '## Dependency Rule' '## Resolve and Pin the Target'; do
+  expect 0 grep -F "$heading" "$shared"
 done
-
-section() {
-  awk -v heading="$1" '
-    $0 == heading { found++; active = 1 }
-    active && $0 ~ /^## / && $0 != heading { active = 0 }
-    active && $0 ~ /^<!-- Keep in sync with / { next }
-    active { print }
-    END { if (found != 1) exit 1 }
-  ' "$2"
-}
-
-comment_above() {
-  awk -v heading="$1" -v comment="$2" '
-    $0 == heading { found++; if (previous != comment) exit 1 }
-    NF { previous = $0 }
-    END { if (found != 1) exit 1 }
-  ' "$3"
-}
-
-spec=$tmp/isolated/sdlc-spec/sdlc-spec/SKILL.md
-plan_skill=$tmp/isolated/sdlc-plan/sdlc-plan/SKILL.md
-pr=$tmp/isolated/sdlc-review/sdlc-review/references/pr.md
-review=$tmp/isolated/sdlc-senior-engineer/sdlc-senior-engineer/references/review.md
-senior=$tmp/isolated/sdlc-senior-engineer/sdlc-senior-engineer/SKILL.md
-verify_skill=$tmp/isolated/sdlc-verify/sdlc-verify/SKILL.md
-expect 0 section '## Citation Rules' "$spec"
-cp "$tmp/output" "$tmp/spec-citations"
-expect 0 section '## Citation Rules' "$plan_skill"
-cp "$tmp/output" "$tmp/plan-citations"
-expect 0 cmp "$tmp/spec-citations" "$tmp/plan-citations"
-expect 0 comment_above '## Citation Rules' '<!-- Keep in sync with skills/sdlc-plan/SKILL.md: Citation Rules. -->' "$spec"
-expect 0 comment_above '## Citation Rules' '<!-- Keep in sync with skills/sdlc-spec/SKILL.md: Citation Rules. -->' "$plan_skill"
-expect 0 awk '/sdlc-spec/ && $0 !~ /^<!--/ { exit 1 }' "$plan_skill"
-expect 0 section '## Resolve and Pin the Target' "$pr"
-cp "$tmp/output" "$tmp/pr-target"
-expect 0 section '## Resolve and Pin the Target' "$review"
-cp "$tmp/output" "$tmp/review-target"
-expect 0 cmp "$tmp/pr-target" "$tmp/review-target"
-expect 0 comment_above '## Resolve and Pin the Target' '<!-- Keep in sync with skills/sdlc-senior-engineer/references/review.md: Resolve and Pin the Target. -->' "$pr"
-expect 0 comment_above '## Resolve and Pin the Target' '<!-- Keep in sync with skills/sdlc-review/references/pr.md: Resolve and Pin the Target. -->' "$review"
-expect 1 grep -F 'follow `sdlc-review/references/pr.md`' "$review"
-expect 0 grep -F 'base branch name' "$tmp/review-target"
-expect 0 grep -F 'source digest before and after copying' "$tmp/review-target"
-expect 0 grep -F 'PR title and body' "$tmp/review-target"
-expect 0 grep -F 'If the base branch name, either SHA, title, or body changed, a captured source is stale' "$tmp/review-target"
-expect 0 grep -F 'Check criteria and referenced artifacts independently of PR SHAs' "$tmp/review-target"
-expect 0 grep -F 'If read-only access cannot be enforced or a copy changes or cannot be verified' "$tmp/review-target"
-expect 0 grep -F 'before applying findings or posting' "$tmp/review-target"
-expect 0 grep -F 'after fix edits have begun' "$tmp/review-target"
-expect 0 grep -F 'three consecutive' "$tmp/review-target"
-expect 0 grep -F 'Do not execute PR code during review.' "$tmp/review-target"
-expect 0 grep -Fi 'referenced artifact' "$tmp/review-target"
-expect 0 section '## Output Path Collisions' "$spec"
-cp "$tmp/output" "$tmp/spec-collision"
-expect 0 section '## Output Path Collisions' "$plan_skill"
-cp "$tmp/output" "$tmp/plan-collision"
-expect 0 cmp "$tmp/spec-collision" "$tmp/plan-collision"
-expect 0 section '## Output Path Collisions' "$verify_skill"
-cp "$tmp/output" "$tmp/verify-collision"
-expect 0 cmp "$tmp/spec-collision" "$tmp/verify-collision"
-expect 0 comment_above '## Output Path Collisions' '<!-- Keep in sync with skills/sdlc-plan/SKILL.md and skills/sdlc-verify/SKILL.md: Output Path Collisions. -->' "$spec"
-expect 0 comment_above '## Output Path Collisions' '<!-- Keep in sync with skills/sdlc-spec/SKILL.md and skills/sdlc-verify/SKILL.md: Output Path Collisions. -->' "$plan_skill"
-expect 0 comment_above '## Output Path Collisions' '<!-- Keep in sync with skills/sdlc-spec/SKILL.md and skills/sdlc-plan/SKILL.md: Output Path Collisions. -->' "$verify_skill"
-expect 0 grep -F 'ask whether to revise it or choose another name and wait' "$tmp/spec-collision"
-expect 0 grep -F 'explicitly authorized revision of that exact file' "$tmp/spec-collision"
-expect 0 grep -F 'a path alone is not authorization' "$tmp/spec-collision"
-expect 0 grep -F 'dangling symlinks' "$tmp/spec-collision"
-expect 0 grep -F 'explicit human authorization of its target' "$tmp/spec-collision"
-expect 0 grep -F 'If the target changes, stop and ask again' "$tmp/spec-collision"
-expect 0 grep -F 'Recheck the chosen path' "$tmp/spec-collision"
-expect 0 grep -F 'Do not require new consent merely because an ancestor directory is symlinked' "$tmp/spec-collision"
-expect 1 grep -F 'including a parent component' "$tmp/spec-collision"
-expect 0 grep -F 'read and identify its exact bytes' "$tmp/spec-collision"
-expect 0 grep -F 'If those bytes change or become unreadable before writing, stop and ask' "$tmp/spec-collision"
-expect 0 grep -F 'do not claim it approves changed bytes' "$tmp/spec-collision"
-dependency_rule='Before adding a dependency, use the first option that fully works: an existing codebase helper or pattern; the standard library or a platform feature; then an installed dependency. Never add a dependency for a few lines.'
-for skill in "$spec" "$plan_skill" "$senior"; do
-  expect 0 grep -F "$dependency_rule" "$skill"
+for rule in 'Point at existing code; do not reproduce it.' 'working tree (uncommitted)' 'Treat existing files, existing or dangling symlinks, and other nonregular destinations as occupied' 'Never write to another nonregular destination' 'Make the copies read-only to every reviewer' 'if read-only access or verification cannot be enforced' 'missing or unreadable' 'unstable during capture' 'for a one-shot review, withhold a ship verdict' 'Before adding a dependency, use the first option that fully works' 'Resolve the requested open pull request' 'Do not execute PR code during review'; do
+  expect 0 grep -F "$rule" "$shared"
 done
-expect 0 comment_above '## Spec Self-Review' '<!-- Keep the dependency scope challenge in sync with skills/sdlc-plan/SKILL.md: Self-Review, and skills/sdlc-senior-engineer/SKILL.md: The Smallest Complete Change. -->' "$spec"
-expect 0 comment_above '## Self-Review' '<!-- Keep the dependency scope challenge in sync with skills/sdlc-spec/SKILL.md: Spec Self-Review, and skills/sdlc-senior-engineer/SKILL.md: The Smallest Complete Change. -->' "$plan_skill"
-expect 0 comment_above '## The Smallest Complete Change' '<!-- Keep the dependency scope challenge in sync with skills/sdlc-spec/SKILL.md: Spec Self-Review, and skills/sdlc-plan/SKILL.md: Self-Review. -->' "$senior"
+for skill in sdlc-spec sdlc-plan sdlc-verify sdlc-refine sdlc-observe sdlc-brainstorm sdlc-design; do
+  expect 0 grep -F 'references/shared-rules.md' "$root/skills/$skill/SKILL.md"
+done
+expect 0 grep -F 'references/shared-rules.md' "$root/skills/sdlc-review/SKILL.md"
+expect 0 grep -F 'references/shared-rules.md' "$root/skills/sdlc-review/references/pr.md"
+expect 0 grep -F 'references/shared-rules.md' "$root/skills/sdlc-senior-engineer/references/review.md"
+expect 0 grep -F 'references/shared-rules.md' "$root/skills/sdlc-senior-engineer/SKILL.md"
 
 for kind in spec plan ticket; do
   expect 0 grep -F "\`sdlc/$kind/\` → $kind" "$root/skills/sdlc-review/SKILL.md"
@@ -484,137 +411,5 @@ for skill in "$root"/skills/sdlc-*/SKILL.md; do
   fi
 done
 grep -F 'name: sdlc-humanize' "$root/skills/sdlc-humanize/SKILL.md" > /dev/null
-
-if command -v git > /dev/null 2>&1; then
-  repo=$tmp/repo
-  mkdir "$repo"
-  git init -q "$repo"
-  cd "$repo"
-  git config user.name Tester
-  git config user.email test@example.com
-  printf '# Document\n' > artifact.md
-  expect 1 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
-  git add artifact.md
-  expect 2 "$shell" "$approval" make human artifact.md --run run-1 --actor '   '
-  printf '# Worktree differs from the staged receipt\n' > artifact.md
-  expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
-  printf '# Document\n' > artifact.md
-  expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
-  human=$(cat "$tmp/output")
-  expect 0 "$shell" "$approval" make machine artifact.md --run run-1 --actor review-panel
-  machine=$(cat "$tmp/output")
-  git commit -q -m 'Approve' -m "$human
-$machine"
-  expect 0 "$shell" "$approval" check human artifact.md --run run-1
-  expect 0 "$shell" "$approval" check human artifact.md
-  grep -F 'run run-1' "$tmp/output" > /dev/null
-  expect 2 "$shell" "$approval" check human artifact.md --run run-1 --decision approved
-  expect 0 "$shell" "$approval" check machine artifact.md --run run-1 --actor review-panel
-  expect 1 "$shell" "$approval" check machine artifact.md --run run-1 --actor other-gate
-  expect 1 "$shell" "$approval" check human artifact.md --run wrong-run
-  printf '# Changed\n' > artifact.md
-  expect 0 "$shell" "$approval" check human artifact.md --run run-1
-  git add artifact.md
-  expect 0 "$shell" "$approval" check human artifact.md --run run-1
-  git commit -q -m 'Change without approval'
-  expect 1 "$shell" "$approval" check human artifact.md --run run-1
-  grep -F 'stale' "$tmp/output" > /dev/null
-  expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
-  human=$(cat "$tmp/output")
-  git commit -q --allow-empty -m 'Approve' -m "$human"
-  expect 0 "$shell" "$approval" check human artifact.md --run run-1
-  expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer --decision rejected
-  rejection=$(cat "$tmp/output")
-  git commit -q --allow-empty -m 'Reject' -m "$rejection"
-  expect 0 "$shell" "$approval" check human artifact.md --run run-1
-  grep -F 'rejected' "$tmp/output" > /dev/null
-  expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
-  human=$(cat "$tmp/output")
-  git commit -q --allow-empty -m 'Approve again' -m "$human"
-  git commit -q --allow-empty -m 'Malformed decision' -m 'SDLC-Approval: malformed'
-  expect 0 "$shell" "$approval" check human artifact.md --run run-1
-  expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
-  human=$(cat "$tmp/output")
-  git commit -q --allow-empty -m 'Approve again' -m "$human"
-  bad=$(printf '%s\n' "$human" | sed 's/|approved|/|rejecte|/')
-  git commit -q --allow-empty -m 'Invalid decision' -m "$bad"
-  expect 1 "$shell" "$approval" check human artifact.md --run run-1
-  grep -F 'invalid' "$tmp/output" > /dev/null
-  expect 0 "$shell" "$approval" make machine artifact.md --run run-1 --actor review-panel --decision superseded
-  machine=$(cat "$tmp/output")
-  git commit -q --allow-empty -m 'Record machine decision' -m "$machine"
-  expect 0 "$shell" "$approval" check machine artifact.md --run run-1
-  grep -F 'decision superseded' "$tmp/output" > /dev/null
-  expect 0 "$shell" "$approval" make human artifact.md --run run-1 --actor reviewer
-  human=$(cat "$tmp/output")
-  git commit -q --allow-empty -m 'Malformed target receipt' -m "$human|extra"
-  expect 1 "$shell" "$approval" check human artifact.md --run run-1
-  grep -F 'malformed' "$tmp/output" > /dev/null
-  mkdir subdir
-  printf '# Another document\n' > subdir/artifact.md
-  git add subdir/artifact.md
-  cd subdir
-  expect 0 "$shell" "$approval" make machine artifact.md --run run-2 --actor review-panel
-  machine=$(cat "$tmp/output")
-  git commit -q -m 'Machine review' -m "$machine"
-  expect 0 "$shell" "$approval" check machine artifact.md --run run-2 --actor review-panel
-  expect 1 "$shell" "$approval" check human artifact.md --run run-2
-  rm artifact.md
-  expect 0 "$shell" "$approval" check machine artifact.md --run run-2 --actor review-panel
-  expect 2 "$shell" "$approval" make machine artifact.md --run run-2 --actor review-panel
-  cd "$repo"
-  rmdir subdir
-  expect 0 "$shell" "$approval" check machine subdir/artifact.md --run run-2 --actor review-panel
-  expect 0 "$shell" "$approval" check machine "$repo/subdir/artifact.md" --run run-2
-  expect 2 "$shell" "$approval" make machine subdir/artifact.md --run run-2 --actor review-panel
-  expect 2 "$shell" "$approval" check machine "$repo/../outside/artifact.md" --run run-2
-  expect 2 "$shell" "$approval" check machine "$repo/missing/../../outside/artifact.md" --run run-2
-  ln -s "$tmp" subdir
-  expect 2 "$shell" "$approval" check machine subdir/artifact.md --run run-2
-  rm subdir
-  mkdir subdir
-  ln -s "$tmp/missing" subdir/artifact.md
-  expect 2 "$shell" "$approval" check machine subdir/artifact.md --run run-2
-  rm subdir/artifact.md
-  expect 1 "$shell" "$approval" check machine subdir/not-at-head.md --run run-2
-  ln -s target.md link.md
-  git add link.md
-  link_object=$(git rev-parse --verify :link.md)
-  git commit -q -m 'Record symlink' -m "SDLC-Approval: human|run-link|$link_object|reviewer|approved|link.md"
-  rm link.md
-  expect 2 "$shell" "$approval" check human link.md --run run-link
-  cd "$tmp"
-  crlf=$tmp/crlf-repo
-  mkdir "$crlf"
-  git init -q "$crlf"
-  cd "$crlf"
-  git config user.name Tester
-  git config user.email test@example.com
-  git config core.autocrlf true
-  printf '# Document\r\n' > artifact.md
-  git add artifact.md
-  expect 0 "$shell" "$approval" make human artifact.md --run run-3 --actor reviewer
-  human=$(cat "$tmp/output")
-  git commit -q -m 'Approve line endings' -m "$human"
-  expect 0 "$shell" "$approval" check human artifact.md --run run-3
-  sha256_repo=$tmp/sha256-repo
-  mkdir "$sha256_repo"
-  if git init -q --object-format=sha256 "$sha256_repo" > /dev/null 2>&1; then
-    cd "$sha256_repo"
-    git config user.name Tester
-    git config user.email test@example.com
-    printf '# Document\n' > artifact.md
-    git add artifact.md
-    expect 0 "$shell" "$approval" make human artifact.md --run run-4 --actor reviewer
-    human=$(cat "$tmp/output")
-    printf '%s\n' "$human" | awk -F '[|]' 'length($3) != 64 { exit 1 }'
-    git commit -q -m 'Approve SHA-256 repository' -m "$human"
-    expect 0 "$shell" "$approval" check human artifact.md --run run-4
-  else
-    printf '%s\n' 'SKIP: Git does not support SHA-256 repositories'
-  fi
-else
-  printf '%s\n' 'SKIP: Git unavailable; approval tests not run'
-fi
 
 printf 'PASS: %s checks using %s\n' "$count" "$shell"
