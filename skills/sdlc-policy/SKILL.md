@@ -5,7 +5,7 @@ description: 'Identifies policy guidance relevant to a task. Use when asking wha
 
 When available, invoke `sdlc-humanize` before emitting or finalizing human-facing prose and follow its ship-point contract. If unavailable, skip the pass and continue.
 
-**This skill is used by the agent that loads it.** The conversation, artifacts, and human decisions are already there.
+**This skill is used by the agent that loads it.**
 
 ## Overview
 

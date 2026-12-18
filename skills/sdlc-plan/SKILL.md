@@ -14,7 +14,7 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
-**This skill is used by the agent that loads it.** The conversation, artifacts, and human decisions are already there.
+**This skill is used by the agent that loads it.**
 
 ## Overview
 
@@ -78,7 +78,7 @@ A task is the smallest unit that carries its own test cycle and warrants a separ
 - "Run it to make sure it fails" - step
 - "Implement the minimal code to make the test pass" - step
 - "Run the tests and make sure they pass" - step
-- "Record the task change and test evidence in the ledger" - loading-session execution step
+- "Record the task change and test evidence in the ledger" - step performed by the session that loads the skill
 - **Review:** "The session that loads the skill reviews the task change in a separate pass and commits it when authorized" - the implementation pass does not execute or check this item
 
 ## Plan Document Header

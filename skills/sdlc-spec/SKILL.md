@@ -20,7 +20,7 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
-**This skill is used by the agent that loads it.** The conversation, artifacts, and human decisions are already there.
+**This skill is used by the agent that loads it.**
 
 ## Overview
 
@@ -65,7 +65,7 @@ Scale the design discussion to the change. Even a small change can have an impor
 7. **Write the spec** - save to `sdlc/spec/YYYY-MM-DD-<slug>.md` using the Spec Document Template below
 8. **Spec self-review** - the inline check below
 9. **User reviews the written spec** - ask before proceeding
-10. **Hand off the spec** - the session that loads the skill owns any authorized staging and commit; review and human approval before planning are strongly recommended
+10. **Report and hand off the spec** - report its path and known review and approval state; the session that loads the skill owns any authorized staging and commit; review and human approval before planning are strongly recommended
 
 Revisit steps 5-6 when the human changes a consequential decision. If the human chooses a draft before a decision is settled, record the uncertainty rather than inventing a ruling. At step 9, wording-only or in-scope clarification returns to step 7; a requested consequential change returns to step 5.
 

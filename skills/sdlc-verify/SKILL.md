@@ -7,7 +7,7 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
-**This skill is used by the agent that loads it.** The conversation, artifacts, and human decisions are already there.
+**This skill is used by the agent that loads it.**
 
 ## Overview
 
@@ -43,7 +43,7 @@ A **failing test** is a red signal: report it and recommend a fix or further inv
 
 For a PR, run `sdlc-review` in **PR target** mode on the identified PR, with the criteria home (plan or spec) when available. Follow its full pinned-diff, read-only source confinement, untrusted-input, and PR freshness safeguards; do not fall back to implementation or diff mode if they cannot be met. Compare the review's actual base and head with the verification target and the other signals' identities. If they differ, the review scope cannot be tied to the verification target: report the mismatch and do not count it as a green signal for that target. If the review or its identity is unavailable, report it as unrun or unassociated, not green.
 
-For a non-PR branch, run `sdlc-review` in **implementation mode** on the landing diff, with its criteria home as the second file. Without a criteria home, use **diff mode** and record that the review has no criteria home. In either route, lens model selections come from `sdlc/config.json` or the human, the `sdlc-review` panel dispatches its lenses as subagents, and the review returns APPROVED or NEEDS REVISION.
+For a non-PR branch, run `sdlc-review` in **implementation mode** on the landing diff, with its criteria home as the second file. Without a criteria home, use **diff mode** and record that the review has no criteria home. In either route, lens model selections come from `sdlc/config.json` or the human, the `sdlc-review` panel dispatches its lenses as subagents, and the review returns APPROVED or NEEDS REVISION. This signal is read-only; `sdlc-verify`'s no-commit rule still applies.
 
 - **APPROVED** → green signal only when the review is associated with the verification target; for a PR, its base and head must match the target with no unresolved scope or identity mismatch.
 - **NEEDS REVISION** → red signal. Report the findings without fixing them here; the human chooses the fix route.

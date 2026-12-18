@@ -93,7 +93,7 @@ Optional `sdlc/config.json` in the target repository being developed stores repe
 }
 ```
 
-Each skill is independently invokeable and is used by the agent that loads it. A skill never invokes the next phase automatically. The session that loads the skill owns all git operations: it gathers any human approval, stages the exact approved artifact bytes, and commits them. Decision trailers from `sdlc-artifacts` may be included as receipts; they are not access control. All skills may read or write files but never stage or commit. `sdlc-review` dispatches its reviewer lenses as subagents; review subagents read only and report findings. Typical outputs when the human chooses to use the phases:
+Each skill is independently invokeable and is used by the agent that loads it. A skill never invokes the next phase automatically. The session that loads the skill owns all git operations: it gathers any human approval, stages the exact approved artifact bytes, and commits them. Decision trailers from `sdlc-artifacts` may be included as receipts; they are not access control. Skills may read or write files; the session that loads them performs any authorized staging, commit, merge, or push described by the skill. `sdlc-review` dispatches its reviewer lenses as subagents; review subagents read only and report findings. Typical outputs when the human chooses to use the phases:
 
 - **`sdlc-brainstorm`** → `sdlc/intent/` - the idea, grounded and written down
 - **`sdlc-design`** → `sdlc/prd/` - the product layer: what and why

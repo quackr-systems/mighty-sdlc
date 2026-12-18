@@ -1,6 +1,6 @@
 ---
 name: sdlc-implement
-description: 'Execute a plan or clear task in the loading session with task reviews and an on-disk ledger. Use when a plan or clear task needs execution. Triggers: "execute the plan", "implement the plan", "run the plan".'
+description: 'Execute a plan or clear task in the session that loads the skill with task reviews and an on-disk ledger. Use when a plan or clear task needs execution. Triggers: "execute the plan", "implement the plan", "run the plan".'
 metadata:
   credits:
     project: superpowers
@@ -14,11 +14,13 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
+**This skill is used by the agent that loads it.**
+
 ## Overview
 
 Execute a plan task-by-task in the session that loads the skill, with a separate review pass after each task and a broad whole-branch review at the end.
 
-**Why the loading session:** the session that loads the skill already holds the plan, spec, constraints, and earlier decisions. Keeping implementation there avoids re-explaining context for each task and re-deriving decisions already made, while the on-disk ledger preserves progress across compaction or handoff.
+**Why the session that loads the skill:** the session that loads the skill already holds the plan, spec, constraints, and earlier decisions. Keeping implementation there avoids re-explaining context for each task and re-deriving decisions already made, while the on-disk ledger preserves progress across compaction or handoff.
 
 **Core principle:** implement one task at a time + verify with tests + review the exact change + record the result = a durable, resumable execution record.
 
