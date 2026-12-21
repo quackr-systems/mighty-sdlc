@@ -383,7 +383,7 @@ expect 0 test -f "$shared"
 for heading in '## Citation Rules' '## Artifact Naming' '## Output Path Collisions' '## Dependency Rule' '## Resolve and Pin the Target'; do
   expect 0 grep -F "$heading" "$shared"
 done
-for rule in 'Point at existing code; do not reproduce it.' 'working tree (uncommitted)' 'Slug derivation.' 'If the slug is empty, ask the human for a different title' 'first-creation date' 'complete slug matches the new slug exactly' 'Never write a second file for the same slug' 'Treat existing files, existing or dangling symlinks, and other nonregular destinations as occupied' 'Never write to another nonregular destination' 'Make the copies read-only to every reviewer' 'if read-only access or verification cannot be enforced' 'missing or unreadable' 'unstable during capture' 'for a one-shot review, withhold a ship verdict' 'Before adding a dependency, use the first option that fully works' 'Resolve the requested open pull request' 'Do not execute PR code during review'; do
+for rule in 'Point at existing code; do not reproduce it.' 'working tree (uncommitted)' 'Slug derivation.' 'If the slug is empty, ask the human for a different title' 'local state, not an artifact, and is never tracked' 'first-creation date' 'complete slug matches the new slug exactly' 'Never write a second file for the same slug' 'Treat existing files, existing or dangling symlinks, and other nonregular destinations as occupied' 'Never write to another nonregular destination' 'Make the copies read-only to every reviewer' 'if read-only access or verification cannot be enforced' 'missing or unreadable' 'unstable during capture' 'for a one-shot review, withhold a ship verdict' 'Before adding a dependency, use the first option that fully works' 'Resolve the requested open pull request' 'Do not execute PR code during review'; do
   expect 0 grep -F "$rule" "$shared"
 done
 for skill in sdlc-spec sdlc-plan sdlc-verify sdlc-refine sdlc-observe sdlc-brainstorm sdlc-design sdlc-rfc sdlc-adr; do
@@ -394,6 +394,16 @@ expect 0 grep -F 'references/shared-rules.md' "$root/skills/sdlc-review/referenc
 expect 0 grep -F 'references/shared-rules.md' "$root/skills/sdlc-senior-engineer/references/review.md"
 expect 0 grep -F 'references/shared-rules.md' "$root/skills/sdlc-senior-engineer/SKILL.md"
 expect 1 grep -F 'collision-suffixed' "$root/skills/sdlc-brainstorm/SKILL.md"
+expect 1 grep -F 'Derive the slug by lowercasing' "$root/skills/sdlc-adr/SKILL.md"
+expect 1 grep -F 'dated the day the ADR is written' "$root/skills/sdlc-adr/SKILL.md"
+expect 1 grep -F 'On a different date, the same slug can name' "$root/skills/sdlc-adr/SKILL.md"
+expect 1 grep -F 'Derive the slug by lowercasing' "$root/skills/sdlc-rfc/SKILL.md"
+expect 1 grep -F 'On a different date, the same slug can name' "$root/skills/sdlc-rfc/SKILL.md"
+expect 1 grep -F 'Slug normalization is stable' "$root/skills/sdlc-design/SKILL.md"
+expect 1 grep -F 'The filename date is the date of FIRST creation' "$root/skills/sdlc-design/SKILL.md"
+expect 1 grep -F 'may put the ledger in git' "$root/skills/sdlc-implement/SKILL.md"
+expect 1 grep -F 'never stage it without explicit authorization' "$root/skills/sdlc-implement/SKILL.md"
+expect 0 grep -F 'never stage, commit, or push it' "$root/skills/sdlc-implement/SKILL.md"
 
 for kind in spec plan ticket; do
   expect 0 grep -F "\`sdlc/$kind/\` → $kind" "$root/skills/sdlc-review/SKILL.md"
