@@ -27,6 +27,7 @@ tree() { # tree <root>
   for dir in intent prd rfc adr ticket spec plan verify observation; do
     [ -d "$1/sdlc/$dir" ] && [ -f "$1/sdlc/$dir/.gitkeep" ] || fail "incomplete $1/sdlc/$dir"
   done
+  [ -d "$1/sdlc/state" ] && [ -f "$1/sdlc/state/.gitignore" ] || fail "incomplete $1/sdlc/state"
   count=$((count + 1))
 }
 
@@ -35,9 +36,11 @@ printf 'x\n' > "$tmp/conflict/sdlc/intent"
 
 expect 0 "$shell" "$target" "$tmp/repo"
 tree "$tmp/repo"
-grep -Fq '(9 seeded)' "$tmp/output" || fail 'seed count is not 9'
+grep -Fq '(10 seeded)' "$tmp/output" || fail 'seed count is not 10'
 count=$((count + 1))
-expect 0 test ! -e "$tmp/repo/sdlc/state"
+expect 0 test ! -e "$tmp/repo/sdlc/state/.gitkeep"
+expect 0 grep -Fxq '*' "$tmp/repo/sdlc/state/.gitignore"
+expect 0 grep -Fxq '!.gitignore' "$tmp/repo/sdlc/state/.gitignore"
 expect 0 "$shell" "$target" "$tmp/repo"
 grep -Fq '(0 seeded)' "$tmp/output" || fail 're-run seeded again'
 count=$((count + 1))

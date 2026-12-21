@@ -49,24 +49,28 @@ main() {
 
   seeded=0
   missing=0
-  for dir in intent prd rfc adr ticket spec plan verify observation; do
+  for dir in intent prd rfc adr ticket spec plan verify observation state; do
     target=$root/sdlc/$dir
     if [ -e "$target" ] && [ ! -d "$target" ]; then
       printf 'error: %s is not a directory\n' "$target" >&2
       exit 1
     fi
+    if [ "$dir" = state ]; then marker=.gitignore; else marker=.gitkeep; fi
     if [ "$check" -eq 1 ]; then
-      if [ ! -d "$target" ] || [ ! -e "$target/.gitkeep" ]; then
+      if [ ! -d "$target" ] || [ ! -e "$target/$marker" ]; then
         printf 'missing %s\n' "$target"
         missing=$((missing + 1))
       fi
       continue
     fi
     [ "$dry" -eq 1 ] || mkdir -p "$target"
-    if [ ! -e "$target/.gitkeep" ]; then
+    if [ ! -e "$target/$marker" ]; then
       seeded=$((seeded + 1))
       if [ "$dry" -eq 1 ]; then
         printf 'would create %s\n' "$target"
+      elif [ "$dir" = state ]; then
+        printf '*\n!.gitignore\n' > "$target/.gitignore"
+        printf 'created %s\n' "$target"
       else
         : > "$target/.gitkeep"
         printf 'created %s\n' "$target"

@@ -51,14 +51,14 @@ Run `make lint` to check skill frontmatter, YAML, JSON, shell syntax, and the Ma
 
 Run `npm ci` with Node.js 24, then `make format` to format Markdown, JSON, YAML, and shell scripts. Run `make format-check` to report drift without writing; GitHub Actions runs the check when formatting inputs change. Markdown prose uses one line per paragraph or list item; code fences are not reformatted. Shell scripts use POSIX syntax.
 
-**Scaffold a target repo** - `sh <sdlc-init skill directory>/scripts/init.sh` creates `sdlc/<phase>/` with a `.gitkeep` in each directory; in a session invoke `sdlc-init`. It never overwrites existing files and stops on a path that is a file instead of a directory. `--dry-run` reports without writing; `--check` writes nothing and exits non-zero when the tree is incomplete.
+**Scaffold a target repo** - `sh <sdlc-init skill directory>/scripts/init.sh` creates `sdlc/<phase>/` with a `.gitkeep` in each artifact directory and an ignore-all `.gitignore` in `sdlc/state/`; in a session invoke `sdlc-init`. It never overwrites existing files and stops on a path that is a file instead of a directory. `--dry-run` reports without writing; `--check` writes nothing and exits non-zero when the tree is incomplete.
 
 ## Layout
 
 ```
 skills/<skill-name>/SKILL.md   # one directory per skill, nothing else required
 skills/sdlc-init/scripts/init.sh  # creates the sdlc/ tree in a target repo
-sdlc/                          # per-target-repo artifact home (intent/, prd/, rfc/, adr/, ticket/, spec/, plan/, verify/, observation/)
+sdlc/                          # per-target-repo artifact home (intent/, prd/, rfc/, adr/, ticket/, spec/, plan/, verify/, observation/, state/)
 skills.sh.json                 # optional: grouping metadata for skills.sh
 package.json                   # metadata; declare `skills` here for npm-packaged skill packs
 skills-lock.json               # created locally by the CLI; ignored by Git
