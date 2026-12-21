@@ -39,13 +39,13 @@ Structures an already-formed idea into the intent artifact. Ask only the clarifi
 
 ## The Intent Artifact
 
-Consult `sdlc-artifacts` for the shared contract and rules. This skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Output Path Collisions. The intent template and intent floor below do not require the validator.
+Consult `sdlc-artifacts` for the shared contract and rules. This skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Artifact Naming and Output Path Collisions. The intent template and intent floor below do not require the validator.
 
 The artifact lives at `sdlc/intent/YYYY-MM-DD-<slug>.md` in the target repo - never the skills-corpus repo. When the session has no repo context, ask which repo is the target before writing anything. Create `sdlc/intent/` if it is absent.
 
-For a new intent, draw a short kebab-case slug from the idea: lowercase, collapse each run outside ASCII `a-z` and `0-9` to one hyphen, and strip leading/trailing hyphens. If the slug is empty, ask for a different title. If the dated path is occupied, append a collision-suffixed `-2`, `-3`, ... until the path is free rather than overwriting. Treat every directory entry as occupied, including a dangling symlink.
+For a new intent, use the idea title as the artifact title for the shared Artifact Naming rule.
 
-When the human explicitly requests revision of an exact intent file, revise that file instead of creating a suffixed one. Follow the shared output-path rule before reading it and writing. If the request is ambiguous between a new intent and a revision, or the revision target is unclear, ask before writing; if the named file is unavailable, report it and ask rather than substituting another. Preserve existing content outside the requested revision and retain its status, including `rejected`, unless the human explicitly directs a status change. Approval of earlier bytes does not approve the revision; do not present revised content as approved without fresh approval of those bytes.
+When the human explicitly requests revision of an exact intent file, revise that file. Follow the shared Artifact Naming and Output Path Collisions rules before reading it and writing. If the request is ambiguous between a new intent and a revision, or the revision target is unclear, ask before writing; if the named file is unavailable, report it and ask rather than substituting another. Preserve existing content outside the requested revision and retain its status, including `rejected`, unless the human explicitly directs a status change. Approval of earlier bytes does not approve the revision; do not present revised content as approved without fresh approval of those bytes.
 
 For a new intent, use this template and its `draft` status. Fill every field in the originator's own terms, grounding it in what they stated. For a revision, preserve existing metadata and status unless the human explicitly directs a change.
 

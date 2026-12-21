@@ -23,11 +23,9 @@ Before creating an ADR with `Status: Accepted` or making a consequential change 
 
 ## Naming and Re-invocation
 
-Use the shared `sdlc-artifacts` contract: `sdlc/adr/YYYY-MM-DD-<slug>.md`, dated the day the ADR is written. Derive the slug by lowercasing the title, collapsing each run outside ASCII `a-z` and `0-9` to one hyphen, and stripping leading and trailing hyphens. If the slug is empty, ask for a different title. Create `sdlc/adr/` if absent. Never use a numbered ADR sequence prefix or generate a random or collision suffix.
+Use the shared `sdlc-artifacts` contract: `sdlc/adr/YYYY-MM-DD-<slug>.md`. This skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Artifact Naming and Output Path Collisions. Create `sdlc/adr/` if absent. Never infer supersession.
 
-For a requested revision, use the named existing path; if only a title is given, find dated files whose complete slug matches exactly. If multiple files match, ask which to revise; if none match, report the missing ADR and stop. For a new decision, if the same-day filename exists, ask whether to revise that ADR or use a different title; never overwrite it or add a suffix silently. On a different date, the same slug can name a new ADR. If an existing same-slug ADR may describe the same decision, surface it and ask whether to revise it or create a new record; never infer supersession.
-
-For any in-place revision, preserve the existing body except for the requested changes, its filename, `Date:`, `Status:`, and any existing `Supersedes` line. If its existing status conflicts with the human's intended outcome, stop and report the conflict; do not change the status here. The named supersession rule below may add a previously absent `Supersedes` line. A revision to approved bytes requires human authorization before editing and fresh approval of the revised bytes after validation. Never supersede the file being revised.
+For any in-place revision, preserve the existing body except for the requested changes, `Status:`, and any existing `Supersedes` line. If its existing status conflicts with the human's intended outcome, stop and report the conflict; do not change the status here. The named supersession rule below may add a previously absent `Supersedes` line. A revision to approved bytes requires human authorization before editing and fresh approval of the revised bytes after validation. Never supersede the file being revised.
 
 ## Template
 
@@ -67,6 +65,6 @@ All status transitions other than creation and the named supersession above are 
 
 ## Validate and Hand Off
 
-After the final edit and any supersession, run `sh "<sdlc-artifacts skill directory>/scripts/validate.sh" adr <new-adr-path>` and validate the prior too if it was edited. Check the one-sentence decision and any supersession lines against the rules above. If validation fails, fix only this invocation's edits and rerun; never override a human-owned date, status, filename, or location to pass. If it cannot be fixed or the validator is unavailable or exits 2, report the blocker and every file edited, leaving the edits for human disposition. Never report validation as passed when it did not run.
+After the final edit and any supersession, run `sh "<sdlc-artifacts skill directory>/scripts/validate.sh" adr <new-adr-path>` and validate the prior too if it was edited. Add `--allow-folder-override` when the human explicitly selected the folder and `--allow-filename-override` when the human explicitly selected the filename, using both only when both were chosen. Check the one-sentence decision and any supersession lines against the rules above. If validation fails, fix only this invocation's edits and rerun; never override a human-owned date, status, filename, or location to pass. If it cannot be fixed or the validator is unavailable or exits 2, report the blocker and every file edited, leaving the edits for human disposition. Never report validation as passed when it did not run.
 
 Report the ADR path, validation result, and every prior file edited or reason supersession did not occur. The session that loads the skill owns any later human review, staging, and commit; this skill performs none of them.

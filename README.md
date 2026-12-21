@@ -58,7 +58,7 @@ Run `npm ci` with Node.js 24, then `make format` to format Markdown, JSON, YAML,
 ```
 skills/<skill-name>/SKILL.md   # one directory per skill, nothing else required
 skills/sdlc-init/scripts/init.sh  # creates the sdlc/ tree in a target repo
-sdlc/                          # per-target-repo artifact home (intent/, prd/, rfc/, adr/, ticket/, spec/, plan/, verify/, observation/, state/)
+sdlc/                          # per-target-repo artifact home (intent/, prd/, rfc/, adr/, ticket/, spec/, plan/, verify/, observation/)
 skills.sh.json                 # optional: grouping metadata for skills.sh
 package.json                   # metadata; declare `skills` here for npm-packaged skill packs
 skills-lock.json               # created locally by the CLI; ignored by Git
@@ -178,7 +178,7 @@ Discovery is automatic: any `skills/<name>/SKILL.md` (or up to two category leve
 | `sdlc-refine` | Breaks scoped requirements into tickets at `sdlc/ticket/`. |
 | `sdlc-spec` | Writes an implementation spec at `sdlc/spec/`. |
 | `sdlc-plan` | Writes a task-by-task plan at `sdlc/plan/`. |
-| `sdlc-implement` | Executes a plan task by task in the session that loads the skill, with task reviews and an on-disk ledger. |
+| `sdlc-implement` | Executes a plan task by task in the session that loads the skill, with task reviews and an untracked local on-disk ledger. |
 | `sdlc-verify` | Assesses a built change and recommends READY TO MERGE or NOT READY. |
 | `sdlc-deploy` | Merges on human authorization and reports the deployed state. |
 | `sdlc-observe` | Correlates post-deploy signals against available expectations. |
