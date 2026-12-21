@@ -36,7 +36,7 @@ When no spec exists, gather enough scope, constraints, and acceptance behavior f
 
 Consult `sdlc-artifacts` for the shared contract and rules. The plan template and self-review below do not require the validator.
 
-This skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Citation Rules and Output Path Collisions.
+This skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Citation Rules, Artifact Naming, and Output Path Collisions.
 
 ## Scope Check
 

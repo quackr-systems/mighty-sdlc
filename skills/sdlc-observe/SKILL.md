@@ -95,7 +95,7 @@ Group findings by severity of implication for the user:
 
 Consult `sdlc-artifacts` for the shared contract and rules. The report format below does not require the validator.
 
-This skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Output Path Collisions. Write the report to `sdlc/observation/YYYY-MM-DD-<slug>.md`, or the human's explicitly selected path, then use this format:
+This skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Artifact Naming and Output Path Collisions. Write the report to `sdlc/observation/YYYY-MM-DD-<slug>.md`, or the human's explicitly selected path, then use this format:
 
 Start with a `# <title>` heading, followed by these `##` headings in order:
 

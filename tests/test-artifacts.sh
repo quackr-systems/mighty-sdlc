@@ -370,7 +370,7 @@ EOF
 expect 1 "$shell" "$validator" observation "$tmp/sdlc/observation/2026-01-02-bad.md"
 grep -F 'missing heading: Findings' "$tmp/output" > /dev/null
 
-for pair in brainstorm:intent design:prd refine:ticket spec:spec plan:plan verify:verify observe:observation; do
+for pair in brainstorm:intent design:prd rfc:rfc adr:adr refine:ticket spec:spec plan:plan verify:verify observe:observation; do
   writer=${pair%%:*}
   kind=${pair#*:}
   skill=$root/skills/sdlc-$writer/SKILL.md
@@ -380,19 +380,20 @@ done
 
 shared=$root/skills/sdlc-artifacts/references/shared-rules.md
 expect 0 test -f "$shared"
-for heading in '## Citation Rules' '## Output Path Collisions' '## Dependency Rule' '## Resolve and Pin the Target'; do
+for heading in '## Citation Rules' '## Artifact Naming' '## Output Path Collisions' '## Dependency Rule' '## Resolve and Pin the Target'; do
   expect 0 grep -F "$heading" "$shared"
 done
-for rule in 'Point at existing code; do not reproduce it.' 'working tree (uncommitted)' 'Treat existing files, existing or dangling symlinks, and other nonregular destinations as occupied' 'Never write to another nonregular destination' 'Make the copies read-only to every reviewer' 'if read-only access or verification cannot be enforced' 'missing or unreadable' 'unstable during capture' 'for a one-shot review, withhold a ship verdict' 'Before adding a dependency, use the first option that fully works' 'Resolve the requested open pull request' 'Do not execute PR code during review'; do
+for rule in 'Point at existing code; do not reproduce it.' 'working tree (uncommitted)' 'Slug derivation.' 'If the slug is empty, ask the human for a different title' 'first-creation date' 'complete slug matches the new slug exactly' 'Never write a second file for the same slug' 'Treat existing files, existing or dangling symlinks, and other nonregular destinations as occupied' 'Never write to another nonregular destination' 'Make the copies read-only to every reviewer' 'if read-only access or verification cannot be enforced' 'missing or unreadable' 'unstable during capture' 'for a one-shot review, withhold a ship verdict' 'Before adding a dependency, use the first option that fully works' 'Resolve the requested open pull request' 'Do not execute PR code during review'; do
   expect 0 grep -F "$rule" "$shared"
 done
-for skill in sdlc-spec sdlc-plan sdlc-verify sdlc-refine sdlc-observe sdlc-brainstorm sdlc-design; do
+for skill in sdlc-spec sdlc-plan sdlc-verify sdlc-refine sdlc-observe sdlc-brainstorm sdlc-design sdlc-rfc sdlc-adr; do
   expect 0 grep -F 'references/shared-rules.md' "$root/skills/$skill/SKILL.md"
 done
 expect 0 grep -F 'references/shared-rules.md' "$root/skills/sdlc-review/SKILL.md"
 expect 0 grep -F 'references/shared-rules.md' "$root/skills/sdlc-review/references/pr.md"
 expect 0 grep -F 'references/shared-rules.md' "$root/skills/sdlc-senior-engineer/references/review.md"
 expect 0 grep -F 'references/shared-rules.md' "$root/skills/sdlc-senior-engineer/SKILL.md"
+expect 1 grep -F 'collision-suffixed' "$root/skills/sdlc-brainstorm/SKILL.md"
 
 for kind in spec plan ticket; do
   expect 0 grep -F "\`sdlc/$kind/\` → $kind" "$root/skills/sdlc-review/SKILL.md"

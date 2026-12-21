@@ -23,9 +23,7 @@ Before creating an ADR with `Status: Accepted` or making a consequential change 
 
 ## Naming and Re-invocation
 
-Use the shared `sdlc-artifacts` contract: `sdlc/adr/YYYY-MM-DD-<slug>.md`, dated the day the ADR is written. Derive the slug by lowercasing the title, collapsing each run outside ASCII `a-z` and `0-9` to one hyphen, and stripping leading and trailing hyphens. If the slug is empty, ask for a different title. Create `sdlc/adr/` if absent. Never use a numbered ADR sequence prefix or generate a random or collision suffix.
-
-For a requested revision, use the named existing path; if only a title is given, find dated files whose complete slug matches exactly. If multiple files match, ask which to revise; if none match, report the missing ADR and stop. For a new decision, if the same-day filename exists, ask whether to revise that ADR or use a different title; never overwrite it or add a suffix silently. On a different date, the same slug can name a new ADR. If an existing same-slug ADR may describe the same decision, surface it and ask whether to revise it or create a new record; never infer supersession.
+Use the shared `sdlc-artifacts` contract: `sdlc/adr/YYYY-MM-DD-<slug>.md`. This skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Artifact Naming and Output Path Collisions. Never use a numbered ADR sequence prefix. Create `sdlc/adr/` if absent. Follow the shared Artifact Naming and Output Path Collisions rules for slug derivation, filename date, new-decision collisions, and revision lookup. Never infer supersession.
 
 For any in-place revision, preserve the existing body except for the requested changes, its filename, `Date:`, `Status:`, and any existing `Supersedes` line. If its existing status conflicts with the human's intended outcome, stop and report the conflict; do not change the status here. The named supersession rule below may add a previously absent `Supersedes` line. A revision to approved bytes requires human authorization before editing and fresh approval of the revised bytes after validation. Never supersede the file being revised.
 

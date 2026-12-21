@@ -11,7 +11,7 @@ If a policy question remains unresolved, suggest optional `sdlc-policy`; it is n
 
 ## Purpose
 
-`sdlc/` holds what the phase skills write: `intent/`, `prd/`, `rfc/`, `adr/`, `ticket/`, `spec/`, `plan/`, `verify/`, `observation/`, and `state/`. Git does not track empty directories, so a repo without `.gitkeep` files loses the tree on the next clone.
+`sdlc/` holds what the phase skills write: `intent/`, `prd/`, `rfc/`, `adr/`, `ticket/`, `spec/`, `plan/`, `verify/`, and `observation/`. Git does not track empty directories, so a repo without `.gitkeep` files loses the tree on the next clone. `sdlc-implement` creates its local `sdlc/state/` run ledger on demand; it is never tracked and is not part of the scaffold.
 
 ## Method
 
