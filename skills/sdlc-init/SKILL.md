@@ -11,7 +11,7 @@ If a policy question remains unresolved, suggest optional `sdlc-policy`; it is n
 
 ## Purpose
 
-`sdlc/` holds what the phase skills write: `intent/`, `prd/`, `rfc/`, `adr/`, `ticket/`, `spec/`, `plan/`, `verify/`, and `observation/`. Git does not track empty directories, so a repo without `.gitkeep` files loses the tree on the next clone. `sdlc-implement` creates its local `sdlc/state/` run ledger on demand; it is never tracked and is not part of the scaffold.
+`sdlc/` holds what the phase skills write: `intent/`, `prd/`, `rfc/`, `adr/`, `ticket/`, `spec/`, `plan/`, `verify/`, `observation/`, and `state/`. Git does not track empty directories, so a repo without `.gitkeep` files loses the tree on the next clone. `sdlc/state/` is seeded with a `.gitignore` that ignores state documents, keeping the directory present while leaving local run ledgers untracked.
 
 ## Method
 
@@ -26,8 +26,8 @@ Run the commands from the target repo root, or append a path for a different rep
 - The script never overwrites an existing file and never deletes anything.
 - A path that is a file where a directory belongs stops the run with exit 1. Surface the path; do not delete or move it without human approval.
 - `--dry-run` writes nothing. Use it when an `sdlc/` tree already exists and its state is unknown.
-- This skill scaffolds directories and `.gitkeep` marker files. It does not write artifacts, migrate existing trees, or commit.
+- This skill scaffolds directories and marker files (`.gitkeep` for artifact directories, `.gitignore` for `sdlc/state/`). It does not write artifacts or commit.
 
 ## Output
 
-One `created <path>` line per directory, then `sdlc tree ready in <root> (<n> seeded)`. `--check` prints `missing <path>` lines and `sdlc tree complete in <root>` on success.
+One `created <path>` line per created marker file, then `sdlc tree ready in <root> (<n> seeded)`. `--check` prints `missing <path>` lines for missing or incomplete markers and `sdlc tree complete in <root>` on success.

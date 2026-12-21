@@ -49,27 +49,49 @@ main() {
 
   seeded=0
   missing=0
-  for dir in intent prd rfc adr ticket spec plan verify observation; do
+  for dir in intent prd rfc adr ticket spec plan verify observation state; do
     target=$root/sdlc/$dir
     if [ -e "$target" ] && [ ! -d "$target" ]; then
       printf 'error: %s is not a directory\n' "$target" >&2
       exit 1
     fi
+    case "$dir" in
+      state)
+        marker=.gitignore
+        seed='*
+!.gitignore'
+        ;;
+      *)
+        marker=.gitkeep
+        seed=
+        ;;
+    esac
+    marker_path=$target/$marker
     if [ "$check" -eq 1 ]; then
-      if [ ! -d "$target" ] || [ ! -e "$target/.gitkeep" ]; then
-        printf 'missing %s\n' "$target"
+      check_ok=0
+      [ -d "$target" ] && [ -f "$marker_path" ] && check_ok=1
+      if [ "$dir" = state ] && [ "$check_ok" -eq 1 ]; then
+        grep -Fqx '*' "$marker_path" || check_ok=0
+        grep -Fqx '!.gitignore' "$marker_path" || check_ok=0
+      fi
+      if [ "$check_ok" -eq 0 ]; then
+        printf 'missing %s\n' "$marker_path"
         missing=$((missing + 1))
       fi
       continue
     fi
     [ "$dry" -eq 1 ] || mkdir -p "$target"
-    if [ ! -e "$target/.gitkeep" ]; then
+    if [ ! -e "$marker_path" ]; then
       seeded=$((seeded + 1))
       if [ "$dry" -eq 1 ]; then
-        printf 'would create %s\n' "$target"
+        printf 'would create %s\n' "$marker_path"
       else
-        : > "$target/.gitkeep"
-        printf 'created %s\n' "$target"
+        if [ -n "$seed" ]; then
+          printf '%s\n' "$seed" > "$marker_path"
+        else
+          : > "$marker_path"
+        fi
+        printf 'created %s\n' "$marker_path"
       fi
     fi
   done
