@@ -55,25 +55,43 @@ main() {
       printf 'error: %s is not a directory\n' "$target" >&2
       exit 1
     fi
-    if [ "$dir" = state ]; then marker=.gitignore; else marker=.gitkeep; fi
+    case "$dir" in
+      state)
+        marker=.gitignore
+        seed='*
+!.gitignore'
+        ;;
+      *)
+        marker=.gitkeep
+        seed=
+        ;;
+    esac
+    marker_path=$target/$marker
     if [ "$check" -eq 1 ]; then
-      if [ ! -d "$target" ] || [ ! -e "$target/$marker" ]; then
-        printf 'missing %s\n' "$target"
+      check_ok=0
+      [ -d "$target" ] && [ -f "$marker_path" ] && check_ok=1
+      if [ "$dir" = state ] && [ "$check_ok" -eq 1 ]; then
+        grep -Fqx '*' "$marker_path" || check_ok=0
+        grep -Fqx '!.gitignore' "$marker_path" || check_ok=0
+      fi
+      if [ "$check_ok" -eq 0 ]; then
+        printf 'missing %s\n' "$marker_path"
         missing=$((missing + 1))
       fi
       continue
     fi
     [ "$dry" -eq 1 ] || mkdir -p "$target"
-    if [ ! -e "$target/$marker" ]; then
+    if [ ! -e "$marker_path" ]; then
       seeded=$((seeded + 1))
       if [ "$dry" -eq 1 ]; then
-        printf 'would create %s\n' "$target"
-      elif [ "$dir" = state ]; then
-        printf '*\n!.gitignore\n' > "$target/.gitignore"
-        printf 'created %s\n' "$target"
+        printf 'would create %s\n' "$marker_path"
       else
-        : > "$target/.gitkeep"
-        printf 'created %s\n' "$target"
+        if [ -n "$seed" ]; then
+          printf '%s\n' "$seed" > "$marker_path"
+        else
+          : > "$marker_path"
+        fi
+        printf 'created %s\n' "$marker_path"
       fi
     fi
   done

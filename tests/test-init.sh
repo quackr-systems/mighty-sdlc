@@ -41,8 +41,10 @@ count=$((count + 1))
 expect 0 test ! -e "$tmp/repo/sdlc/state/.gitkeep"
 expect 0 grep -Fxq '*' "$tmp/repo/sdlc/state/.gitignore"
 expect 0 grep -Fxq '!.gitignore' "$tmp/repo/sdlc/state/.gitignore"
+printf 'custom-rule\n' >> "$tmp/repo/sdlc/state/.gitignore"
 expect 0 "$shell" "$target" "$tmp/repo"
 grep -Fq '(0 seeded)' "$tmp/output" || fail 're-run seeded again'
+grep -Fxq 'custom-rule' "$tmp/repo/sdlc/state/.gitignore" || fail 're-run overwrote state ignore file'
 count=$((count + 1))
 
 expect 0 "$shell" "$target" --dry-run "$tmp/empty"

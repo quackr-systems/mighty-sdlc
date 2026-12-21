@@ -30,4 +30,4 @@ Run the commands from the target repo root, or append a path for a different rep
 
 ## Output
 
-One `created <path>` line per directory, then `sdlc tree ready in <root> (<n> seeded)`. `--check` prints `missing <path>` lines and `sdlc tree complete in <root>` on success.
+One `created <path>` line per created marker file, then `sdlc tree ready in <root> (<n> seeded)`. `--check` prints `missing <path>` lines for missing or incomplete markers and `sdlc tree complete in <root>` on success.
