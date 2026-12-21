@@ -14,6 +14,8 @@ When available, invoke `sdlc-humanize` before emitting or finalizing human-facin
 
 If a policy question remains unresolved, suggest optional `sdlc-policy`; it is not a prerequisite and does not change applicable instructions or permissions.
 
+For PR targets, this skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Resolve and Pin the Target and confinement rules.
+
 ## Overview
 
 Adversarial review by panel. Given files or a pull request, resolve the review target and run the matching lens panel. Each lens is a separate reviewer subagent looking through one perspective; findings are synthesized into a single report and verdict.
@@ -64,7 +66,7 @@ In priority order:
 - Every file path must exist and be readable; otherwise STOP, naming the offending path.
 - Zero files (and no diff or PR cue) → STOP with a usage reminder naming the targets.
 - An explicitly named criteria file that is missing or unreadable → STOP; do not silently substitute diff mode. With no criteria supplied, use diff mode and disclose the gap.
-- A PR target → resolve an open PR and prepare its pinned diff as described in `references/pr.md`; stop on an unresolved PR or missing access.
+- A PR target → resolve an open PR and prepare its pinned diff using the Resolve and Pin the Target rules in `references/shared-rules.md` from the installed `sdlc-artifacts` skill; stop on an unresolved PR or missing access.
 
 ## Step 3 - Run the Panel
 
