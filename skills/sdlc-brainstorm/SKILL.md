@@ -43,7 +43,7 @@ Consult `sdlc-artifacts` for the shared contract and rules. This skill requires 
 
 The artifact lives at `sdlc/intent/YYYY-MM-DD-<slug>.md` in the target repo - never the skills-corpus repo. When the session has no repo context, ask which repo is the target before writing anything. Create `sdlc/intent/` if it is absent.
 
-For a new intent, derive the slug from the idea title using the shared Artifact Naming rule. Follow its collision handling in `sdlc/intent/`; never overwrite or add a suffix.
+For a new intent, use the idea title as the artifact title for the shared Artifact Naming rule.
 
 When the human explicitly requests revision of an exact intent file, revise that file. Follow the shared Artifact Naming and Output Path Collisions rules before reading it and writing. If the request is ambiguous between a new intent and a revision, or the revision target is unclear, ask before writing; if the named file is unavailable, report it and ask rather than substituting another. Preserve existing content outside the requested revision and retain its status, including `rejected`, unless the human explicitly directs a status change. Approval of earlier bytes does not approve the revision; do not present revised content as approved without fresh approval of those bytes.
 

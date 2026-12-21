@@ -23,9 +23,9 @@ Before creating an RFC with `Status: Accepted` or making a consequential change 
 
 ## Output and Re-invocation
 
-Use the shared `sdlc-artifacts` contract: `sdlc/rfc/YYYY-MM-DD-<slug>.md`. This skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Artifact Naming and Output Path Collisions. Treat a leading `RFC:` as the document label, not part of the title: remove it case-insensitively and trim surrounding whitespace before deriving the title and slug. Create `sdlc/rfc/` if absent. Follow the shared Artifact Naming and Output Path Collisions rules for slug derivation, filename date, new-proposal collisions, and revision lookup; never infer a revision or create a second file for a colliding slug.
+Use the shared `sdlc-artifacts` contract: `sdlc/rfc/YYYY-MM-DD-<slug>.md`. This skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Artifact Naming and Output Path Collisions. Create `sdlc/rfc/` if absent.
 
-For an in-place revision, preserve the filename, `Date:`, and `Status:`. A revision to approved bytes requires human authorization before editing and fresh approval of the revised bytes after validation. If its existing status conflicts with the human's intended outcome, stop and report the conflict; do not change the status here. A new RFC starts with `Status: Accepted` after the human acceptance above. All later status transitions are human edits outside this skill.
+For an in-place revision, preserve `Status:`. A revision to approved bytes requires human authorization before editing and fresh approval of the revised bytes after validation. If its existing status conflicts with the human's intended outcome, stop and report the conflict; do not change the status here. A new RFC starts with `Status: Accepted` after the human acceptance above. All later status transitions are human edits outside this skill.
 
 ## Template
 

@@ -23,9 +23,9 @@ Before creating an ADR with `Status: Accepted` or making a consequential change 
 
 ## Naming and Re-invocation
 
-Use the shared `sdlc-artifacts` contract: `sdlc/adr/YYYY-MM-DD-<slug>.md`. This skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Artifact Naming and Output Path Collisions. Never use a numbered ADR sequence prefix. Create `sdlc/adr/` if absent. Follow the shared Artifact Naming and Output Path Collisions rules for slug derivation, filename date, new-decision collisions, and revision lookup. Never infer supersession.
+Use the shared `sdlc-artifacts` contract: `sdlc/adr/YYYY-MM-DD-<slug>.md`. This skill requires `references/shared-rules.md` from the installed `sdlc-artifacts` skill for Artifact Naming and Output Path Collisions. Create `sdlc/adr/` if absent. Never infer supersession.
 
-For any in-place revision, preserve the existing body except for the requested changes, its filename, `Date:`, `Status:`, and any existing `Supersedes` line. If its existing status conflicts with the human's intended outcome, stop and report the conflict; do not change the status here. The named supersession rule below may add a previously absent `Supersedes` line. A revision to approved bytes requires human authorization before editing and fresh approval of the revised bytes after validation. Never supersede the file being revised.
+For any in-place revision, preserve the existing body except for the requested changes, `Status:`, and any existing `Supersedes` line. If its existing status conflicts with the human's intended outcome, stop and report the conflict; do not change the status here. The named supersession rule below may add a previously absent `Supersedes` line. A revision to approved bytes requires human authorization before editing and fresh approval of the revised bytes after validation. Never supersede the file being revised.
 
 ## Template
 
